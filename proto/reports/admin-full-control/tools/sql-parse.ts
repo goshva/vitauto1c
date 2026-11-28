@@ -1,104 +1,13 @@
-/**
- * A5 · Разбор INSERT в SQL-сидах. ЕДИНЫЙ ЛЕКСИЧЕСКИЙ СКАНЕР.
- *
- * Поддерживаемое подмножество SQL: одинарные строки с удвоением кавычки, dollar-quoted
- * строки с тегом, двойные quoted-идентификаторы, `--` и «/* *\/» комментарии, вложенные
- * скобки, числа, идентификаторы, `;` и `,` вне строк и комментариев.
- * Всё остальное → диагностика, а не ложный PASS. SQL НЕ выполняется.
- *
- * Запуск из proto/: bun run reports/admin-full-control/tools/sql-parse.ts
- */
+// A4–A5 · РАЗБОР INSERT в SQL-сидах (SQL НЕ выполняется).
+// Токенизация — в `sql-lexer.ts`, классификация — в `sql-status.ts` (реэкспорт ниже).
 
-export interface Token { kind: 'string' | 'dollar' | 'ident' | 'number' | 'punct'; text: string; line: number }
+import { tokenize } from './sql-lexer.ts';
+import type { Token } from './sql-lexer.ts';
+
 export interface Stmt {
   file: string; line: number; table: string; columns: string[]; rows: string[][];
   onConflict: boolean; isSelect: boolean; problems: string[];
 }
-
-/** Лексер: строки и комментарии распознаются ДО разбора, комментарии не режут строки. */
-export function tokenize(src: string, file = ''): { tokens: Token[]; problems: string[] } {
-  const tokens: Token[] = [];
-  const problems: string[] = [];
-  let i = 0;
-  let line = 1;
-  const push = (kind: Token['kind'], text: string): void => { tokens.push({ kind, text, line }); };
-  while (i < src.length) {
-    const c = src[i]!;
-    if (c === '\n') { line++; i++; continue; }
-    if (/\s/.test(c)) { i++; continue; }
-
-    if (c === '-' && src[i + 1] === '-') { while (i < src.length && src[i] !== '\n') i++; continue; }
-    if (c === '/' && src[i + 1] === '*') {
-      const end = src.indexOf('*/', i + 2);
-      if (end < 0) { problems.push(`строка ${line}: незакрытый блочный комментарий`); i = src.length; break; }
-      line += src.slice(i, end).split('\n').length - 1;
-      i = end + 2;
-      continue;
-    }
-
-    if (c === "'") {
-      let v = "'";
-      let j = i + 1;
-      let closed = false;
-      while (j < src.length) {
-        if (src[j] === "'" && src[j + 1] === "'") { v += "''"; j += 2; continue; }
-        if (src[j] === "'") { v += "'"; j++; closed = true; break; }
-        if (src[j] === '\n') line++;
-        v += src[j]; j++;
-      }
-      if (!closed) problems.push(`строка ${line}: незакрытый строковый литерал`);
-      push('string', v);
-      i = j;
-      continue;
-    }
-
-    if (c === '"') {
-      const end = src.indexOf('"', i + 1);
-      if (end < 0) { problems.push(`строка ${line}: незакрытый quoted-идентификатор`); i = src.length; break; }
-      push('ident', src.slice(i + 1, end));
-      i = end + 1;
-      continue;
-    }
-
-    if (c === '$') {
-      const m = /^\$([A-Za-z_]\w*)?\$/.exec(src.slice(i));
-      if (m) {
-        const tag = m[0];
-        const end = src.indexOf(tag, i + tag.length);
-        if (end < 0) { problems.push(`строка ${line}: незакрытая dollar-quoted строка ${tag}`); i = src.length; break; }
-        push('dollar', src.slice(i, end + tag.length));
-        line += src.slice(i, end).split('\n').length - 1;
-        i = end + tag.length;
-        continue;
-      }
-    }
-
-    if (/[0-9]/.test(c)) {
-      let j = i;
-      while (j < src.length && /[0-9.eE+-]/.test(src[j]!)) j++;
-      push('number', src.slice(i, j));
-      i = j;
-      continue;
-    }
-
-    if (/[A-Za-z_]/.test(c)) {
-      let j = i;
-      while (j < src.length && /[A-Za-z0-9_.$]/.test(src[j]!)) j++;
-      push('ident', src.slice(i, j));
-      i = j;
-      continue;
-    }
-
-    if ('(),;'.includes(c)) { push('punct', c); i++; continue; }
-    if (c === '[' || c === ']' || c === ':' || c === '=' || c === '*' || c === '+' || c === '-' || c === '/' || c === '%' || c === '<' || c === '>' || c === '!') {
-      push('punct', c); i++; continue;
-    }
-    push('punct', c);
-    i++;
-  }
-  return { tokens, problems };
-}
-
 const isIdent = (t: Token | undefined, word: string): boolean =>
   !!t && t.kind === 'ident' && t.text.toLowerCase() === word;
 
@@ -250,78 +159,9 @@ export function selfTest(): { passed: number; failed: string[] } {
  * учитываются ошибки лексера и неполнота разбора.
  * `lexProblems` — файловые (незакрытая строка/комментарий), `stmtProblems` — по операторам.
  */
-export function fileStatus(
-  lexProblems: string[], stmtProblems: string[], inserts: number,
-): 'PASS' | 'PASS_WITH_WARNINGS' | 'NOT_VERIFIABLE' {
-  if (lexProblems.length) return 'NOT_VERIFIABLE';          // разбор файла недостоверен
-  if (inserts === 0) return stmtProblems.some((p) => p.includes('не разобран')) ? 'NOT_VERIFIABLE' : 'PASS';
-  const unsupported = stmtProblems.filter((p) => /не поддерживается|INSERT … SELECT|DEFAULT/.test(p));
-  if (unsupported.length) return 'NOT_VERIFIABLE';
-  const blocking = stmtProblems.filter((p) => /колонок \d+, значений|не закрыт|незакрыт/.test(p));
-  if (blocking.length) return 'NOT_VERIFIABLE';
-  return stmtProblems.length ? 'PASS_WITH_WARNINGS' : 'PASS';
-}
-// ── Классификация диагностик (A5.3) ──────────────────────────────────────────────────
-// Тип проблемы определяется ТОЧНЫМ совпадением начала сообщения (таблица, а не широкие
-// регулярные выражения): каждое сообщение parseInserts() и tokenize() перечислено явно.
-// Неизвестное сообщение → NOT_VERIFIABLE: «неизвестная ошибка» не может дать PASS.
-type PKind = 'UNSUPPORTED' | 'BLOCKING' | 'WARNING';
 
-const ПРОБЛЕМА_КЛАССЫ: [string, PKind][] = [
-  ['после INSERT INTO нет имени таблицы', 'BLOCKING'],
-  ['нет списка колонок', 'BLOCKING'],
-  ['не закрыт список колонок', 'BLOCKING'],
-  ['DEFAULT VALUES', 'UNSUPPORTED'],
-  ['незакрытая строка VALUES', 'BLOCKING'],
-  ['колонок ', 'BLOCKING'],
-  ['VALUES без строк', 'BLOCKING'],
-  ['INSERT … SELECT', 'UNSUPPORTED'],
-  ['не найдено VALUES', 'UNSUPPORTED'],
-  ['предупреждение: значение', 'WARNING'],
-  ['INSERT найден текстом, но не разобран', 'UNSUPPORTED'],
-  ['незакрытый строковый литерал', 'BLOCKING'],
-  ['незакрытый блочный комментарий', 'BLOCKING'],
-  ['незакрытая dollar-quoted', 'BLOCKING'],
-  ['незакрытый quoted-идентификатор', 'BLOCKING'],
-];
-
-export function kindOf(problem: string): PKind | 'UNKNOWN' {
-  for (const [prefix, kind] of ПРОБЛЕМА_КЛАССЫ) if (problem.includes(prefix)) return kind;
-  return 'UNKNOWN';
-}
-
-/** Итоговый статус файла с учётом полноты разбора. */
-export function fileStatus(
-  lexProblems: string[], stmtProblems: string[], inserts: number, insertsInText = inserts,
-): 'PASS' | 'PASS_WITH_WARNINGS' | 'NOT_VERIFIABLE' {
-  if (lexProblems.length) return 'NOT_VERIFIABLE';
-  if (insertsInText > inserts) return 'NOT_VERIFIABLE'; // часть INSERT не разобрана
-  const kinds = stmtProblems.map(kindOf);
-  if (kinds.some((k) => k === 'UNKNOWN' || k === 'BLOCKING' || k === 'UNSUPPORTED')) return 'NOT_VERIFIABLE';
-  if (kinds.some((k) => k === 'WARNING')) return 'PASS_WITH_WARNINGS';
-  return 'PASS';
-}
-
-/** Самотесты классификации (искусственные данные, исходные файлы не затрагиваются). */
-export function fileStatusSelfTest(): { passed: number; failed: string[] } {
-  const cases: [string, string[], string[], number, number, string][] = [
-    ['чистый файл с INSERT', [], [], 1, 1, 'PASS'],
-    ['нет списка колонок', [], ['нет списка колонок — сопоставление значений колонкам невозможно'], 1, 1, 'NOT_VERIFIABLE'],
-    ['несовпадение колонок и значений', [], ['колонок 2, значений 1 (строка 3)'], 1, 1, 'NOT_VERIFIABLE'],
-    ['DEFAULT VALUES', [], ['DEFAULT VALUES — разбор не поддерживается'], 1, 1, 'NOT_VERIFIABLE'],
-    ['INSERT SELECT', [], ['INSERT … SELECT: значения формируются запросом, позиционный разбор не выполняется'], 1, 1, 'NOT_VERIFIABLE'],
-    ['незакрытая строка', ['строка 2: незакрытый строковый литерал'], [], 1, 1, 'NOT_VERIFIABLE'],
-    ['незакрытый комментарий', ['строка 5: незакрытый блочный комментарий'], [], 1, 1, 'NOT_VERIFIABLE'],
-    ['неподдерживаемая форма', [], ['не найдено VALUES — форма не поддерживается'], 1, 1, 'NOT_VERIFIABLE'],
-    ['некритичное предупреждение', [], ['предупреждение: значение «now()» — выражение, а не литерал (позиция не проверяема)'], 1, 1, 'PASS_WITH_WARNINGS'],
-    ['пустой файл без INSERT', [], [], 0, 0, 'PASS'],
-    ['INSERT не удалось разобрать', [], ['INSERT найден текстом, но не разобран лексером — форма не поддерживается'], 0, 1, 'NOT_VERIFIABLE'],
-    ['неизвестная ошибка', [], ['что-то новое и непонятное'], 1, 1, 'NOT_VERIFIABLE'],
-  ];
-  const failed: string[] = [];
-  for (const [name, lex, stmt, ins, inText, want] of cases) {
-    const got = fileStatus(lex, stmt, ins, inText);
-    if (got !== want) failed.push(`${name}: получено ${got}, ожидалось ${want}`);
-  }
-  return { passed: cases.length - failed.length, failed };
-}
+// Реэкспорт для совместимости прежних запусков (реализаций здесь нет).
+export { tokenize } from './sql-lexer.ts';
+export type { Token } from './sql-lexer.ts';
+export { kindOf, fileStatus, fileStatusSelfTest } from './sql-status.ts';
+export type { PKind } from './sql-status.ts';
