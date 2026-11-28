@@ -1,0 +1,9 @@
+{
+  "writtenIn": "src/lines-steps.ts (сдвиг по шагу) и src/lines-process.ts (назначение процесса)",
+  "writePlaceholders": [
+    "3"
+  ],
+  "isNodeId": true,
+  "meaning": "последовательный НОМЕР шага сценария (1..N); узлы шага берутся из process-map по индексу N-1",
+  "proof": "lines-steps.ts: process_step = $3 из neighbours(...).n; process-map.ts: steps[N-1].nodes"
+}

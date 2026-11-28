@@ -1,0 +1,439 @@
+{
+  "extractedAt": "2026-11-28T14:05:34.109Z",
+  "counts": {
+    "columns": 58,
+    "roles": 6,
+    "nodes": 46,
+    "scenarios": 11,
+    "groups": 4
+  },
+  "nodeIds": [
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "A5",
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G7",
+    "G8",
+    "G9",
+    "K1",
+    "K2",
+    "K3",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "M1",
+    "M10",
+    "M11",
+    "M12",
+    "M13",
+    "M15",
+    "M16",
+    "M17",
+    "M18",
+    "M19",
+    "M2",
+    "M2a",
+    "M3",
+    "M4",
+    "M7",
+    "M8",
+    "M9",
+    "MOV",
+    "N1",
+    "N2a",
+    "N3",
+    "N4",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "scenarioIds": [
+    "cancel_supplier",
+    "car_repair_in",
+    "defect",
+    "delivery_split",
+    "happy",
+    "mixed_order",
+    "return",
+    "return_internal",
+    "return_mgr",
+    "stock",
+    "virtual_buy"
+  ],
+  "columnIds": [
+    "cell_select",
+    "row_number",
+    "doc_signed_original",
+    "shipment_date",
+    "shipment_number",
+    "order_date",
+    "order_internal_number",
+    "order_client_number",
+    "customer",
+    "contract",
+    "service_type",
+    "assembly_sent_date",
+    "brand_fact",
+    "model_fact",
+    "aggregate_fact",
+    "gosnomer_fact",
+    "grz_fact",
+    "vin_fact",
+    "engine_fact",
+    "urgency_fact",
+    "vehicle_plate_fact",
+    "territory_fact",
+    "name_fact",
+    "article_fact",
+    "qty_fact",
+    "unit_fact",
+    "name",
+    "article",
+    "code_aa",
+    "unit",
+    "qty",
+    "stock_qty",
+    "reserve_qty",
+    "ordered_in_transit_qty",
+    "batch_fifo",
+    "line_status",
+    "stock_cell",
+    "price",
+    "sum",
+    "payment_form",
+    "rrc",
+    "paid_status",
+    "invoice_number",
+    "invoice_date",
+    "qty_norm_hours_client",
+    "coefficient",
+    "extra_field_1",
+    "extra_field_2",
+    "supplier",
+    "receipt_date",
+    "upd_date",
+    "upd_number",
+    "supplier_ship_territory",
+    "supplier_order_date",
+    "delivery_term",
+    "comment",
+    "comment_2",
+    "extra_flag"
+  ],
+  "brokenStepLinks": [],
+  "brokenNextLinks": 0,
+  "nodesWithoutNext": [
+    "A0",
+    "K7",
+    "G7",
+    "G8",
+    "G9",
+    "MOV"
+  ],
+  "unusedNodes": [
+    "M2a",
+    "M18",
+    "A1",
+    "A2",
+    "A5",
+    "A0",
+    "G2",
+    "G7",
+    "G8",
+    "MOV"
+  ],
+  "sharedNodes": [
+    {
+      "node": "N1",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "virtual_buy",
+        "cancel_supplier",
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "M1",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "virtual_buy",
+        "cancel_supplier"
+      ]
+    },
+    {
+      "node": "M2",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "virtual_buy",
+        "cancel_supplier",
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "M4",
+      "scenarios": [
+        "happy",
+        "mixed_order",
+        "delivery_split",
+        "cancel_supplier",
+        "car_repair_in"
+      ]
+    },
+    {
+      "node": "P1",
+      "scenarios": [
+        "happy",
+        "mixed_order",
+        "delivery_split",
+        "cancel_supplier",
+        "car_repair_in"
+      ]
+    },
+    {
+      "node": "M7",
+      "scenarios": [
+        "happy",
+        "mixed_order",
+        "delivery_split",
+        "cancel_supplier",
+        "car_repair_in"
+      ]
+    },
+    {
+      "node": "P2",
+      "scenarios": [
+        "happy",
+        "mixed_order",
+        "car_repair_in"
+      ]
+    },
+    {
+      "node": "K1",
+      "scenarios": [
+        "happy",
+        "mixed_order",
+        "delivery_split",
+        "car_repair_in"
+      ]
+    },
+    {
+      "node": "K2",
+      "scenarios": [
+        "happy",
+        "mixed_order",
+        "delivery_split",
+        "car_repair_in"
+      ]
+    },
+    {
+      "node": "M8",
+      "scenarios": [
+        "happy",
+        "mixed_order",
+        "delivery_split",
+        "car_repair_in"
+      ]
+    },
+    {
+      "node": "M9",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "defect",
+        "return_internal",
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "K3",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "defect",
+        "return_internal",
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "M11",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "defect",
+        "return_internal",
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "M12",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "defect",
+        "return_internal"
+      ]
+    },
+    {
+      "node": "K5",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "defect"
+      ]
+    },
+    {
+      "node": "N2a",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "defect",
+        "return_internal"
+      ]
+    },
+    {
+      "node": "M15",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "defect",
+        "cancel_supplier",
+        "return_mgr",
+        "return_internal"
+      ]
+    },
+    {
+      "node": "K7",
+      "scenarios": [
+        "happy",
+        "stock",
+        "mixed_order",
+        "delivery_split",
+        "defect",
+        "return_mgr",
+        "return_internal"
+      ]
+    },
+    {
+      "node": "M3",
+      "scenarios": [
+        "stock",
+        "mixed_order",
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "M10",
+      "scenarios": [
+        "defect",
+        "return_internal"
+      ]
+    },
+    {
+      "node": "M16",
+      "scenarios": [
+        "cancel_supplier",
+        "return",
+        "return_mgr"
+      ]
+    },
+    {
+      "node": "P3",
+      "scenarios": [
+        "cancel_supplier",
+        "return",
+        "return_mgr"
+      ]
+    },
+    {
+      "node": "N3",
+      "scenarios": [
+        "return",
+        "return_internal"
+      ]
+    },
+    {
+      "node": "K6",
+      "scenarios": [
+        "return",
+        "return_mgr",
+        "return_internal"
+      ]
+    },
+    {
+      "node": "G1",
+      "scenarios": [
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "G3",
+      "scenarios": [
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "G4",
+      "scenarios": [
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "G5",
+      "scenarios": [
+        "car_repair_in",
+        "repair_stock"
+      ]
+    },
+    {
+      "node": "G9",
+      "scenarios": [
+        "car_repair_in",
+        "repair_stock"
+      ]
+    }
+  ],
+  "unsupported": [
+    "../index.html: NODES: объявление NODES не найдено",
+    "../index.html: SCENARIO_GROUPS: объявление SCENARIO_GROUPS не найдено",
+    "../index.html: SCENARIOS: объявление SCENARIOS не найдено",
+    "../process.html: COLUMNS: объявление COLUMNS не найдено"
+  ]
+}

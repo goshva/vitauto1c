@@ -1,0 +1,181 @@
+{
+  "files": [
+    {
+      "file": "cancel_supplier.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "car_repair_in.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark",
+        "work_order"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "defect.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark",
+        "stock_move"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "delivery_split.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "happy.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "mixed_order.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark",
+        "stock_move"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "repair_stock.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark",
+        "stock_move",
+        "work_order"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "return.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "return_internal.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark",
+        "stock_move"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "return_mgr.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark",
+        "stock_move"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "stock.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark",
+        "stock_move"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    },
+    {
+      "file": "virtual_buy.sql",
+      "processIds": [],
+      "processSteps": [],
+      "statuses": [],
+      "tables": [
+        "customer_order",
+        "line",
+        "line_fact",
+        "line_mark"
+      ],
+      "nodesMapped": [],
+      "maxStepInMap": 0
+    }
+  ],
+  "problems": []
+}
