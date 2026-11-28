@@ -161,7 +161,7 @@ export function selfTest(): { passed: number; failed: string[] } {
  */
 
 // Реэкспорт для совместимости прежних запусков (реализаций здесь нет).
-export { tokenize } from './sql-lexer.ts';
+export { tokenize, countInsertInto } from './sql-lexer.ts';
 export type { Token } from './sql-lexer.ts';
 export { kindOf, fileStatus, fileStatusSelfTest } from './sql-status.ts';
 export type { PKind } from './sql-status.ts';

@@ -87,3 +87,21 @@ export function tokenize(src: string, file = ''): { tokens: Token[]; problems: s
   return { tokens, problems };
 }
 
+
+
+/**
+ * Число конструкций INSERT INTO, найденных в ТОКЕНАХ.
+ * Независимо от parseInserts(): соседняя пара идентификаторов insert + into,
+ * без учёта регистра. Строки, dollar-quoted строки и комментарии в токены не попадают,
+ * поэтому ложных срабатываний нет.
+ */
+export function countInsertInto(tokens: Token[]): number {
+  let n = 0;
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const a = tokens[i]!;
+    const b = tokens[i + 1]!;
+    if (a.kind === 'ident' && a.text.toLowerCase() === 'insert'
+        && b.kind === 'ident' && b.text.toLowerCase() === 'into') n++;
+  }
+  return n;
+}

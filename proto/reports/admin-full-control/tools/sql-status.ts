@@ -33,7 +33,7 @@ export function kindOf(problem: string): PKind | 'UNKNOWN' {
  * учитываются ошибки лексера и полнота разбора (`insertsInText > inserts`).
  */
 export function fileStatus(
-  lexProblems: string[], stmtProblems: string[], inserts: number, insertsInText = inserts,
+  lexProblems: string[], stmtProblems: string[], inserts: number, insertsInText: number,
 ): 'PASS' | 'PASS_WITH_WARNINGS' | 'NOT_VERIFIABLE' {
   if (lexProblems.length) return 'NOT_VERIFIABLE';
   if (insertsInText > inserts) return 'NOT_VERIFIABLE';
