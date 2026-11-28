@@ -95,8 +95,8 @@ const ALLOWED: Record<Action, Role[]> = {
   'request.create': ['municipality', 'manager', 'admin'],
   // Переходы строк: менеджер ведёт заказ, кладовщик — складские состояния (ТЗ 4.1–4.2).
   'line.transition': ['manager', 'storekeeper', 'admin'],
-  'receipt.create': ['storekeeper', 'admin'],
-  'shipment.create': ['storekeeper', 'admin'],
+  'receipt.create': ['manager', 'storekeeper', 'admin'],
+  'shipment.create': ['manager', 'storekeeper', 'admin'],
   'request.view': ['municipality', 'manager', 'mechanic', 'storekeeper', 'admin'],
   // Работу выполняет механик. Менеджер и заказчик этого не делают — иначе
   // «выработка механиков» перестаёт что-либо значить.

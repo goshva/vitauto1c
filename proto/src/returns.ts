@@ -162,6 +162,17 @@ returns.openapi(createRoute({
       await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
     }
 
+    // ССЫЛКА НА ИСХОДНУЮ ОТГРУЗКУ (ФТ v18, инвариант 4). Берётся из строк, которые
+    // уже связаны с возвратом: линия знает свою отгрузку, документ — свою линию.
+    await client.query(
+      `update return_order r
+          set shipment_id = (select l.shipment_doc_id from line l
+                              where l.return_id = r.id and l.shipment_doc_id is not null
+                              order by l.id limit 1)
+        where r.id = $1`,
+      [returnId],
+    );
+
     await client.query('commit');
     // Журнал: без этой записи история документа начиналась бы с удаления.
     await record(c, {

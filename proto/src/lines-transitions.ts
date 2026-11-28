@@ -9,7 +9,8 @@ import { uuid } from './domain/uuid.ts';
 import { loadLine } from './lines-fields.ts';
 import { record } from './audit.ts';
 import { userIdOf } from './auth.ts';
-import { addMove, availableFor, reservedOf } from './stock-moves.ts';
+import { addMove, reservedOf } from './stock-moves.ts';
+import { reserveManual } from './reserve.ts';
 
 // Переход процесса и отметка строки. Вынесено из `lines-mutations.ts` (было 211 строк).
 //
@@ -94,31 +95,14 @@ transitions.openapi(transitionRoute, async (c) => {
         continue;
       }
 
-      // РЕЗЕРВ СВЕРЯЕТСЯ С ОСТАТКОМ (ФТ v11, находка D1).
-      //
-      // Это РУЧНОЙ резерв: менеджер решил держать товар под заказ. Если доступного
-      // количества не хватает, переход ОТКАЗЫВАЕТ — частичный резерв с дозаказом делает
-      // отдельное действие `POST /supply/available` (кнопка «Резервировать доступное»).
-      // Так два действия не подменяют друг друга: одно строгое, второе с раздвоением.
+      // РЕЗЕРВ СВЕРЯЕТСЯ С ОСТАТКОМ (ФТ v10, находка D1). Правило и расчёт живут в
+      // `reserve.ts`: обработчик остаётся про порядок шагов, а не про склад.
       if (to === 'reserve') {
-        if (!line.nomenclature_id) {
-          skipped.push(`${line.name}: нет номенклатуры — резервировать нечего`);
-          continue;
-        }
-        const want = Number(line.quantity ?? 0);
-        const free = await availableFor(client, line.nomenclature_id);
-        if (want > free) {
-          skipped.push(`${line.name}: нужно ${want}, доступно ${free} — `
-            + 'используйте «Резервировать доступное»');
-          continue;
-        }
-        await addMove(client, { nomenclatureId: line.nomenclature_id, kind: 'reserve',
-          quantity: want, lineId: line.id, comment: 'Резерв под заказ (M3)', authorId: userIdOf(c) });
-        reservedQty += want;
-        await client.query(
-          `update line set status = 'reserve', version = version + 1, updated_at = now() where id = $1`,
-          [line.id],
-        );
+        const r = await reserveManual(client,
+          { id: line.id, name: line.name, nomenclature_id: line.nomenclature_id, quantity: line.quantity },
+          userIdOf(c));
+        if (!r.ok) { skipped.push(r.reason!); continue; }
+        reservedQty += r.reservedQty;
         await record(c, { entity: 'line', entityId: line.id, action: 'transition',
           field: 'status', oldValue: line.status, newValue: to }, client);
         await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
@@ -126,7 +110,6 @@ transitions.openapi(transitionRoute, async (c) => {
         processed++;
         continue;
       }
-
       // СНЯТИЕ РЕЗЕРВА (ФТ v10). Если строка уходит из «Резерва» не в комплектацию,
       // зарезервированное количество возвращается в свободный остаток движением
       // `unreserve` — иначе товар остался бы зарезервированным навсегда.

@@ -88,7 +88,14 @@ function addTransition(path: string, to: ReturnStatus, title: string, summary: s
       }
 
       // ПРИЁМ ВОЗВРАТА ПРИХОДУЕТ ТОВАР (K6) — общим модулем (находка D6).
-      if (to === 'accepted') await returnStock(client, id, head.number ?? '');
+      if (to === 'accepted') {
+        const moved = await returnStock(client, id, head.number ?? '');
+        if (moved < 0) {
+          await client.query('rollback');
+          return problemResponse(c, new Problem(409, 'duplicate_return',
+            'По этому возврату товар уже принят: повторный приход запрещён.'));
+        }
+      }
       const lines = await client.query(
         `update line set status = $2, version = version + 1, updated_at = now()
           where return_id = $1 and not deleted`,

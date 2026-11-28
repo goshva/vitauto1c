@@ -122,3 +122,45 @@ export async function reserveAvailable(
 
   return out;
 }
+
+/**
+ * РУЧНОЙ РЕЗЕРВ по решению менеджера (ФТ v10).
+ *
+ * Отличие от `reserveAvailable`: здесь НЕТ раздвоения. Если доступного количества не
+ * хватает — отказ; частичный резерв с дозаказом делает отдельное действие
+ * `POST /supply/available`. Так две кнопки не подменяют друг друга.
+ *
+ * ПРАВИЛО ВЛАДЕЛЬЦА: строка БЕЗ номенклатуры зарезервирована быть не может — движения
+ * не создаётся, состояние не меняется, причина называется словами, строка остаётся
+ * доступной для сопоставления и после него резервируется как обычно.
+ */
+export async function reserveManual(
+  client: PoolClient,
+  line: { id: string; name: string; nomenclature_id: string | null; quantity: string | null },
+  authorId: string | null,
+): Promise<{ ok: boolean; reservedQty: number; reason: string | null }> {
+  if (!line.nomenclature_id) {
+    return { ok: false, reservedQty: 0,
+      reason: `${line.name}: номенклатура не сопоставлена — резервировать нечего. `
+        + 'Сопоставьте позицию и повторите.' };
+  }
+  const want = Number(line.quantity ?? 0);
+  if (!(want > 0)) {
+    return { ok: false, reservedQty: 0, reason: `${line.name}: количество ${line.quantity ?? 0}` };
+  }
+
+  const free = await availableFor(client, line.nomenclature_id);
+  if (want > free) {
+    return { ok: false, reservedQty: 0,
+      reason: `${line.name}: нужно ${want}, свободного остатка ${free} — `
+        + 'используйте «Резервировать доступное»' };
+  }
+
+  await addMove(client, { nomenclatureId: line.nomenclature_id, kind: 'reserve',
+    quantity: want, lineId: line.id, comment: 'Резерв под заказ (M3)', authorId });
+  await client.query(
+    `update line set status = 'reserve', version = version + 1, updated_at = now() where id = $1`,
+    [line.id],
+  );
+  return { ok: true, reservedQty: want, reason: null };
+}
