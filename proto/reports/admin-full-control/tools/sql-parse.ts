@@ -9,7 +9,7 @@ export interface Stmt {
   onConflict: boolean; isSelect: boolean; problems: string[];
 }
 const isIdent = (t: Token | undefined, word: string): boolean =>
-  !!t && t.kind === 'ident' && t.text.toLowerCase() === word;
+  !!t && t.kind === 'ident' && !t.quoted && t.text.toLowerCase() === word;
 
 /** Разбор всех INSERT из текста файла. */
 export function parseInserts(file: string, src: string): Stmt[] {

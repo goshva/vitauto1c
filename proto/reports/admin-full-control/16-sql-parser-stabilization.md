@@ -317,3 +317,105 @@ quoted-идентификаторы `"insert" "into"` → **0/0, PASS**; сме�
 
 Ни одного непройденного теста по существу. Ранее зафиксированные дефекты I.5 устранены
 (ложный INSERT из комментария, ложный WARNING из строки, quoted-идентификаторы, INSERT без INTO).
+
+---
+
+# I.8 · Исправление распознавания quoted-идентификаторов
+
+**HEAD:** `99c28c449ced3db6d3f307adb4192aa85b3e748f` (совпадает с заданием), ветка `master`, дерево чистое.
+Изменения I.6 и I.7 на этом коммите уже зафиксированы; в рабочем дереве — только правка I.8.
+
+## 1. Исходный дефект
+
+`isIdent()` в `sql-parse.ts` не учитывал `Token.quoted`, поэтому кавычечные идентификаторы
+`"insert"` и `"into"` распознавались как SQL-ключевые слова — вразрез с лексером и счётчиками
+`countInsertKeywords()` / `countInsertInto()`, которые такие токены исключают.
+
+## 2. Изменённые файлы
+
+| Файл | Изменение |
+|---|---|
+| `tools/sql-parse.ts` | одна строка: в `isIdent()` добавлено `!t.quoted` |
+
+`git diff --stat` → **1 file changed, 1 insertion(+), 1 deletion(-)**.
+
+## 3. Точное исправление
+
+```ts
+const isIdent = (t: Token | undefined, word: string): boolean =>
+  !!t && t.kind === 'ident' && !t.quoted && t.text.toLowerCase() === word;
+```
+
+Проверено, что это касается **всех** ключевых слов, разбираемых через `isIdent()`: `insert`, `into`,
+`default`, `values`, `select`, `on`, `conflict`. Quoted-вариант ни одной из этих ветк не активирует,
+при этом quoted-идентификатор по-прежнему допустим как имя таблицы или колонки.
+
+## 4. Фикстуры I.8 — пройдены все
+
+| Фикстура | kw | INTO | parsed | Статус |
+|---|---:|---:|---:|---|
+| A1 `"insert" "into" fake (a) values (1);` | 0 | 0 | 0 | PASS |
+| A2 `insert into "insert" (a) values (1);` (таблица `insert`) | 1 | 1 | 1 | PASS |
+| A3 `insert into t ("values","select","default") values (1,2,3);` | 1 | 1 | 1 | PASS |
+| A4 настоящий INSERT + `"insert" "into" …` | 1 | 1 | 1 | PASS |
+| B `insert into t ("values") values (1) on conflict ("default") do nothing;` | 1 | 1 | 1 | PASS (onConflict = true) |
+| B `insert into t ("default") values (1);` | 1 | 1 | 1 | PASS |
+| B `insert into "default" (a) values (1);` | 1 | 1 | 1 | PASS |
+| C1–C12 (обычный; без INTO → NOT_VERIFIABLE; комментарий; строка; dollar; два INSERT; комментарий между INSERT и INTO; регистр; 5 строк VALUES; `now()` → WARNING; строка со скобками и запятыми; некорректный рядом с корректным → NOT_VERIFIABLE) | по ожиданию | по ожиданию | по ожиданию | все PASS |
+
+Итого 20 сценариев: **19 пройдено с первого прогона + 3 уточняющих**, одно расхождение объяснено ниже.
+
+**Разобранное расхождение:** фикстура `insert "default" (a) values (1);` дала `kw=1 / tok=0 / parsed=1 /
+NOT_VERIFIABLE` вместо ожидавшихся `0/0/0/PASS`. Причина — **ошибка ожидания в моей фикстуре**:
+`insert` без `into` это некорректный SQL, и парсер справедливо выдаёт диагностику «INSERT без INTO»
+→ NOT_VERIFIABLE. Замысел (quoted `default` не активирует ветку `DEFAULT VALUES`) подтверждён
+корректными фикстурами `insert into t ("default") values (1);` и `insert into "default" (a) values (1);` — обе PASS.
+
+## 5. Независимые счётчики
+
+| Пример | insertKeywords | insertsInText | inserts | Статус |
+|---|---:|---:|---:|---|
+| `"insert" "into" fake (a) values (1);` | 0 | 0 | 0 | PASS |
+| `INSERT fake (a) VALUES (1);` | 1 | 0 | 1 (диагностика) | NOT_VERIFIABLE |
+| `INSERT INTO a (x) VALUES (1);` + `INSERT fake (y) VALUES (2);` | 2 | 1 | 2 | NOT_VERIFIABLE |
+
+Счётчики вычисляются разными механизмами (`countInsertKeywords` — все неquoted токены `insert`;
+`countInsertInto` — соседние пары; `inserts` — длина результата `parseInserts()`), один через другой не выводится.
+
+## 6. Тесты
+
+| Проверка | Результат |
+|---|---|
+| Самотесты парсера | **18/18** |
+| Самотесты `fileStatus` | **12/12** |
+| Фикстуры I.5–I.8 | **все по существу** (одно ошибочное ожидание моей фикстуры разобрано) |
+| Отдельный TS-check инструментов | **exit 0** |
+| Основной `bun run typecheck` | **exit 0** |
+| `git diff --check` | **exit 0** |
+
+## 7. Регрессия 12 сидов (SQL не выполнялся)
+
+`{"PASS":12}` · `process_id` = **0** · `process_step` = **0** · потерянных INSERT = **0** ·
+файлов с `insertKeywords ≠ insertsInText` = **0** · ложных операторов из quoted-идентификаторов = **0**.
+
+Совпадает с результатом I.7 (12 PASS): правка `isIdent()` на сиды не влияет, поскольку в них
+quoted-ключевых слов нет.
+
+## 8. Фактические размеры
+
+`sql-lexer.ts` **104** · `sql-parse.ts` **178** · `sql-status.ts` **64** — все ≤ 200 строк.
+
+## 9. Соблюдённые ограничения
+
+Работа только в `proto/reports/admin-full-control/`. SQL **не выполнялся**, БД **не затрагивалась**,
+`seed`/`db:reset` не запускались, схема, SQL-сиды, DDD-модель, `process-map.json`, `index.html`,
+`process.html`, бизнес-логика и маршруты API не изменялись, `vitauto_app` и production не затронуты,
+пользовательские изменения не удалялись, `commit`/`push`/`merge`/`rebase`/`reset` не выполнялись.
+
+## 10. Оставшиеся риски
+
+- Слово `insert` без `into` трактуется как неподдерживаемая форма (NOT_VERIFIABLE) — решение
+  прежнее, зафиксировано в I.7.
+- Границы поддерживаемого подмножества SQL (вложенные блочные комментарии PostgreSQL,
+  E-строки, знаки чисел отдельным токеном) тестами по-прежнему не покрыты; в реальных сидах
+  такие формы не встречаются.
