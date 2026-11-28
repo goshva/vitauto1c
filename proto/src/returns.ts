@@ -86,7 +86,7 @@ returns.openapi(createRoute({
   }
 
   const lines = await pool.query(
-    `select l.id, l.status, l.quantity, l.nomenclature_id, f.fact_name
+    `select l.id, l.status, l.quantity, l.nomenclature_id, l.shipment_doc_id, f.fact_name
        from line l left join line_fact f on f.id = l.id
       where l.return_id = $1 and not l.deleted
       order by l.id`,
@@ -122,8 +122,8 @@ returns.openapi(createRoute({
 
   const { kind } = c.req.valid('json');
 
-  const marked = await pool.query<{ id: string; counterparty_id: string | null }>(
-    `select l.id, l.customer_id as counterparty_id
+  const marked = await pool.query<{ id: string; counterparty_id: string | null; shipment_doc_id: string | null }>(
+    `select l.id, l.customer_id as counterparty_id, l.shipment_doc_id
        from line l join line_mark m on m.id = l.id and m.marked
       where not l.deleted and l.return_id is null
       order by l.order_date, l.id`,
@@ -134,6 +134,22 @@ returns.openapi(createRoute({
       'Нет отмеченных строк для возврата. Отметьте строки в списке и повторите.'));
   }
 
+  // ОДИН ВОЗВРАТ — ОДНА ОТГРУЗКА (задача 5).
+
+  const shipments = [...new Set(marked.rows.map((l) => l.shipment_doc_id).filter(Boolean))];
+  if (shipments.length === 0) {
+    return problemResponse(c, new Problem(409, 'not_shipped',
+      'Нельзя оформить возврат по неотгруженным строкам: сначала отгрузите заказ.'));
+  }
+  if (shipments.length > 1) {
+    return problemResponse(c, new Problem(409, 'multiple_shipments',
+      `Строки из ${shipments.length} отгрузок: один возврат — одна отгрузка.`));
+  }
+  const sourceShipment = String(shipments[0]);
+  const alive = await pool.query(`select 1 from shipment where id = $1 and deleted_at is null`, [sourceShipment]);
+  if (alive.rowCount === 0) {
+    return problemResponse(c, new Problem(409, 'shipment_gone', 'Исходная отгрузка удалена.'));
+  }
   const client = await pool.connect();
   try {
     await client.query('begin');
@@ -162,15 +178,11 @@ returns.openapi(createRoute({
       await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
     }
 
-    // ССЫЛКА НА ИСХОДНУЮ ОТГРУЗКУ (ФТ v18, инвариант 4). Берётся из строк, которые
-    // уже связаны с возвратом: линия знает свою отгрузку, документ — свою линию.
+    // ССЫЛКА НА ИСХОДНУЮ ОТГРУЗКУ (ФТ v18, инвариант 4). Отгрузка одна и уже
+    // подтверждена проверкой выше — ссылка ставится прямо, без «первой из найденных».
     await client.query(
-      `update return_order r
-          set shipment_id = (select l.shipment_doc_id from line l
-                              where l.return_id = r.id and l.shipment_doc_id is not null
-                              order by l.id limit 1)
-        where r.id = $1`,
-      [returnId],
+      `update return_order set shipment_id = $2 where id = $1`,
+      [returnId, sourceShipment],
     );
 
     await client.query('commit');

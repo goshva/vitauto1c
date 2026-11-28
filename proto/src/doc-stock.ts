@@ -24,20 +24,34 @@ export async function shipStock(
     [shipmentId],
   );
 
-  // СНАЧАЛА ПРОВЕРЯЕМ ВСЕ СТРОКИ, ПОТОМ ПИШЕМ: недостаток виден до первой записи,
-  // и транзакция остаётся атомарной.
+  // ПРОВЕРКА ИДЁТ ПО НОМЕНКЛАТУРЕ, А НЕ ПО СТРОКЕ.
   //
-  // РАСЧЁТ ДОСТУПНОГО ДЛЯ СТРОКИ. Общий свободный остаток вычитать нельзя: в нём
-  // учтён и резерв ЭТОЙ ЖЕ строки — товар, который как раз для неё и держат. Поэтому
-  // доступное для строки = свободный остаток + её собственный резерв.
+  // Дефект: строки проверялись независимо, каждая — против одного и того же свободного
+  // остатка. Две строки по 6 при остатке 10 проходили обе, и суммарно списывалось 12.
+  // Теперь потребность складывается по номенклатуре, и сравнивается СУММА.
   //
-  // БЛОКИРОВКА. Остаток читается под `pg_advisory_xact_lock` по номенклатуре: два
-  // одновременных документа на одну номенклатуру выстраиваются в очередь и не могут
-  // списать больше, чем есть. Блокировка снимается коммитом или откатом.
-  //
-  // НЕСКОЛЬКО СТРОК ОДНОЙ НОМЕНКЛАТУРЫ В ОДНОМ ДОКУМЕНТЕ учитываются по порядку:
-  // движения предыдущих строк уже видны в этой же транзакции, поэтому вторая строка
-  // видит уменьшенный остаток.
+  // Доступное = свободный остаток + резервы ИМЕННО ЭТИХ строк (чужой резерв как
+  // доступный не считается: он держит товар под другой заказ).
+  const demand = new Map<string, number>();
+  const credit = new Map<string, number>();
+
+  for (const line of rows.rows) {
+    if (!line.nomenclature_id) continue;
+    await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [line.nomenclature_id]);
+    demand.set(line.nomenclature_id, (demand.get(line.nomenclature_id) ?? 0) + Number(line.quantity ?? 0));
+    credit.set(line.nomenclature_id,
+      (credit.get(line.nomenclature_id) ?? 0) + (await reservedOf(client, line.id)));
+  }
+
+  for (const [nomenclatureId, need] of demand) {
+    const free = await availableFor(client, nomenclatureId);
+    const own = credit.get(nomenclatureId) ?? 0;
+    if (need > free + own) {
+      // Ни одного движения не создано: отказ до записи, транзакция откатывается целиком.
+      return { moved: 0, denial: `Нельзя отгрузить ${need}: доступно ${free + own} `
+        + `(свободно ${free}, резерв этих строк ${own}). Проверьте приёмку и резервы.` };
+    }
+  }
   for (const line of rows.rows) {
     if (!line.nomenclature_id) continue;
     await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [line.nomenclature_id]);
@@ -88,19 +102,30 @@ export async function returnStock(
   for (const line of rows.rows) {
     if (!line.nomenclature_id) continue;
 
-    // ПРЕДЕЛ ВОЗВРАТА — ФАКТИЧЕСКИ ОТГРУЖЕННОЕ. Проверяем ВСЕ строки до первой записи:
-    // возврат сверх отгруженного или повторный возврат не должны создать приход.
-    await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [line.nomenclature_id]);
-    const already = await client.query<{ a: string }>(
+    // ПРЕДЕЛ ВОЗВРАТА — ФАКТИЧЕСКИ ОТГРУЖЕННОЕ ЗА ВЫЧЕТОМ ПРЕДЫДУЩИХ ВОЗВРАТОВ.
+    //
+    // Проверяется по ДВИЖЕНИЯМ, а не по состоянию документа: расход `expense` — это
+    // факт, что товар уехал, а состояние можно поставить и вручную. Нет расхода —
+    // принимать нечего (задача 3 спринта).
+    //
+    // Блокировка по строке: две одновременные приёмки возвратов по одной исходной
+    // строке выстраиваются в очередь и не могут создать два прихода.
+    await client.query(`select pg_advisory_xact_lock(hashtextextended($1::text, 0))`, [line.id]);
+    const shipped = await client.query<{ a: string }>(
+      `select coalesce(sum(quantity), 0)::text as a from stock_move
+        where line_id = $1 and kind = 'expense'`, [line.id]);
+    const returned = await client.query<{ a: string }>(
       `select coalesce(sum(quantity), 0)::text as a from stock_move
         where line_id = $1 and kind = 'return'`, [line.id]);
-    const shipped = Number(line.quantity ?? 0);
-    const returned = Number(already.rows[0]!.a);
-    if (returned + shipped > shipped) {
-      return -1; // уже принято столько же или больше — повторный приход запрещён
+    const shippedQty = Number(shipped.rows[0]!.a);
+    const returnedQty = Number(returned.rows[0]!.a);
+    if (shippedQty <= 0) {
+      return -1; // по строке нет фактического расхода: товар не отгружали
+    }
+    if (returnedQty + Number(line.quantity ?? 0) > shippedQty) {
+      return -2; // возврат сверх отгруженного (или повторный)
     }
   }
-
   for (const line of rows.rows) {
     if (!line.nomenclature_id) continue;
     await addMove(client, { nomenclatureId: line.nomenclature_id, kind: 'return',

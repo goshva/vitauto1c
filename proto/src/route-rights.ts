@@ -40,6 +40,10 @@ const RULES: { method: string; path: RegExp; action: Action }[] = [
   // Ремонт — механик (ТЗ 4.3).
   { method: 'POST', path: /^\/work-orders$/, action: 'work.execute' },
   { method: 'POST', path: /^\/work-orders\/[^/]+\/(labor|part|transition)$/, action: 'work.execute' },
+  // Возвраты: оформление, приём, передача поставщику и закрытие — менеджер и
+  // кладовщик (ФТ v2 п. 18: «доступны и менеджеру, и кладовщику»).
+  { method: 'POST', path: /^\/returns$/, action: 'return.create' },
+  { method: 'POST', path: /^\/returns\/[^/]+\/(accept|supplier|close)$/, action: 'return.create' },
   // Создание заявки — заказчик и менеджер (ТЗ 3.1).
   { method: 'POST', path: /^\/imports$/, action: 'request.create' },
 ];

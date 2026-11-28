@@ -59,6 +59,9 @@ export async function reserveAvailable(
       continue;
     }
 
+    // Блокировка по номенклатуре охватывает ЧТЕНИЕ остатка и ЗАПИСЬ резерва:
+    // два параллельных запроса не могут зарезервировать одно и то же количество.
+    await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [line.nomenclature_id]);
     const free = await availableFor(client, line.nomenclature_id);
     const take = Math.max(0, Math.min(want, free));
 
@@ -149,6 +152,9 @@ export async function reserveManual(
     return { ok: false, reservedQty: 0, reason: `${line.name}: количество ${line.quantity ?? 0}` };
   }
 
+  // Та же блокировка, что и в частичном резерве: чтение остатка и запись движения
+  // должны быть неразрывны, иначе два менеджера зарезервируют один товар.
+  await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [line.nomenclature_id]);
   const free = await availableFor(client, line.nomenclature_id);
   if (want > free) {
     return { ok: false, reservedQty: 0,

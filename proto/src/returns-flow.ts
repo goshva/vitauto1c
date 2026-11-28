@@ -90,10 +90,15 @@ function addTransition(path: string, to: ReturnStatus, title: string, summary: s
       // ПРИЁМ ВОЗВРАТА ПРИХОДУЕТ ТОВАР (K6) — общим модулем (находка D6).
       if (to === 'accepted') {
         const moved = await returnStock(client, id, head.number ?? '');
-        if (moved < 0) {
+        if (moved === -1) {
           await client.query('rollback');
-          return problemResponse(c, new Problem(409, 'duplicate_return',
-            'По этому возврату товар уже принят: повторный приход запрещён.'));
+          return problemResponse(c, new Problem(409, 'not_shipped',
+            'По этой строке нет фактической отгрузки: принимать нечего.'));
+        }
+        if (moved === -2) {
+          await client.query('rollback');
+          return problemResponse(c, new Problem(409, 'return_exceeds_shipped',
+            'Возврат превышает фактически отгруженное количество (с учётом прежних возвратов).'));
         }
       }
       const lines = await client.query(
