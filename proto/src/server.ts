@@ -7,10 +7,14 @@ import { linesPage, wantsHtml } from './lines-ui.ts';
 import { filtersOf } from './lines-filters.ts';
 import { roleOf } from './auth.ts';
 import type { FilterValues } from './views/filters.ts';
-import { startScheduler } from './scheduler.ts';
+import { startScheduler, stopScheduler } from './scheduler.ts';
+import { pool } from './db.ts';
 import { Problem, problemResponse } from './problem.ts';
 import { requestId } from './request-id.ts';
 import { idempotency } from './idempotency.ts';
+import { requireSession } from './session-guard.ts';
+import { csrfGuard } from './csrf-guard.ts';
+import { loginRateLimit } from './rate-limit.ts';
 import type { AppEnv } from './env.ts';
 import { registerRoutes } from './routes.ts';
 
@@ -21,6 +25,13 @@ import { registerRoutes } from './routes.ts';
 export const app = new OpenAPIHono<AppEnv>();
 
 app.use('*', requestId);
+// ВХОД ОБЯЗАТЕЛЕН: без сессии — на вход (страница) или 401 (данные). Исключения
+// перечислены в `session-guard.ts` и обоснованы там же.
+app.use('*', requireSession);
+// Межсайтовые формы: чужой сайт не должен отправлять запросы от имени вошедшего.
+app.use('*', csrfGuard);
+// Ограничение частоты входа — только на отправку формы входа.
+app.use('/login', loginRateLimit);
 app.use('*', idempotency);
 
 // Статика: HTMX и таблица стилей лежат локально. Прототип обязан работать без сети — иначе «1С вне контура» превращается в «CDN вне контура». rewriteRequestPath обязателен: без него `/static/app.css` ищется как `public/static/app.css` и отдаётся 404 (проверено).
@@ -30,10 +41,18 @@ app.use(
 );
 
 // ОДИН обработчик ошибок: любой Problem превращается в problem+json с traceId.
+//
+// НАРУЖУ — БЕЗ ПОДРОБНОСТЕЙ ВНУТРЕННЕЙ ОШИБКИ. Раньше клиенту уходил `err.message`, а
+// это текст драйвера и Postgres: имена таблиц, ограничений, куски SQL. Подробность
+// остаётся в логе вместе с `traceId`, и по нему её найдёт тот, кому надо (находка B8).
 app.onError((err, c) => {
   if (err instanceof Problem) return problemResponse(c, err);
-  console.error(`[${c.get('requestId') ?? '-'}] ${err.message}`);
-  return problemResponse(c, new Problem(500, 'internal', err.message));
+
+  const id = c.get('requestId') ?? '-';
+  console.error(`[${id}] ${err.stack ?? err.message}`);
+  return problemResponse(c, new Problem(500, 'internal',
+    'Внутренняя ошибка сервера. Запрос можно повторить; если повторяется — сообщите номер запроса.',
+    undefined));
 });
 
 // `GET /lines` — адрес ЭКРАНА: браузер получает HTML, агент — JSON. Регистрируется ДО
@@ -80,7 +99,22 @@ export type App = typeof app;
 if (import.meta.main) {
   const port = Number(Bun.env.PORT ?? 18190);
   console.log(`vitauto-proto слушает http://127.0.0.1:${port}`);
-  Bun.serve({ port, hostname: '127.0.0.1', fetch: app.fetch });
+  const server = Bun.serve({ port, hostname: '127.0.0.1', fetch: app.fetch });
   // Планировщик — ВМЕСТЕ С ПРИЛОЖЕНИЕМ, а не отдельной службой: настройка внешнего планировщика в чужой системе — это то, что забывают при развёртывании.
   startScheduler();
+
+  // ПЛАВНАЯ ОСТАНОВКА. Без неё обрыв на середине операции оставляет незакрытые
+  // транзакции и залипшие записи заданий, а пул соединений не закрывается вовсе
+  // (находка E4 аудита). Порядок: перестать принимать запросы → остановить задания →
+  // закрыть пул → выйти.
+  const shutdown = async (signal: string): Promise<void> => {
+    console.log(`получен ${signal}: останавливаюсь`);
+    stopScheduler();
+    await server.stop();
+    await pool.end();
+    process.exit(0);
+  };
+
+  process.on('SIGTERM', () => { void shutdown('SIGTERM'); });
+  process.on('SIGINT', () => { void shutdown('SIGINT'); });
 }

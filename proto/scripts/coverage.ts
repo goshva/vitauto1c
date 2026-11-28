@@ -13,14 +13,14 @@ import { PROCESSES } from '../src/domain/process-map.ts';
 // Кириллица ВНУТРИ SQL ломает psql в этой среде («invalid byte sequence»), поэтому
 // запрос идёт без неё, а разбор номеров — в JS.
 
-const psql = 'C:\\Program Files\\PostgreSQL 1C\\18\\bin\\psql.exe';
+const psql = process.env.PSQL ?? 'C:\\Program Files\\PostgreSQL 1C\\18\\bin\\psql.exe';
 const db = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5434/vitauto_proto';
 const env = { ...process.env, PGPASSWORD: process.env.PGPASSWORD ?? 'postgres' };
 const q = (sql: string): string =>
   execFileSync(psql, [db, '-Atc', sql], { encoding: 'utf8', env }).trim();
 const rows = (sql: string): string[] => q(sql).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
 
-const bun = `${process.env.APPDATA}\\npm\\node_modules\\bun\\bin\\bun.exe`;
+const bun = process.env.BUN_EXE ?? `${process.env.APPDATA}\\npm\\node_modules\\bun\\bin\\bun.exe`;
 execFileSync(bun, ['run', 'db/seed.ts', '--showcase'], { encoding: 'utf8', env, stdio: 'ignore' });
 
 const SHOWCASE = '\u0412\u0418\u0422-';

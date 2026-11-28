@@ -53,13 +53,24 @@ workOrdersStatus.openapi(createRoute({
     await client.query('begin');
     // `closed_at` — ДАТА ПРИЗНАНИЯ выручки ремонта: у наряда нет отгрузки, и без этой
     // отметки его работы и запчасти не попадают в отчёт о прибыли (docs/fix-plan.md §1).
-    await client.query(
+    //
+    // И ЭТО ЖЕ — ЗАХВАТ СОСТОЯНИЯ: предусловие `status = $3` не даёт закрыть наряд
+    // дважды (двойное списание запчастей и двойная выручка). Проверка выше даёт понятный
+    // текст отказа, но от гонки защищает только предусловие (находка B4 аудита).
+    const claimed = await client.query(
       `update work_order
           set status = $2, version = version + 1, updated_at = now(),
               closed_at = case when $2 = 'closed' then now() else null end
-        where id = $1`,
-      [id, to],
+        where id = $1 and status = $3
+        returning id`,
+      [id, to, loaded.head!.status],
     );
+    if (claimed.rowCount === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'version_conflict',
+        `Наряд изменили одновременно: состояние уже не «${loaded.head!.status}». `
+        + 'Перечитайте наряд и повторите.'));
+    }
 
     const lineStatus = WORK_ORDER_STATES[to].lineStatus;
     const lines = lineStatus

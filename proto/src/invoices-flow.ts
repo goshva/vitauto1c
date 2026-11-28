@@ -57,13 +57,22 @@ invoicesFlow.openapi(createRoute({
 
   // Дата оплаты ставится ровно на переходе в `paid`: по ней считается
   // «сколько денег пришло в этом месяце».
-  await pool.query(
+  //
+  // ПЕРЕХОД — ОДНИМ UPDATE С ПРЕДУСЛОВИЕМ: два одновременных «Оплатить» иначе
+  // проставили бы дату оплаты дважды (находка B4 аудита).
+  const moved = await pool.query(
     `update invoice set status = $2,
                         paid_at = case when $2 = 'paid' then now() else paid_at end,
                         version = version + 1, updated_at = now()
-      where id = $1`,
-    [id, to],
+      where id = $1 and status = $3
+      returning id`,
+    [id, to, from],
   );
+  if (moved.rowCount === 0) {
+    return problemResponse(c, new Problem(409, 'version_conflict',
+      `Счёт изменили одновременно: состояние уже не «${from}». Перечитайте и повторите.`,
+      'to'));
+  }
 
   const fresh = await pool.query<InvoiceRow>(`${SELECT} where i.id = $1`, [id]);
   return c.json(toItem(fresh.rows[0]!) as never, 200);

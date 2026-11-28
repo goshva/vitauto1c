@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
 import { pool } from './db.ts';
-import { guard, roleOf } from './auth.ts';
+import { guard } from './auth.ts';
 import { problemResponse } from './problem.ts';
 import { purchasePanel } from './views/purchase.ts';
+import { sessionHeaders } from './internal-call.ts';
 
 // «Новая закупка» из рабочего места снабжения (ФТ v2 п. 16).
 //
@@ -142,7 +143,8 @@ purchaseUi.post('/ui/supply/purchase', async (c) => {
   const { app } = await import('./server.ts');
   const res = await app.request('/supplier-orders', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-role': roleOf(c) },
+    // Сессия, а не заголовок x-role: заголовок больше не даёт роль (см. uth.ts).
+    headers: { 'content-type': 'application/json', ...sessionHeaders(c) },
     body: JSON.stringify({ supplierId }),
   });
 

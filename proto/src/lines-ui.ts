@@ -10,6 +10,7 @@ import { filtersPanel, type FilterValues } from './views/filters.ts';
 import { filterCount, filtersOf, type LineFilters } from './lines-filters.ts';
 import { loadRows } from './lines-query.ts';
 import { Problem, problemResponse } from './problem.ts';
+import { sessionHeaders } from './internal-call.ts';
 
 // Экраны АРМ на HTMX.
 //
@@ -161,7 +162,7 @@ linesUi.post('/ui/lines/step', async (c) => {
   const { app } = await import('./server.ts');
   await app.request('/lines/step', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...sessionHeaders(c) },
     body: JSON.stringify({ dir }),
   });
 
@@ -187,7 +188,7 @@ linesUi.post('/ui/lines/transition', async (c) => {
   const { app } = await import('./server.ts');
   await app.request('/lines/transition', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...sessionHeaders(c) },
     body: JSON.stringify({ to }),
   });
 

@@ -3,7 +3,7 @@ import { deleteCookie, setCookie } from 'hono/cookie';
 import { pool } from './db.ts';
 import { layout, esc } from './views/html.ts';
 import { actorOf } from './auth.ts';
-import { encodeSession, SESSION_COOKIE } from './session.ts';
+import { encodeSession, SESSION_COOKIE, SESSION_TTL_SECONDS } from './session.ts';
 
 // Вход и выход.
 //
@@ -34,6 +34,15 @@ const DEMO = [
   { login: 'admin', password: 'admin123', title: 'Администратор', testId: 'demo-admin' },
 ] as const;
 
+/**
+ * Показывать ли демонстрационные кнопки входа.
+ *
+ * ОНИ С ПАРОЛЯМИ НА ЭКРАНЕ, и это нормально только для показа. В рабочем контуре
+ * (`NODE_ENV=production`) блока нет вовсе: иначе вход в систему — одно нажатие по
+ * опубликованным учёткам (находка B2 аудита, `docs/production-readiness.md`).
+ */
+const demoEnabled = (): boolean => Bun.env.NODE_ENV !== 'production';
+
 /** Форма входа. `error` — причина, если вход не удался. */
 function loginPage(error?: string): string {
   const buttons = DEMO.map((d) => `<form method="post" action="/login" class="demo-login">
@@ -61,12 +70,12 @@ function loginPage(error?: string): string {
         <button type="submit" data-testid="login-submit">Войти</button>
       </form>
 
-      <div class="demo-logins" data-testid="demo-logins">
+      ${demoEnabled() ? `<div class="demo-logins" data-testid="demo-logins">
         <p class="hint">Демонстрационный вход — одним нажатием:</p>
         ${buttons}
         <p class="hint" data-testid="demo-note">Кнопки отправляют те же логин и пароль, что
-          и форма: проверка пароля остаётся. В рабочем контуре их быть не должно.</p>
-      </div>
+          и форма: проверка пароля остаётся. В рабочем контуре их нет.</p>
+      </div>` : ''}
     </div>`,
   });
 }
@@ -99,7 +108,12 @@ loginUi.post('/login', async (c) => {
     httpOnly: true,           // из скрипта куку не прочесть: XSS не украдёт сессию
     sameSite: 'Lax',
     path: '/',
-    maxAge: 60 * 60 * 12,     // смена: дольше не нужно, и это ограничивает ущерб
+    // Срок берётся ОТТУДА ЖЕ, откуда его берёт подпись: два разных числа разошлись бы,
+    // и браузер держал бы куку дольше, чем сервер её принимает.
+    maxAge: SESSION_TTL_SECONDS,
+    // По HTTPS кука не должна уходить по http: иначе сессию снимут с первого же
+    // незашифрованного запроса. В разработке флага нет — там http.
+    secure: Bun.env.NODE_ENV === 'production',
   });
 
   return c.redirect('/lines');

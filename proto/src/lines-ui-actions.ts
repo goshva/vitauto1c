@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { roleOf } from './auth.ts';
 import { pool } from './db.ts';
 import { linesPanel } from './lines-ui.ts';
+import { sessionHeaders } from './internal-call.ts';
 
 // Действия цепочки на экране АРМ: загрузка листа, задание, размещение, канбан.
 //
@@ -157,7 +158,7 @@ linesUiActions.post('/ui/lines/:id/offer', async (c) => {
     const { app } = await import('./server.ts');
     const res = await app.request(`/lines/${id}/supply-option`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...sessionHeaders(c) },
       body: JSON.stringify({ offerId }),
     });
     if (!res.ok) {

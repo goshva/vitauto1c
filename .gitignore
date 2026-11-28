@@ -54,3 +54,9 @@ seed/stages-output.log
 
 # выгрузки настроек и резервные копии импорта
 settings/backup-*/
+
+# Артефакты e2e (Playwright): отчёты, трейсы, скриншоты падений
+pwa/e2e-report/
+pwa/playwright-report/
+pwa/test-results/
+test-results/

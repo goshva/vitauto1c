@@ -3,6 +3,7 @@ import { pool } from './db.ts';
 import { layout } from './views/html.ts';
 import { unidentifiedSummary, unidentifiedTable, type Option, type UnidentifiedRow } from './views/unidentified.ts';
 import { matchingPanelBody } from './matching-routes.ts';
+import { sessionHeaders } from './internal-call.ts';
 
 // Экран неопознанных: список и привязка номенклатуры (2 маршрута).
 //
@@ -97,7 +98,7 @@ unidentifiedUi.post('/ui/unidentified/bind', async (c) => {
   const { app } = await import('./server.ts');
   const res = await app.request(`/lines/${lineId}/bind`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...sessionHeaders(c) },
     body: JSON.stringify({ nomenclatureId, ...(zoneId ? { zoneId } : {}) }),
   });
 

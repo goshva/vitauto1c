@@ -28,7 +28,21 @@ export function actorOf(c: Context): Actor {
   const session = decodeSession(getCookie(c, SESSION_COOKIE));
   if (session) return { userId: session.userId, role: session.role };
 
-  return { userId: null, role: c.req.header('x-role') ?? 'admin' };
+  // ЗАГОЛОВОК `X-Role` — ТОЛЬКО ПОД ЯВНЫМ ФЛАГОМ, и это не осторожность, а закрытие дыры.
+  //
+  // Было: `c.req.header('x-role') ?? 'admin'`. То есть ЛЮБОЙ запрос без входа получал
+  // роль администратора: читал закупочные цены, себестоимость, прибыль и журнал, и мог
+  // менять данные (находка B1 аудита, `docs/production-readiness.md`).
+  //
+  // Флаг `PROTO_ALLOW_X_ROLE=1` оставлен для показа API без входа — но теперь это
+  // осознанное решение того, кто поднимает стенд, а не поведение по умолчанию.
+  if (Bun.env.PROTO_ALLOW_X_ROLE === '1') {
+    return { userId: null, role: c.req.header('x-role') ?? 'admin' };
+  }
+
+  // Ни сессии, ни разрешённого заголовка — роль пустая. Проверка права ответит отказом,
+  // а не пустит: «нет роли» и «роль администратор» — разные вещи.
+  return { userId: null, role: '' };
 }
 
 /** Роль действующего лица. */

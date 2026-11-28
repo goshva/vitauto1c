@@ -3,6 +3,7 @@ import { app } from '../../src/server.ts';
 import { seedExtra, seedProcess, seedRefs } from '../../db/seed.ts';
 import { pool } from '../../src/db.ts';
 import { decodeSession, encodeSession } from '../../src/session.ts';
+import { resetLoginAttempts } from '../../src/rate-limit.ts';
 
 // Учётные записи, автор резерва (ФТ v2 п. 10) и автор документа (п. 20).
 //
@@ -36,7 +37,13 @@ const userId = async (login: string): Promise<string> =>
   String((await pool.query<{ id: string }>(
     `select id from app_user where login = $1`, [login])).rows[0]!.id);
 
-const json = async (url: string, init: RequestInit = {}, cookie = '') => {
+// ПО УМОЛЧАНИЮ — СЕССИЯ МЕНЕДЖЕРА: с 20.11.2026 вход обязателен, и пустая
+// кука означает отказ 401, а не «роль admin по умолчанию». Тесты входа и выхода
+// зовут `app.request` напрямую — им сессия не нужна по смыслу.
+const asManagerSession = `arm_session=${encodeSession({
+  userId: '11111111-aaaa-1111-1111-111111111102', role: 'manager' })}`;
+
+const json = async (url: string, init: RequestInit = {}, cookie = asManagerSession) => {
   const r = await app.request(url, {
     ...init,
     headers: { accept: 'application/json', ...(cookie ? { cookie } : {}), ...(init.headers ?? {}) },
@@ -44,7 +51,7 @@ const json = async (url: string, init: RequestInit = {}, cookie = '') => {
   return { status: r.status, body: (await r.json()) as Record<string, unknown> };
 };
 
-const post = (url: string, body: unknown, cookie = '') =>
+const post = (url: string, body: unknown, cookie = asManagerSession) =>
   json(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -55,6 +62,11 @@ beforeEach(async () => {
   await seedRefs();
   await seedExtra.clear();
   await seedProcess('happy');
+  // СЧЁТЧИК ПОПЫТОК ВХОДА ОБНУЛЯЕМ. Он живёт в памяти процесса и считается по адресу:
+  // этот файл входит много раз подряд (по разу на роль и на отказ), и без сброса
+  // ограничение частоты сработало бы на самих тестах — вход вернул бы 429, куки не было,
+  // и падали бы проверки, не имеющие к ограничению никакого отношения.
+  resetLoginAttempts();
 });
 
 describe('учётные записи', () => {

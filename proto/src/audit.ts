@@ -1,6 +1,8 @@
 import type { Context } from 'hono';
+import type { PoolClient } from 'pg';
 import { pool } from './db.ts';
 import { actorOf } from './auth.ts';
+import { safeWrite } from './safe-write.ts';
 
 // Журнал действий: запись и чтение.
 //
@@ -71,24 +73,38 @@ async function loginOf(c: Context, userId: string | null): Promise<string | null
  * Записать действие.
  *
  * Никогда не бросает: см. комментарий в начале файла.
+ *
+ * `client` — соединение ТРАНЗАКЦИИ вызывающего. Если он передан, запись идёт в той же
+ * транзакции, что и изменение: иначе падение между коммитом и записью журнала оставляло
+ * бы изменение без следа (находка B3 аудита). Ошибку записи при этом по-прежнему нельзя
+ * ронять на работу: внутри транзакции запись обёрнута в точку сохранения, и сбой журнала
+ * откатывает ТОЛЬКО запись журнала, а не саму операцию.
  */
-export async function record(c: Context, entry: AuditEntry): Promise<void> {
+export async function record(c: Context, entry: AuditEntry, client?: PoolClient): Promise<void> {
+  const sql = `insert into audit_log (user_id, login, role, entity, entity_id, action,
+                              field, old_value, new_value, comment, trace_id, details)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`;
+
   try {
     const { userId, role } = actorOf(c);
     const login = await loginOf(c, userId);
+    const params = [
+      userId, login, role, entry.entity, entry.entityId, entry.action,
+      entry.field ?? null, text(entry.oldValue), text(entry.newValue),
+      entry.comment ?? null,
+      (c.get('requestId') as string | undefined) ?? null,
+      entry.details ?? {},
+    ];
 
-    await pool.query(
-      `insert into audit_log (user_id, login, role, entity, entity_id, action,
-                              field, old_value, new_value, comment, trace_id, details)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-      [
-        userId, login, role, entry.entity, entry.entityId, entry.action,
-        entry.field ?? null, text(entry.oldValue), text(entry.newValue),
-        entry.comment ?? null,
-        (c.get('requestId') as string | undefined) ?? null,
-        entry.details ?? {},
-      ],
-    );
+    if (!client) {
+      await pool.query(sql, params);
+      return;
+    }
+
+    // Внутри чужой транзакции — через точку сохранения: сбой журнала не должен
+    // обрушить транзакцию вызывающего (иначе одна неудачная запись отменила бы
+    // саму операцию, и «свидетель» превратился бы в участника).
+    await safeWrite(client, async () => { await client.query(sql, params); });
   } catch (e) {
     // Свидетель не должен ронять работу. Но и молчать нельзя: без этой строки сбой
     // журнала остался бы вовсе незамеченным.

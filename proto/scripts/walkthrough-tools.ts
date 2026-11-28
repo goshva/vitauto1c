@@ -64,9 +64,13 @@ export async function unmark(id: string): Promise<void> {
 /**
  * УБРАТЬ СЛЕДЫ ПРОВЕРКИ.
  *
- * Проверка двигает НАСТОЯЩИЕ строки, и после неё остаются записи журнала и уведомления АРМ.
- * Их надо убрать: иначе в журнале появится сотня записей «сдвинул по шагу», которых в работе
- * не было, и журнал перестанет быть свидетельством.
+ * Проверка двигает НАСТОЯЩИЕ строки, и после неё остаются уведомления АРМ и отметки.
+ * Их надо убрать: иначе в АРМ появится сотня уведомлений, которых в работе не было.
+ *
+ * ЧТО УБРАТЬ НЕЛЬЗЯ. Записи журнала «сдвинул по шагу» ОСТАЮТСЯ: с 20.11.2026 журнал
+ * только дополняется (триггер `audit_log_no_change`, находка B9 аудита). Это не потеря:
+ * проверка действительно двигала строки, и журнал говорит правду. Раньше эти записи
+ * удалялись — то есть журнал правился, и как свидетельство он ничего не стоил.
  *
  * ЧЕРТА ВРЕМЕНИ, А НЕ СПИСОК СТРОК. Уведомление АРМ привязано к ЗАКАЗУ, а не к строке:
  * таблица `notice` не хранит `line_id`. Удалять по заказу значило бы стереть и законные
@@ -74,9 +78,7 @@ export async function unmark(id: string): Promise<void> {
  */
 export async function cleanArtifacts(
   db: typeof pool, since: Date, touched: string[],
-): Promise<{ journal: number; notices: number; marks: number; lines: number }> {
-  const journal = await db.query(
-    `delete from audit_log where action = 'step' and at >= $1`, [since]);
+): Promise<{ notices: number; marks: number; lines: number }> {
   const notices = await db.query(`delete from notice where created_at >= $1`, [since]);
   const marks = await db.query(
     `update line_mark set marked = false where id = any($1::uuid[])`, [touched]);
@@ -85,7 +87,6 @@ export async function cleanArtifacts(
     `update line set process_step = 1 where id = any($1::uuid[])`, [touched]);
 
   return {
-    journal: journal.rowCount ?? 0,
     notices: notices.rowCount ?? 0,
     marks: marks.rowCount ?? 0,
     lines: lines.rowCount ?? 0,

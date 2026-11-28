@@ -14,7 +14,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e": "vitest run -c vitest.e2e.config.js"
+    "e2e": "playwright test --grep-invert @mutation",
+    "e2e:mutation": "playwright test --grep @mutation --workers=1",
+    "e2e:list": "playwright test --list",
+    "e2e:coverage": "node scripts/e2e-coverage.mjs",
+    "e2e:catalog": "node scripts/e2e-catalog.mjs > ../docs/e2e/catalog.md",
+    "e2e:odata": "vitest run -c vitest.e2e.config.js",
+    "e2e:ui": "playwright test --ui --grep-invert @mutation",
+    "e2e:target": "playwright test target.spec.ts"
   },
   "dependencies": {
     "pinia": "^3.0.0",
@@ -22,6 +29,7 @@
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.0",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vue/test-utils": "^2.5.1",
     "happy-dom": "^20.14.5",

@@ -97,7 +97,7 @@ const THEMES = [['system', 'Как в системе'], ['light', 'Светла�
         <span v-if="log.errors" class="nav-badge">{{ log.errors }}</span>
       </button>
       <div class="spacer desk-only"></div>
-      <div class="who" role="button" tabindex="0" :aria-label="'Профиль: ' + (session.user.userName || '')" @click="who = true" @keydown.enter.prevent="who = true" @keydown.space.prevent="who = true">
+      <div class="who" data-testid="user-menu" role="button" tabindex="0" :aria-label="'Профиль: ' + (session.user.userName || '')" @click="who = true" @keydown.enter.prevent="who = true" @keydown.space.prevent="who = true">
         <span class="who-icon"><AppIcon name="user" :size="18" /></span>
         <div class="who-text">
           <b>{{ session.user.userName }}</b>

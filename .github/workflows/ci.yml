@@ -60,3 +60,120 @@ jobs:
       - run: npm ci
       - run: npx vitest run
       - run: npm run build
+
+  # ПРОТОТИП АРМ: до 20.11.2026 в CI его не проверял НИ ОДИН шаг — гейты держались на
+  # памяти (находка E1 аудита `proto/docs/production-readiness.md`). Здесь то же, что
+  # гоняют руками: миграции, сиды, архитектурные правила, типы, тесты и e2e.
+  proto:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5434:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: proto
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5434/vitauto_proto
+      PORT: 18190
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: База прототипа
+        run: psql "postgres://postgres:postgres@127.0.0.1:5434/postgres" -c 'create database vitauto_proto'
+      - run: bun install --frozen-lockfile
+      - run: bun run db:migrate
+      - run: bun run db/seed.ts --all
+      - name: Архитектурные гейты
+        run: bun run arch
+      - name: Типы
+        run: bun run typecheck
+      - name: Тесты
+        run: bun test tests --parallel=1
+      - name: Браузер для e2e
+        run: bunx playwright install --with-deps chromium
+      - name: e2e
+        run: bunx playwright test
+
+  # e2e на Playwright (REST). Стенд собирается здесь же: Go-API + `vite preview` над
+  # pwa/dist — это единственный вариант на ubuntu, потому что демо-стенд
+  # (bin\VITAUTO.exe с вшитой PWA) собирается только под Windows.
+  # PWA_URL указывает на preview (4173): он отдаёт dist и проксирует /api на 18100.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5434:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      VITAUTO_ADDR: 127.0.0.1:18100
+      VITAUTO_DB: postgres://postgres:postgres@localhost:5434/postgres?sslmode=disable
+      PWA_URL: http://127.0.0.1:4173
+      # E2E_MUTATIONS намеренно НЕ выставляется: мутации меняют отметки и статусы строк,
+      # а изолированного стенда в CI нет. Поэтому мутационные тесты здесь всегда SKIP —
+      # это ожидаемое поведение, а не «зелёный прогон».
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: API фоном
+        working-directory: backend
+        run: |
+          go build -o /tmp/vitauto-api ./cmd/api
+          nohup /tmp/vitauto-api > /tmp/api.log 2>&1 &
+      - name: PWA и preview фоном
+        working-directory: pwa
+        run: |
+          npm ci
+          npm run build
+          nohup npx vite preview --host 127.0.0.1 --port 4173 > /tmp/pwa.log 2>&1 &
+      - name: Chromium
+        working-directory: pwa
+        run: npx playwright install --with-deps chromium
+      - name: Дождаться стенда
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf "$PWA_URL/api/v1/health" >/dev/null; then echo "стенд готов"; exit 0; fi
+            sleep 1
+          done
+          echo "стенд не поднялся"; cat /tmp/api.log /tmp/pwa.log; exit 1
+      - name: Диагностика цели
+        working-directory: pwa
+        run: npx playwright test target.spec.ts --reporter=list
+      - name: Гейт полноты e2e
+        working-directory: pwa
+        run: npm run e2e:coverage
+      - name: e2e read-only
+        working-directory: pwa
+        run: npx playwright test --grep-invert '@mutation' --reporter=list
+      - name: e2e мутации (последними; пропускаются без E2E_MUTATIONS=1)
+        working-directory: pwa
+        run: npx playwright test --grep '@mutation' --reporter=list
+      - name: Нет молчаливых пропусков
+        working-directory: pwa
+        run: |
+          npx playwright test nodes-model.spec.ts transitions-model.spec.ts \
+            parity.spec.ts process-nodes.spec.ts process-scenarios.spec.ts \
+            process-view.spec.ts --reporter=json > e2e.json || true
+          node -e "
+            const s = require('./e2e.json').stats;
+            console.log('выполнено:', s.expected, 'пропущено:', s.skipped);
+            if (!s.expected) { console.error('ВСЕ тесты пропущены — стенд не поднялся'); process.exit(1); }
+          "
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: pwa/e2e-report

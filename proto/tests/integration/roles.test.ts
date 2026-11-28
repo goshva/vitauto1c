@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from 'bun:test';
 import { app } from '../../src/server.ts';
 import { seedExtra, seedRefs } from '../../db/seed.ts';
 import { pool } from '../../src/db.ts';
+import { cookieOf } from '../helpers/request.ts';
 
 // Роли (Q7): пять ролей и восемь проверок до приёмки — пять положительных
 // и три на запрет.
@@ -24,22 +25,30 @@ const CELL = '88888888-8888-8888-8888-888888888802';
 
 type Role = 'admin' | 'municipality' | 'manager' | 'mechanic' | 'storekeeper';
 
-const as = (role: Role) => ({ 'x-role': role });
+// РОЛЬ ПРЕДЪЯВЛЯЕТСЯ СЕССИЕЙ, А НЕ ЗАГОЛОВКОМ.
+//
+// Было x-role — способ времён, когда входа не было. С 20.11.2026 вход обязателен,
+// и заголовок роль не даёт: без сессии любой запрос получает отказ (находка B1 аудита).
+// Тест проверяет ПРАВА, а предъявление роли — та же кука, что у живого пользователя.
+const as = (role: Role) => ({ cookie: cookieOf(role) });
 
 const json = async (url: string, init?: RequestInit) => {
   const r = await app.request(url, init);
   return { status: r.status, body: (await r.json()) as Record<string, unknown> };
 };
-const get = (url: string, role?: Role) =>
-  json(url, { headers: { accept: 'application/json', ...(role ? as(role) : {}) } });
-const post = (url: string, body?: unknown, role?: Role) =>
+// РОЛЬ ПО УМОЛЧАНИЮ — ADMIN, и это та же договорённость, что у общего помощника
+// тестов (	ests/helpers/request.ts): тест, которому роль не важна, получает полный
+// доступ и не падает на правах. Там, где роль важна, она названа явно.
+const get = (url: string, role: Role = 'admin') =>
+  json(url, { headers: { accept: 'application/json', ...as(role) } });
+const post = (url: string, body?: unknown, role: Role = 'admin') =>
   json(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...(role ? as(role) : {}) },
+    headers: { 'content-type': 'application/json', ...as(role) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-const html = async (url: string, role?: Role) => {
-  const r = await app.request(url, { headers: { accept: 'text/html', ...(role ? as(role) : {}) } });
+const html = async (url: string, role: Role = 'admin') => {
+  const r = await app.request(url, { headers: { accept: 'text/html', ...as(role) } });
   return { status: r.status, body: await r.text() };
 };
 
@@ -202,9 +211,19 @@ describe('N3 · manager НЕ может выполнить ремонт', () => 
 // ═══ Опоры механизма ══════════════════════════════════════════════════════════════
 
 describe('механизм ролей', () => {
-  test('без заголовка роль admin — «один админ делает всё за всех»', async () => {
-    const { status } = await post('/imports', sheet());
-    expect(status).toBe(201);
+  test('БЕЗ СЕССИИ ДОСТУПА НЕТ — это и есть закрытие дыры B1', async () => {
+    // Было: без заголовка роль считалась dmin, и анонимный запрос создавал заявку.
+    // Стало: без сессии запрос отвергается ДО обработчика.
+    const r = await app.request('/imports', {
+      method: 'POST',
+      headers: { accept: 'application/json', 'content-type': 'application/json' },
+      body: JSON.stringify(sheet()),
+    });
+    expect(r.status, 'анонимный запрос прошёл').toBe(401);
+
+    const rows = await pool.query<{ n: string }>(
+      `select count(*)::text n from customer_order`);
+    expect(Number(rows.rows[0]!.n), 'аноним создал заявку').toBe(0);
   });
 
   test('неизвестная роль отвергается со списком допустимых', async () => {

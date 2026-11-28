@@ -65,6 +65,21 @@ receiptsFlow.openapi(createRoute({
   try {
     await client.query('begin');
 
+    // ПРОВЕДЕНИЕ ЗАХВАТЫВАЕТСЯ ОДНИМ UPDATE: состояние меняется первым запросом и только
+    // если ещё не менялось. Раньше проверка `head.posted` стояла до транзакции, а `update`
+    // шёл без предусловия — два одновременных запроса удваивали остаток (находка B4).
+    const claimed = await client.query(
+      `update receipt set posted = true, version = version + 1, updated_at = now()
+        where id = $1 and not posted
+        returning id`,
+      [id],
+    );
+    if (claimed.rowCount === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'already_posted',
+        `Приёмка ${head.number} уже проведена: товар на складе. Повторное проведение удвоило бы остаток.`));
+    }
+
     const lines = await client.query<{ id: string; nomenclature_id: string | null; quantity: string | null; warehouse_id: string | null }>(
       `select id, nomenclature_id, quantity, $2::uuid as warehouse_id
          from line where receipt_id = $1 and not deleted`,
@@ -95,10 +110,6 @@ receiptsFlow.openapi(createRoute({
     const updated = await client.query(
       `update line set status = 'to_stock', version = version + 1, updated_at = now()
         where receipt_id = $1 and not deleted`,
-      [id],
-    );
-    await client.query(
-      `update receipt set posted = true, version = version + 1, updated_at = now() where id = $1`,
       [id],
     );
 

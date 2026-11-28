@@ -1,0 +1,27 @@
+УРОВНИ ПРАВ (EDIT_VALUES): 0
+
+РОЛЕВЫЕ ПРОФИЛИ: 6
+
+manager:
+  видит всё, кроме: extra
+  правит: doc_flag, order_header, fact, fact_editable, nomenclature, pricing, payment, margin_open, comment
+
+storekeeper:
+  видит всё, кроме: payment, margin_locked, margin_open, extra
+  правит: doc_flag, fact_editable, nomenclature, stock, receipt, comment
+
+admin:
+  видит всё, кроме: — (видит всё)
+  правит: doc_flag, auto, order_header, fact, fact_editable, nomenclature, stock, status, pricing, payment, margin_locked, margin_open, extra, receipt, comment
+
+supplier:
+  видит всё, кроме: system, doc_flag, auto, order_header, fact, fact_editable, stock, payment, margin_locked, margin_open, extra, receipt
+  правит: comment
+
+client:
+  видит всё, кроме: system, doc_flag, fact, fact_editable, stock, payment, margin_locked, margin_open, extra, receipt
+  правит: — (только чтение)
+
+supply:
+  видит всё, кроме: payment, margin_locked, margin_open, extra
+  правит: doc_flag, fact_editable, nomenclature, stock, receipt, comment

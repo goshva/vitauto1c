@@ -12,6 +12,12 @@ export const pool = new Pool({
   connectionString: DATABASE_URL,
   max: 10,
   connectionTimeoutMillis: 2_000,
+  // ТАЙМАУТЫ ОБЯЗАТЕЛЬНЫ. Без них зависший запрос держит соединение вечно: десять
+  // таких — и пул исчерпан, сервис мёртв без самовосстановления (находка E4 аудита).
+  // `statement_timeout` ограничивает запрос на стороне Postgres, `query_timeout` —
+  // ожидание на стороне драйвера.
+  statement_timeout: 30_000,
+  query_timeout: 30_000,
 });
 
 /**

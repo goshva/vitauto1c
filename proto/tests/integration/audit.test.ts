@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from 'bun:test';
 import { request } from '../helpers/request.ts';
 import { seedExtra, seedProcess, seedRefs } from '../../db/seed.ts';
 import { pool } from '../../src/db.ts';
+import { clearJournal } from '../helpers/journal.ts';
 import { encodeSession } from '../../src/session.ts';
 
 // Журнал действий: «кто изменил цену» — первый вопрос при разборе претензии.
@@ -13,10 +14,12 @@ import { encodeSession } from '../../src/session.ts';
 // что и когда поменял — и запись должна читаться даже после переименования учётной
 // записи.
 
+const admin = '11111111-aaaa-1111-1111-111111111101';
 const manager = '11111111-aaaa-1111-1111-111111111102';
 const store = '11111111-aaaa-1111-1111-111111111103';
 const mechanic = '11111111-aaaa-1111-1111-111111111104';
 
+const asAdmin = `arm_session=${encodeSession({ userId: admin, role: 'admin' })}`;
 const asManager = `arm_session=${encodeSession({ userId: manager, role: 'manager' })}`;
 const asStore = `arm_session=${encodeSession({ userId: store, role: 'storekeeper' })}`;
 const asMechanic = `arm_session=${encodeSession({ userId: mechanic, role: 'mechanic' })}`;
@@ -53,7 +56,7 @@ async function pricedLine(): Promise<string> {
     `update line set cost_price = 1000, sale_price = 1500, coefficient = null,
             status = 'new', nomenclature_id = '77777777-7777-7777-7777-777777777702'
       where id = $1`, [id]);
-  await pool.query(`delete from audit_log`);
+  await clearJournal(pool);
   return id;
 }
 
@@ -70,7 +73,7 @@ beforeEach(async () => {
   await seedRefs();
   await seedExtra.clear();
   await seedProcess('happy');
-  await pool.query(`delete from audit_log`);
+  await clearJournal(pool);
 });
 
 describe('аудит · КТО ИЗМЕНИЛ ЦЕНУ', () => {
@@ -255,7 +258,7 @@ describe('аудит · чтение закрыто по праву', () => {
     const id = await pricedLine();
     await patch(id, 'sale_price', '1800', asManager);
 
-    const r = await html('/audit', 'x-role=admin');
+    const r = await html('/audit', asAdmin);
     expect(r.status, 'админ не открыл журнал').toBe(200);
     expect(r.body).toContain('data-testid="audit-table"');
     expect(r.body, 'в журнале нет правки цены').toContain('цена продажи');
@@ -265,7 +268,7 @@ describe('аудит · чтение закрыто по праву', () => {
     const id = await pricedLine();
     await patch(id, 'sale_price', '1800', asManager);
 
-    const r = await html(`/ui/lines/${id}/history`, 'x-role=admin');
+    const r = await html(`/ui/lines/${id}/history`, asAdmin);
     expect(r.status).toBe(200);
     expect(r.body).toContain('data-testid="history-panel"');
     expect(r.body, 'в истории строки нет изменения').toContain('1800');
@@ -291,8 +294,8 @@ describe('аудит · чтение закрыто по праву', () => {
   });
 
   test('пустой журнал объясняется словами, а не пустой таблицей', async () => {
-    await pool.query(`delete from audit_log`);
-    const r = await html('/audit', 'x-role=admin');
+    await clearJournal(pool);
+    const r = await html('/audit', asAdmin);
     expect(r.body).toContain('data-testid="audit-empty"');
     // Важно сказать, что журнал не с начала времён: иначе пустота читается как
     // «ничего не меняли».

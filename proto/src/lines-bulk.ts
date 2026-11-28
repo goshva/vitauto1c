@@ -4,6 +4,7 @@ import { Problem, problemResponse } from './problem.ts';
 import { createApi } from './api.ts';
 import { hideColumns } from './domain/columns.ts';
 import { roleOf } from './auth.ts';
+import { record } from './audit.ts';
 
 // Строки: свод, массовые операции, удаление и экспорт (6 операций).
 //
@@ -97,24 +98,57 @@ linesBulk.openapi(createRoute({
       `Поле «${field}» не правится массово. Доступные: ${BULK_EDITABLE.join(', ')}`, field));
   }
 
-  const r = await pool.query(
-    `update line set ${field} = $1, version = version + 1, updated_at = now()
-      where id in (select id from line_mark where marked) and not deleted`,
-    [value],
-  );
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
 
-  if (r.rowCount === 0) {
-    return problemResponse(c, new Problem(409, 'nothing_marked',
-      'Нет отмеченных строк. Отметьте строки в списке и повторите.'));
+    // СТАРЫЕ ЗНАЧЕНИЯ ЧИТАЮТСЯ ДО ПРАВКИ И ПОПАДАЮТ В ЖУРНАЛ. Массовая правка — то
+    // место, где след теряется легче всего: одна кнопка меняет десятки строк, и без
+    // записи «что было» разбор невозможен (находка B3 аудита).
+    const before = await client.query<{ id: string; old: string | null }>(
+      `select l.id, l.${field}::text as old
+         from line l join line_mark m on m.id = l.id and m.marked
+        where not l.deleted
+        order by l.id
+        for update of l`,
+    );
+
+    if (before.rowCount === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'nothing_marked',
+        'Нет отмеченных строк. Отметьте строки в списке и повторите.'));
+    }
+
+    // Правка и снятие отметок — В ОДНОЙ ТРАНЗАКЦИИ: сбой между ними оставил бы строки
+    // изменёнными, а отметки стоящими, и следующее массовое действие ударило бы по ним
+    // незаметно для оператора.
+    await client.query(
+      `update line set ${field} = $1, version = version + 1, updated_at = now()
+        where id = any($2::uuid[]) and not deleted`,
+      [value, before.rows.map((r) => r.id)],
+    );
+
+    for (const row of before.rows) {
+      await record(c, {
+        entity: 'line', entityId: row.id, action: 'update', field,
+        oldValue: row.old, newValue: value,
+        comment: 'массовая правка',
+      }, client);
+    }
+
+    await client.query(
+      `update line_mark set marked = false where id = any($1::uuid[])`,
+      [before.rows.map((r) => r.id)],
+    );
+
+    await client.query('commit');
+    return c.json({ updated: before.rowCount ?? 0 }, 200);
+  } catch (e) {
+    await client.query('rollback');
+    throw e;
+  } finally {
+    client.release();
   }
-
-  // Отметки снимаются: иначе следующее массовое действие затронет те же строки
-  // незаметно для оператора.
-  await pool.query(
-    `update line_mark set marked = false where id in (select id from line where not deleted)`,
-  );
-
-  return c.json({ updated: r.rowCount ?? 0 }, 200);
 });
 
 // --- GET /lines/export — выгрузка CSV -------------------------------------------------

@@ -7,11 +7,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 // for encoding UTF8» на кириллицу внутри запроса. Русский текст печатается
 // средствами JS, а не базой.
 
-const psql = 'C:\\Program Files\\PostgreSQL 1C\\18\\bin\\psql.exe';
+// Пути из окружения: на другом стенде psql и bun лежат иначе (находка E3 аудита).
+const psql = process.env.PSQL ?? 'C:\\Program Files\\PostgreSQL 1C\\18\\bin\\psql.exe';
 const proto = 'postgres://postgres:postgres@127.0.0.1:5434/vitauto_proto';
 const legacy = 'postgres://postgres:postgres@127.0.0.1:5434/vitauto_app';
 const env = { ...process.env, PGPASSWORD: 'postgres' };
-const bunExe = `${process.env.APPDATA}\\npm\\node_modules\\bun\\bin\\bun.exe`;
+const bunExe = process.env.BUN_EXE ?? `${process.env.APPDATA}\\npm\\node_modules\\bun\\bin\\bun.exe`;
 
 const q = (db: string, sql: string): string => execFileSync(psql, [db, '-Atc', sql], { encoding: 'utf8', env }).trim();
 

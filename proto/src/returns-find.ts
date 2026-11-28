@@ -4,6 +4,7 @@ import { guard } from './auth.ts';
 import { problemResponse } from './problem.ts';
 import { layout, esc } from './views/html.ts';
 import { returnsFindPanel, type FoundLine } from './views/returns-find.ts';
+import { sessionHeaders } from './internal-call.ts';
 
 // Подбор проданного для возврата БЕЗ сопроводительных документов (БТ п. 18).
 //
@@ -148,14 +149,10 @@ returnsFind.post('/ui/returns/from-found', async (c) => {
   const { app } = await import('./server.ts');
   const res = await app.request('/returns', {
     method: 'POST',
-    // СЕССИЮ ПЕРЕДАЁМ ЯВНО. `app.request` — внутренний вызов, и кука сама не
-    // доедет: без этой строки возврат создавался бы БЕЗ АВТОРА, и «кто принял
+    // СЕССИЮ ПЕРЕДАЁМ ЯВНО — общим помощником. `app.request` — внутренний вызов, и
+    // кука сама не доедет: без неё возврат создавался бы БЕЗ АВТОРА, и «кто принял
     // деталь» осталось бы без ответа. Поймано тестом на запись автора.
-    headers: {
-      'content-type': 'application/json',
-      ...(c.req.header('cookie') ? { cookie: c.req.header('cookie')! } : {}),
-      ...(c.req.header('x-role') ? { 'x-role': c.req.header('x-role')! } : {}),
-    },
+    headers: { 'content-type': 'application/json', ...sessionHeaders(c) },
     body: JSON.stringify({ kind: 'client' }),
   });
 

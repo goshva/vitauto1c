@@ -64,10 +64,23 @@ function addTransition(path: string, to: 'shipped' | 'closed', title: string): v
     const client = await pool.connect();
     try {
       await client.query('begin');
-      await client.query(
-        `update shipment set status = $2, version = version + 1, updated_at = now() where id = $1`,
-        [id, to],
+
+      // СОСТОЯНИЕ МЕНЯЕТСЯ ПЕРВЫМ ЗАПРОСОМ И ТОЛЬКО ИЗ ОЖИДАЕМОГО. Проверка выше
+      // (`checkShipmentTransition`) сделана ДО транзакции — она даёт понятный текст
+      // отказа, но защитой не является: два одновременных запроса прошли бы её оба.
+      // Защита — предусловие в самом UPDATE (находка B4 аудита).
+      const claimed = await client.query(
+        `update shipment set status = $2, version = version + 1, updated_at = now()
+          where id = $1 and status = $3
+          returning id`,
+        [id, to, head.status],
       );
+      if (claimed.rowCount === 0) {
+        await client.query('rollback');
+        return problemResponse(c, new Problem(409, 'version_conflict',
+          `Отгрузку изменили одновременно: состояние уже не «${head.status}». `
+          + 'Перечитайте документ и повторите.'));
+      }
 
       const lineStatus = SHIPMENT_STATES[to].lineStatus;
       const lines = lineStatus

@@ -44,66 +44,85 @@ transitions.openapi(transitionRoute, async (c) => {
       `Неизвестный статус «${to}». Допустимые: ${STATUSES.join(', ')}`, 'to'));
   }
 
-  const marked = await pool.query<{
-    id: string; status: string; signed_original: boolean; name: string;
-    customer_order_id: string | null;
-  }>(
-    `select l.id, l.status, coalesce(l.signed_original, false) as signed_original,
-            coalesce(f.fact_name, l.id::text) as name, l.customer_order_id
-       from line l
-       join line_mark m on m.id = l.id and m.marked
-       left join line_fact f on f.id = l.id
-      where not l.deleted
-      order by l.order_date, l.id
-      for update of l`,
-  );
+  // ВСЁ В ОДНОЙ ТРАНЗАКЦИИ. Раньше блокировка `for update` стояла в одиночном запросе
+  // (снималась сразу), а на каждую строку шли отдельные запросы из пула: падение посреди
+  // цикла оставляло часть строк переведёнными, отметки — стоящими, и следа в журнале не
+  // было (находка B3 аудита). Теперь строки блокируются до конца транзакции, а журнал и
+  // уведомления пишутся в неё же.
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
 
-  if (marked.rowCount === 0) {
-    return problemResponse(c, new Problem(409, 'nothing_marked',
-      'Нет отмеченных строк. Отметьте строки в списке и повторите.'));
-  }
-
-  const skipped: string[] = [];
-  let processed = 0;
-
-  for (const line of marked.rows) {
-    const denial = checkTransition(to, line.status);
-    if (denial) {
-      // Конкретная причина вместо молчаливого пропуска (C21).
-      skipped.push(`${line.name}: ${denial}`);
-      continue;
-    }
-    if (requiresSignedOriginal(to, line.status) && !line.signed_original) {
-      skipped.push(`${line.name}: не отмечено «Документ подписан оригинал»`);
-      continue;
-    }
-    await pool.query(
-      `update line set status = $2, version = version + 1, updated_at = now() where id = $1`,
-      [line.id, to],
+    const marked = await client.query<{
+      id: string; status: string; signed_original: boolean; name: string;
+      customer_order_id: string | null;
+    }>(
+      `select l.id, l.status, coalesce(l.signed_original, false) as signed_original,
+              coalesce(f.fact_name, l.id::text) as name, l.customer_order_id
+         from line l
+         join line_mark m on m.id = l.id and m.marked
+         left join line_fact f on f.id = l.id
+        where not l.deleted
+        order by l.order_date, l.id
+        for update of l`,
     );
-    // Журнал: смена состояния — не правка поля, поэтому отдельный вид действия.
-    // «Кто перевёл строку в „Заказан“» — второй вопрос после «кто изменил цену».
-    await record(c, {
-      entity: 'line', entityId: line.id, action: 'transition',
-      field: 'status', oldValue: line.status, newValue: to,
-    });
-    await pool.query(`update line_mark set marked = false where id = $1`, [line.id]);
-    // Уведомление АРМ (ФТ v2 п. 17): роль-адресат берётся из карты процессов.
-    await notifyStatus(line.id, to, line.customer_order_id);
-    processed++;
-  }
 
-  // Ничего не перешло — это ОШИБКА, а не успех.
-  //
-  // В legacy «Обработано 0 из 1» выглядело как успешный ответ: оператор нажимал
-  // кнопку, получал 200 и не понимал, почему строка не двинулась (C21). Причины
-  // уже собраны в `skipped` — отдаём их в отказе.
-  if (processed === 0) {
-    return problemResponse(c, new Problem(409, 'nothing_transitioned',
-      `Ни одна строка не перешла в «${statusTitle(to)}». ${skipped.join('; ')}`, 'to'));
-  }
+    if (marked.rowCount === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'nothing_marked',
+        'Нет отмеченных строк. Отметьте строки в списке и повторите.'));
+    }
 
-  return c.json({ processed, total: marked.rowCount!, skipped }, 200);
+    const skipped: string[] = [];
+    let processed = 0;
+
+    for (const line of marked.rows) {
+      const denial = checkTransition(to, line.status);
+      if (denial) {
+        // Конкретная причина вместо молчаливого пропуска (C21).
+        skipped.push(`${line.name}: ${denial}`);
+        continue;
+      }
+      if (requiresSignedOriginal(to, line.status) && !line.signed_original) {
+        skipped.push(`${line.name}: не отмечено «Документ подписан оригинал»`);
+        continue;
+      }
+      await client.query(
+        `update line set status = $2, version = version + 1, updated_at = now() where id = $1`,
+        [line.id, to],
+      );
+      // Журнал: смена состояния — не правка поля, поэтому отдельный вид действия.
+      // «Кто перевёл строку в „Заказан“» — второй вопрос после «кто изменил цену».
+      await record(c, {
+        entity: 'line', entityId: line.id, action: 'transition',
+        field: 'status', oldValue: line.status, newValue: to,
+      }, client);
+      await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
+      // Уведомление АРМ (ФТ v2 п. 17): роль-адресат берётся из карты процессов.
+      await notifyStatus(line.id, to, line.customer_order_id, client);
+      processed++;
+    }
+
+    // Ничего не перешло — это ОШИБКА, а не успех.
+    //
+    // В legacy «Обработано 0 из 1» выглядело как успешный ответ: оператор нажимал
+    // кнопку, получал 200 и не понимал, почему строка не двинулась (C21). Причины
+    // уже собраны в `skipped` — отдаём их в отказе, и откатываем транзакцию: иначе
+    // остались бы снятые отметки и уведомления о переходах, которых не было.
+    if (processed === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'nothing_transitioned',
+        `Ни одна строка не перешла в «${statusTitle(to)}». ${skipped.join('; ')}`, 'to'));
+    }
+
+    await client.query('commit');
+    return c.json({ processed, total: marked.rowCount!, skipped }, 200);
+  } catch (e) {
+    await client.query('rollback');
+    throw e;
+  } finally {
+    client.release();
+  }
 });
 
 const markRoute = createRoute({

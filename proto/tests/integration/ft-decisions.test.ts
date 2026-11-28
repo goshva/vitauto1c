@@ -146,10 +146,28 @@ describe('ФТ п. 3 · автосоздание заказа поставщик
     expect(created.status, 'явный вызов не работает').toBe(201);
   });
 
-  test('в базе нет триггеров — автосозданию негде спрятаться', async () => {
+  test('в базе нет триггеров, создающих заказы поставщику — автосозданию негде спрятаться', async () => {
+    // ПРОВЕРЯЕТСЯ СМЫСЛ, А НЕ ЧИСЛО ТРИГГЕРОВ. Раньше здесь считались ВСЕ триггеры, и это
+    // ломалось от любого законного: с 20.11.2026 в базе есть триггер неизменяемости журнала
+    // (`audit_log_no_change`, находка B9). Он не создаёт заказов и к решению ФТ п. 3
+    // отношения не имеет — значит, и мешать проверке не должен.
+    // Ищем ровно то, чего быть не должно: триггер, в теле функции которого есть
+    // `supplier_order`.
     const r = await pool.query<{ n: string }>(
-      `select count(*)::text n from information_schema.triggers where trigger_schema = 'public'`);
-    expect(Number(r.rows[0]!.n), 'появился триггер с бизнес-логикой').toBe(0);
+      `select count(*)::text n
+         from pg_trigger t
+         join pg_proc p on p.oid = t.tgfoid
+        where not t.tgisinternal
+          and p.prosrc ilike '%supplier_order%'`,
+    );
+    expect(Number(r.rows[0]!.n), 'появился триггер, создающий заказы поставщику').toBe(0);
+
+    // И общий список триггеров назван явно: если появится новый, тест о нём скажет.
+    const all = await pool.query<{ tgname: string }>(
+      `select tgname from pg_trigger where not tgisinternal order by tgname`,
+    );
+    expect(all.rows.map((x) => x.tgname), 'триггеров стало больше, чем ожидалось')
+      .toEqual(['audit_log_no_change', 'audit_log_no_truncate']);
   });
 });
 

@@ -7,6 +7,7 @@ import { RETURN_STATES } from './domain/return-state.ts';
 import { SHIPMENT_STATES } from './domain/shipment-state.ts';
 import { SUPPLIER_ORDER_STATES } from './domain/supplier-order-state.ts';
 import { WORK_ORDER_STATES } from './domain/work-order-state.ts';
+import { sessionHeaders } from './internal-call.ts';
 
 // Экраны документов: возвраты, отгрузки, заказы поставщику, заказ-наряды.
 //
@@ -140,7 +141,7 @@ documentsUi.post('/ui/documents/:kind/:id/:to', async (c) => {
 
   const res = await app.request(path, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...sessionHeaders(c) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 

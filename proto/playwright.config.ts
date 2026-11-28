@@ -32,13 +32,22 @@ export default defineConfig({
     // «health ok, а page.goto висит». `proxy: { server: 'direct://' }` НЕ работает:
     // Playwright принимает это как имя хоста (проверено в pwa).
     launchOptions: { args: ['--no-proxy-server'] },
+    // СИСТЕМНЫЙ CHROME — ЗДЕСЬ, А НЕ В ПРОЕКТЕ: иначе проект-установка входа брал бы
+    // штатный chromium, которого на машине нет, и падал бы «run playwright install».
+    ...(useSystemChrome ? { channel: 'chrome' as const } : {}),
   },
   projects: [
+    // ВХОД ДЛЯ ВСЕХ СЦЕНАРИЕВ — отдельным проектом. С 20.11.2026 вход обязателен,
+    // поэтому состояние (кука) снимается один раз и переиспользуется: см. `e2e/auth.setup.ts`.
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
+      dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
         ...(useSystemChrome ? { channel: 'chrome' as const } : {}),
+        // Файл создаётся проектом `setup`; без него сценарии упирались бы во вход.
+        storageState: 'e2e/.auth/admin.json',
       },
     },
   ],

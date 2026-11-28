@@ -1,6 +1,8 @@
+import type { PoolClient } from 'pg';
 import { pool } from './db.ts';
 import { PROCESSES } from './domain/process-map.ts';
 import { statusTitle } from './domain/status.ts';
+import { safeWrite } from './safe-write.ts';
 
 // Уведомления АРМ (ФТ v2 п. 17).
 //
@@ -35,17 +37,23 @@ function rolesFor(status: string): { roles: string[]; node: string } {
  * Ошибку глотаем намеренно: уведомление — вспомогательное, и падение на нём не
  * должно откатывать сам переход. Иначе операция, которая прошла бы и без
  * уведомления, начнёт падать из-за него.
+ *
+ * `client` — соединение транзакции вызывающего: тогда уведомление попадает в ту же
+ * транзакцию (не останется уведомления о переходе, которого не случилось), но пишется
+ * через точку сохранения, чтобы сбой уведомления не отменил переход.
  */
 export async function notifyStatus(
   lineId: string,
   to: string,
   customerOrderId: string | null,
+  client?: PoolClient,
 ): Promise<void> {
   try {
     const { roles, node } = rolesFor(to);
     if (roles.length === 0) return;
 
-    const name = await pool.query<{ name: string | null }>(
+    const db = client ?? pool;
+    const name = await db.query<{ name: string | null }>(
       `select coalesce(f.fact_name, l.internal_order_number, l.id::text) as name
          from line l left join line_fact f on f.id = l.id
         where l.id = $1`,
@@ -54,13 +62,18 @@ export async function notifyStatus(
     const title = name.rows[0]?.name ?? lineId;
     const text = `«${title}» → ${statusTitle(to)}`;
 
-    for (const role of roles) {
-      await pool.query(
-        `insert into notice (node, kind, recipient_role, text, customer_order_id)
-         values ($1, 'status', $2, $3, $4)`,
-        [node || null, role, text, customerOrderId],
-      );
-    }
+    const insert = async (): Promise<void> => {
+      for (const role of roles) {
+        await db.query(
+          `insert into notice (node, kind, recipient_role, text, customer_order_id)
+           values ($1, 'status', $2, $3, $4)`,
+          [node || null, role, text, customerOrderId],
+        );
+      }
+    };
+
+    if (client) await safeWrite(client, insert);
+    else await insert();
   } catch {
     // Уведомление не должно ронять переход — см. комментарий выше.
   }

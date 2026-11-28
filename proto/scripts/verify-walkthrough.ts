@@ -120,7 +120,9 @@ for (const process of PROCESSES) {
 // --- УБОРКА СЛЕДОВ ---
 const cleaned = await cleanArtifacts(pool, since, touched);
 console.log('\nУБОРКА АРТЕФАКТОВ:');
-console.log(`  записей журнала «сдвинул по шагу»: удалено ${cleaned.journal}`);
+// Журнал не чистим: с 20.11.2026 он только дополняется (находка B9). Записи проверки
+// остаются и говорят правду — строки действительно двигали.
+console.log('  записей журнала «сдвинул по шагу»: оставлено (журнал только дополняется)');
 console.log(`  уведомлений АРМ: удалено ${cleaned.notices}`);
 console.log(`  снято отметок: ${cleaned.marks}`);
 console.log(`  строк возвращено на первый шаг: ${cleaned.lines}`);

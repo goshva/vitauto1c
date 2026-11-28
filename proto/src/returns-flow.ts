@@ -70,10 +70,22 @@ function addTransition(path: string, to: ReturnStatus, title: string, summary: s
     const client = await pool.connect();
     try {
       await client.query('begin');
-      await client.query(
-        `update return_order set status = $2, version = version + 1, updated_at = now() where id = $1`,
-        [id, to],
+
+      // Предусловие в самом UPDATE: проверка выше даёт понятный текст, но от гонки
+      // защищает только это (находка B4 аудита).
+      const claimed = await client.query(
+        `update return_order set status = $2, version = version + 1, updated_at = now()
+          where id = $1 and status = $3
+          returning id`,
+        [id, to, head.status],
       );
+      if (claimed.rowCount === 0) {
+        await client.query('rollback');
+        return problemResponse(c, new Problem(409, 'version_conflict',
+          `Возврат изменили одновременно: состояние уже не «${head.status}». `
+          + 'Перечитайте документ и повторите.'));
+      }
+
       const lines = await client.query(
         `update line set status = $2, version = version + 1, updated_at = now()
           where return_id = $1 and not deleted`,

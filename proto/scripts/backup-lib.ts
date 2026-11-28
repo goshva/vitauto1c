@@ -14,7 +14,10 @@ import type { TableFingerprint } from './backup-types.ts';
 // И слепок снимается С БАЗЫ В МОМЕНТ КОПИИ, а не с копии: сравнение копии с самой
 // собой сходится всегда — это и есть та проверка, которая ничего не проверяет.
 
-export const PG_BIN = 'C:\\Program Files\\PostgreSQL 1C\\18\\bin';
+// ПУТЬ БЕРЁТСЯ ИЗ ОКРУЖЕНИЯ, значение по умолчанию — как было на этой машине.
+// Абсолютный путь делал копирование и проверку непереносимыми: на другом сервере
+// PostgreSQL стоит в другом месте (находка E3 аудита).
+export const PG_BIN = process.env.PG_BIN ?? 'C:\\Program Files\\PostgreSQL 1C\\18\\bin';
 
 /** Адрес базы. Пароль берётся из окружения, чтобы не дублировать его в вызовах. */
 export function dbUrl(name = 'vitauto_proto'): string {

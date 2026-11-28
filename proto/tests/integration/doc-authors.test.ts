@@ -31,20 +31,22 @@ const asManager = `arm_session=${encodeSession({ userId: manager, role: 'manager
 const asOtherManager = `arm_session=${encodeSession({ userId: admin, role: 'manager' })}`;
 const asStore = `arm_session=${encodeSession({ userId: store, role: 'storekeeper' })}`;
 
-const json = async (url: string, init: RequestInit = {}, cookie = '') => {
+// ПО УМОЛЧАНИЮ — СЕССИЯ МЕНЕДЖЕРА. Раньше пустая кука означала «роль admin по
+// умолчанию»; с 20.11.2026 вход обязателен, и пустая кука — это отказ 401.
+const json = async (url: string, init: RequestInit = {}, cookie = asManager) => {
   const r = await request(url, {
     ...init,
     headers: { accept: 'application/json', ...(cookie ? { cookie } : {}), ...(init.headers ?? {}) },
   });
   return { status: r.status, body: (await r.json()) as Record<string, unknown> };
 };
-const post = (url: string, body: unknown, cookie = '') =>
+const post = (url: string, body: unknown, cookie = asManager) =>
   json(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   }, cookie);
-const del = (url: string, cookie = '') => json(url, { method: 'DELETE' }, cookie);
+const del = (url: string, cookie = asManager) => json(url, { method: 'DELETE' }, cookie);
 
 const authorOf = async (table: string, id: string): Promise<string | null> =>
   (await pool.query<{ author_id: string | null }>(

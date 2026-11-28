@@ -42,17 +42,17 @@ async function submit() {
         <p class="muted small" style="margin: 0">Закупки и продажи</p>
       </div>
       <label class="field">Логин
-        <input v-model="login" list="test-users" autocomplete="username" autocapitalize="none" required />
+        <input v-model="login" data-testid="login" list="test-users" autocomplete="username" autocapitalize="none" required />
         <datalist id="test-users"><option v-for="u in TEST_USERS" :key="u" :value="u" /></datalist>
       </label>
       <label class="field">Пароль
         <span class="pw">
-          <input v-model="password" :type="show ? 'text' : 'password'" autocomplete="current-password" />
+          <input v-model="password" data-testid="password" :type="show ? 'text' : 'password'" autocomplete="current-password" />
           <button type="button" class="icon" :aria-label="show ? 'Скрыть пароль' : 'Показать пароль'" @click="show = !show"><AppIcon name="eye" :size="20" /></button>
         </span>
       </label>
       <p v-if="error" class="err" role="alert" style="margin: 0">{{ error }}</p>
-      <button class="primary block" style="min-height: 48px" :disabled="busy">{{ busy ? 'Вход…' : 'Войти' }}</button>
+      <button class="primary block" data-testid="login-submit" style="min-height: 48px" :disabled="busy">{{ busy ? 'Вход…' : 'Войти' }}</button>
       <details>
         <summary class="muted small">Подключение</summary>
         <label class="field" style="margin-top: 8px">Адрес OData

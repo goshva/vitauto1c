@@ -52,74 +52,91 @@ const stepRoute = createRoute({
 lineSteps.openapi(stepRoute, async (c) => {
   const { dir } = c.req.valid('json');
 
-  const marked = await pool.query<MarkedStep>(
-    `select l.id, l.status, l.process_id, l.process_step,
-            coalesce(f.fact_name, l.id::text) as name
-       from line l
-       join line_mark m on m.id = l.id and m.marked
-       left join line_fact f on f.id = l.id
-      where not l.deleted
-      order by l.order_date, l.id
-      for update of l`,
-  );
+  // ВСЁ В ОДНОЙ ТРАНЗАКЦИИ — как и у переходов по состояниям: блокировка строк держится
+  // до коммита, а журнал и уведомления пишутся в неё же (находка B3 аудита).
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
 
-  if (marked.rowCount === 0) {
-    return problemResponse(c, new Problem(409, 'nothing_marked',
-      'Нет отмеченных строк. Отметьте строки в списке и повторите.'));
-  }
-
-  const rows = marked.rows;
-
-  // СТРОКИ ВНЕ ПРОЦЕССА СДВИГАТЬ НЕЛЬЗЯ: «следующий шаг» для них не определён, и выдумать
-  // его значило бы поставить состояние, которого процесс не предусматривает.
-  const outside = rows.filter((r) => !r.process_id || r.process_step === null);
-  if (outside.length > 0) {
-    return problemResponse(c, new Problem(409, 'outside_process',
-      `Строки вне процесса сдвигать по шагам нельзя: ${outside.map((r) => r.name).join(', ')}. `
-      + 'Для них работают переходы по состояниям.'));
-  }
-
-  // ВМЕСТЕ ДВИГАЮТСЯ ТОЛЬКО СТРОКИ НА ОДНОМ ШАГЕ. Иначе «вперёд» для них значило бы разное:
-  // одна ушла бы на шаг вперёд, другая на два.
-  const first = rows[0]!;
-  const samePoint = rows.every((r) => r.process_id === first.process_id
-    && r.process_step === first.process_step);
-  if (!samePoint) {
-    return problemResponse(c, new Problem(409, 'different_steps',
-      'Отмеченные строки стоят на разных шагах или в разных процессах. '
-      + 'Сдвинуть их вместе нельзя: «вперёд» для них означало бы разное.'));
-  }
-
-  const target = canMove(first.process_id, first.process_step, dir);
-  if (!target) {
-    const nb = neighbours(first.process_id, first.process_step);
-    const why = dir === 'next'
-      ? `Процесс завершён: шаг ${nb.at} из ${nb.total} — последний. Дальше движения нет.`
-      : `Начало процесса: шаг ${nb.at} — первый. Назад движения нет.`;
-    return problemResponse(c, new Problem(409, 'at_boundary', why, 'dir'));
-  }
-
-  for (const line of rows) {
-    await pool.query(
-      `update line set status = $2, process_step = $3, version = version + 1,
-              updated_at = now()
-        where id = $1`,
-      [line.id, target.status, target.n],
+    const marked = await client.query<MarkedStep>(
+      `select l.id, l.status, l.process_id, l.process_step,
+              coalesce(f.fact_name, l.id::text) as name
+         from line l
+         join line_mark m on m.id = l.id and m.marked
+         left join line_fact f on f.id = l.id
+        where not l.deleted
+        order by l.order_date, l.id
+        for update of l`,
     );
-    // Журнал: смена шага — не правка поля, поэтому отдельный вид действия. По нему потом
-    // и видно, кто и когда двигал строку по процессу.
-    await record(c, {
-      entity: 'line', entityId: line.id, action: 'step',
-      field: 'process_step', oldValue: String(line.process_step), newValue: String(target.n),
-    });
-    await pool.query(`update line_mark set marked = false where id = $1`, [line.id]);
-    await notifyStatus(line.id, target.status, null);
-  }
 
-  return c.json({
-    processed: rows.length,
-    total: marked.rowCount!,
-    step: target.n,
-    status: target.status,
-  }, 200);
+    if (marked.rowCount === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'nothing_marked',
+        'Нет отмеченных строк. Отметьте строки в списке и повторите.'));
+    }
+
+    const rows = marked.rows;
+
+    // СТРОКИ ВНЕ ПРОЦЕССА СДВИГАТЬ НЕЛЬЗЯ: «следующий шаг» для них не определён, и выдумать
+    // его значило бы поставить состояние, которого процесс не предусматривает.
+    const outside = rows.filter((r) => !r.process_id || r.process_step === null);
+    if (outside.length > 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'outside_process',
+        `Строки вне процесса сдвигать по шагам нельзя: ${outside.map((r) => r.name).join(', ')}. `
+        + 'Для них работают переходы по состояниям.'));
+    }
+
+    // ВМЕСТЕ ДВИГАЮТСЯ ТОЛЬКО СТРОКИ НА ОДНОМ ШАГЕ. Иначе «вперёд» для них значило бы разное:
+    // одна ушла бы на шаг вперёд, другая на два.
+    const first = rows[0]!;
+    const samePoint = rows.every((r) => r.process_id === first.process_id
+      && r.process_step === first.process_step);
+    if (!samePoint) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'different_steps',
+        'Отмеченные строки стоят на разных шагах или в разных процессах. '
+        + 'Сдвинуть их вместе нельзя: «вперёд» для них означало бы разное.'));
+    }
+
+    const target = canMove(first.process_id, first.process_step, dir);
+    if (!target) {
+      await client.query('rollback');
+      const nb = neighbours(first.process_id, first.process_step);
+      const why = dir === 'next'
+        ? `Процесс завершён: шаг ${nb.at} из ${nb.total} — последний. Дальше движения нет.`
+        : `Начало процесса: шаг ${nb.at} — первый. Назад движения нет.`;
+      return problemResponse(c, new Problem(409, 'at_boundary', why, 'dir'));
+    }
+
+    for (const line of rows) {
+      await client.query(
+        `update line set status = $2, process_step = $3, version = version + 1,
+                updated_at = now()
+          where id = $1`,
+        [line.id, target.status, target.n],
+      );
+      // Журнал: смена шага — не правка поля, поэтому отдельный вид действия. По нему потом
+      // и видно, кто и когда двигал строку по процессу.
+      await record(c, {
+        entity: 'line', entityId: line.id, action: 'step',
+        field: 'process_step', oldValue: String(line.process_step), newValue: String(target.n),
+      }, client);
+      await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
+      await notifyStatus(line.id, target.status, null, client);
+    }
+
+    await client.query('commit');
+    return c.json({
+      processed: rows.length,
+      total: marked.rowCount!,
+      step: target.n,
+      status: target.status,
+    }, 200);
+  } catch (e) {
+    await client.query('rollback');
+    throw e;
+  } finally {
+    client.release();
+  }
 });
