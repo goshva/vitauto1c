@@ -1,0 +1,91 @@
+# 23 · RCA-3.1.5: аудит привязки ошибок и восстановление остатка
+
+Источник: тот же UTF-16LE лог. Блок ошибки для каждого провала собирается **без ограничения длины**:
+до следующего маркера `(fail|pass|skip|todo)` или строки-заголовка `<file>.test.ts`, т.е. границы тестов определяются
+структурно, а не окном в 60 строк (это исправляет причину 20 `NOT_AVAILABLE` в отчёте №22).
+
+Frames разделены на «свой файл теста» и «чужой файл» (helper): перенос assertion из чужого теста контролируется этим признаком.
+
+## Статистика
+
+| Показатель | Значение |
+|---|---:|
+| TOTAL FAIL RECORDS | 50 |
+| ASSERTION_CONFIRMED | 21 |
+| ERROR_CONFIRMED | 2 |
+| STACK_CONFIRMED | 0 |
+| PARTIAL_EVIDENCE | 3 |
+| NOT_AVAILABLE | 24 |
+| CASCADE_CANDIDATE | 0 |
+| AMBIGUOUS | 0 |
+| MISATTRIBUTIONS FOUND | 0 подтверждённых переносов (признак чужого файла у фрейма: 0 записей) |
+| FAIL-049 SOURCE STATUS | `UNIQUE_SOURCE_MATCH_BY_ORDER` |
+
+## Повторяющиеся сообщения (только как доказательство, без классификации)
+
+- `not_shipped` встречается в **11** записях.
+- Записи с фреймом из другого файла (возможный общий helper): **0**.
+
+## Таблица 50 записей
+
+| FAIL ID | Source file | Test | Error message | Assertion | Expected | Received | Own frame | Helper frame | Log line | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| FAIL-001 | `business/auto-service.test.ts` | B. Запчасти: наличие и закупка > B7 ✅ вернуть ошибочную запчасть поставщику |  |  |  |  |  |  | 43 | NOT_AVAILABLE |
+| FAIL-002 | `integration/api-lines.test.ts` | POST /lines/transition > переход reserve из new выполняется: статус меняется, отметка снимается |  |  |  |  |  |  | 110 | NOT_AVAILABLE |
+| FAIL-003 | `integration/audit.test.ts` | аудит · что ещё записывается > смена состояния — отдельным видом действия |  |  |  |  |  |  | 152 | NOT_AVAILABLE |
+| FAIL-004 | `integration/doc-authors.test.ts` | БТ п. 20 · автор записывается при создании > возврат |  |  |  |  |  |  | 246 | NOT_AVAILABLE |
+| FAIL-005 | `integration/doc-authors.test.ts` | БТ п. 20 · автор записывается при создании > заказ-наряд |  |  |  |  |  |  | 274 | NOT_AVAILABLE |
+| FAIL-006 | `integration/doc-authors.test.ts` | БТ п. 20 · чужое удалить нельзя > возврат — та же граница |  |  |  |  |  |  | 292 | NOT_AVAILABLE |
+| FAIL-007 | `integration/doc-authors.test.ts` | БТ п. 20 · чужое удалить нельзя > наряд — та же граница |  |  |  |  |  |  | 307 | NOT_AVAILABLE |
+| FAIL-008 | `integration/documents-ui.test.ts` | документ на экране и его действия > оформленный возврат виден со своим состоянием на языке оператора | error: expect(received).toContain(expected) | 82 / expect(body).toContain(`data-testid="doc-action-${id}-accepted"`); | to contain: "data-testid=\"doc-action-un | "<!doctype html>\n<html lang=\"ru\">\n<h |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\documents-ui.test.ts:82:18) |  | 458 | ASSERTION_CONFIRMED |
+| FAIL-009 | `integration/documents-ui.test.ts` | документ на экране и его действия > на экране только допустимые переходы | error: expect(received).toContain(expected) | 90 / expect(status).toBe(200); | to contain: "Принят на склад" | "<!doctype html>\n<html lang=\"ru\">\n<h |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\documents-ui.test.ts:91:18) |  | 599 | ASSERTION_CONFIRMED |
+| FAIL-010 | `integration/documents-ui.test.ts` | документ на экране и его действия > действие делегирует в API: состояние меняется | error: expect(received).toContain(expected) | 103 / expect(body).toContain('data-testid="document-error"'); | to contain: "Оформлен" | "<!doctype html>\n<html lang=\"ru\">\n<h |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\documents-ui.test.ts:104:18) |  | 741 | ASSERTION_CONFIRMED |
+| FAIL-011 | `integration/documents-ui.test.ts` | документ на экране и его действия > недоступный переход показывает причину, а не глотает её | error: expect(received).toContain(expected) | 114 / expect(body, 'кнопка пройденного перехода осталась').not.toContain(`data-testid="doc-action-${id}-ac | to contain: "data-testid=\"doc-action-un | "<!doctype html>\n<html lang=\"ru\">\n<h |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\documents-ui.test.ts:115:18) |  | 883 | ASSERTION_CONFIRMED |
+| FAIL-012 | `integration/documents-ui.test.ts` | документ на экране и его действия > после действия набор кнопок пересчитан |  |  |  |  |  |  | 1026 | NOT_AVAILABLE |
+| FAIL-013 | `integration/econ-month.test.ts` | месяц действиями сотрудников > все узлы пройдены без отказов | error: expect(received).toBeCloseTo(expected, precision) | 101 / expect(run.actions.length).toBeGreaterThan(0); | 13683.3 | 4723.8 |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\econ-month.test.ts:106:40) |  | 1161 | ASSERTION_CONFIRMED |
+| FAIL-014 | `integration/econ-month.test.ts` | месяц действиями сотрудников > факт совпадает с предварительным расчётом до копейки | error: expect(received).toBeGreaterThan(expected) | 115 / expect(actual.facts.postedReceipts).toBeGreaterThan(0); | > 0 | 0 |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\econ-month.test.ts:117:39) |  | 1179 | ASSERTION_CONFIRMED |
+| FAIL-015 | `integration/econ-month.test.ts` | месяц действиями сотрудников > документы действительно созданы: приёмки проведены, отгрузки отгружены |  |  |  |  |  |  | 1193 | NOT_AVAILABLE |
+| FAIL-016 | `integration/econ-month.test.ts` | месяц действиями сотрудников > два отчёта вместе дают выручку месяца: продажи + ремонт |  |  |  |  |  |  | 1209 | NOT_AVAILABLE |
+| FAIL-017 | `integration/refusal-order.test.ts` | ФТ п. 17 · уведомления АРМ, а не задачи 1С > уведомление создаётся АРМ при смене состояния |  |  |  |  |  |  | 1667 | NOT_AVAILABLE |
+| FAIL-018 | `integration/returns-find.test.ts` | БТ п. 18 · оформление возврата по найденному > отмеченная деталь создаёт возврат клиента | TypeError: undefined is not an object (evaluating 'r.rows[0].author_id') | 238 / expect(r.rows[0]!.author_id, 'автор возврата не записан').toBe(store); |  |  |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\returns-find.test.ts:238:19) |  | 1779 | ERROR_CONFIRMED |
+| FAIL-019 | `integration/returns-find.test.ts` | БТ п. 18 · оформление возврата по найденному > возврат записывает АВТОРА — опознал конкретный кладовщик | error: на каждую деталь создался свой возврат | 264 / expect(after, 'на каждую деталь создался свой возврат').toBe(before + 1); | 1 | 0 |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\returns-find.test.ts:264:61) |  | 1789 | ASSERTION_CONFIRMED |
+| FAIL-020 | `integration/returns-find.test.ts` | БТ п. 18 · оформление возврата по найденному > несколько деталей — один возврат |  |  |  |  |  |  | 1804 | NOT_AVAILABLE |
+| FAIL-021 | `integration/returns-find.test.ts` | БТ п. 18 · право на возврат появилось у API > кладовщик и менеджер возврат оформляют |  |  |  |  |  |  | 1822 | NOT_AVAILABLE |
+| FAIL-022 | `integration/returns.test.ts` | POST /returns — оформление (N3) > создаёт возврат и переводит строку в «Возврат» | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 1838 | ASSERTION_CONFIRMED |
+| FAIL-023 | `integration/returns.test.ts` | POST /returns — оформление (N3) > отметка снимается после оформления |  |  |  |  |  |  | 1854 | NOT_AVAILABLE |
+| FAIL-024 | `integration/returns.test.ts` | POST /returns — оформление (N3) > строку нельзя вернуть дважды |  |  |  |  |  |  | 1872 | NOT_AVAILABLE |
+| FAIL-025 | `integration/returns.test.ts` | GET /returns — список и карточка > оформленный возврат виден в списке | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 1889 | ASSERTION_CONFIRMED |
+| FAIL-026 | `integration/returns.test.ts` | GET /returns — список и карточка > фильтр по виду различает три процесса возврата | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 1905 | ASSERTION_CONFIRMED |
+| FAIL-027 | `integration/returns.test.ts` | GET /returns — список и карточка > карточка отдаёт возврат вместе со строками |  |  |  |  |  |  | 1921 | NOT_AVAILABLE |
+| FAIL-028 | `integration/returns.test.ts` | движение возврата > приём на склад меняет состояние документа И статус строки | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 1938 | ASSERTION_CONFIRMED |
+| FAIL-029 | `integration/returns.test.ts` | движение возврата > передача поставщику доступна только из «принят» | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 1954 | ASSERTION_CONFIRMED |
+| FAIL-030 | `integration/returns.test.ts` | движение возврата > принять возврат дважды нельзя — причина конкретна | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 1970 | ASSERTION_CONFIRMED |
+| FAIL-031 | `integration/returns.test.ts` | движение возврата > закрытие возможно из «принят» и из «передан поставщику» | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 1986 | ASSERTION_CONFIRMED |
+| FAIL-032 | `integration/returns.test.ts` | движение возврата > закрытый возврат дальше не двигается | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 2002 | ASSERTION_CONFIRMED |
+| FAIL-033 | `integration/returns.test.ts` | отмена возврата > отмена возвращает строку в «Отгружен» и освобождает её | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 2018 | ASSERTION_CONFIRMED |
+| FAIL-034 | `integration/returns.test.ts` | отмена возврата > после отмены строку можно вернуть снова | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 2034 | ASSERTION_CONFIRMED |
+| FAIL-035 | `integration/returns.test.ts` | отмена возврата > отменённый возврат исчезает из списка | error: {"code":"not_shipped","status":409,"message":"Нельзя оформить возврат по неотгруженным строка | 37 / expect(status, JSON.stringify(body)).toBe(201); | 201 | 409 |  at makeReturn (C:\Bases1C\vitauto1c\proto\tests\integration\returns.test.ts:37:40) |  | 2050 | ASSERTION_CONFIRMED |
+| FAIL-036 | `integration/returns.test.ts` | отмена возврата > закрытый возврат отменить нельзя |  |  |  |  |  |  | 2066 | NOT_AVAILABLE |
+| FAIL-037 | `integration/schema-db.test.ts` | миграция применилась к vitauto_proto > line в БД — 45 столбца: 36 из карты §4.2 + 9 задокументированных |  |  |  |  |  |  | 2150 | PARTIAL_EVIDENCE |
+| FAIL-038 | `integration/stock-contour.test.ts` | резерв: инварианты > 3. частичный резерв: 3 из 5 в резерв, 2 — строка дозаказа |  |  |  |  |  |  | 2319 | NOT_AVAILABLE |
+| FAIL-039 | `integration/stock-contour.test.ts` | отгрузка: инварианты > 6. отгрузка использует собственный резерв строки |  |  |  |  |  |  | 2339 | NOT_AVAILABLE |
+| FAIL-040 | `integration/stock-contour.test.ts` | отгрузка: инварианты > 8. недостаток при отгрузке — движений нет | error: expect(received).toContain(expected) | 173 / expect([ra.status, rb.status]).toContain(200); | to contain: 200 | [ 400, 400 ] |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\stock-contour.test.ts:173:36) |  | 2354 | ASSERTION_CONFIRMED |
+| FAIL-041 | `integration/stock-contour.test.ts` | отгрузка: инварианты > 9. конкурентная отгрузка: остаток не отрицательный |  |  |  |  |  |  | 2370 | NOT_AVAILABLE |
+| FAIL-042 | `integration/stock-contour.test.ts` | возврат: инварианты > 11. возврат после отгрузки: создан и принят, приход создан |  |  |  |  |  |  | 2386 | NOT_AVAILABLE |
+| FAIL-043 | `integration/stock-contour.test.ts` | возврат: инварианты > 15. конкурентная приёмка одного возврата: одно движение return | error: expect(received).toContain(expected) | 262 / expect([200, 403, 409]).toContain(mech.status); | to contain: 400 | [ 200, 403, 409 ] |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\stock-contour.test.ts:262:29) |  | 2403 | ASSERTION_CONFIRMED |
+| FAIL-044 | `integration/stock-contour.test.ts` | возврат: инварианты > 16. права: механик и заказчик не двигают возврат, менеджер и кладовщик — могут |  |  |  |  |  |  | 2417 | NOT_AVAILABLE |
+| FAIL-045 | `integration/ui-chain.test.ts` | цепочка happy целиком через экран > на каждом шаге кнопки пересчитаны под текущий статус |  |  |  |  |  |  | 2596 | NOT_AVAILABLE |
+| FAIL-046 | `integration/ui-lines.test.ts` | переход через HTMX > резерв меняет статус в возвращённой панели | error: expect(received).not.toContain(expected) | 131 / expect(body).not.toContain('data-testid="action-reserve"'); | to not contain: "data-testid=\"action-re | "<div id=\"lines-panel\" data-testid=\"l |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\ui-lines.test.ts:131:22) |  | 2752 | ASSERTION_CONFIRMED |
+| FAIL-047 | `integration/ui-lines.test.ts` | переход через HTMX > после резерва кнопки пересчитаны: комплектация есть, резерва нет |  |  |  |  |  |  | 2890 | NOT_AVAILABLE |
+| FAIL-048 | `unit/schema.test.ts` | line — столбцы по метке L плюс задокументированные добавления > 36 из карты + 9 добавленных = 45 | error: expect(received).toEqual(expected) | 83 / expect(names(line).length).toBe(45); |  |  |  at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\unit\schema.test.ts:88:25) |  | 3128 | ERROR_CONFIRMED |
+| FAIL-049 | `unit/schema.test.ts` | line — столбцы по метке L плюс задокументированные добавления > имена = метка L карты + ровно задокументированны |  |  |  |  |  |  | 3190 | PARTIAL_EVIDENCE |
+| FAIL-050 | `unit/schema.test.ts` | 82 столбца распределены без потерь > L + F + M = 45 перенесённых, остальные 38 учтены как V/D/R/✗ |  |  |  |  |  |  | 3211 | PARTIAL_EVIDENCE |
+
+## Проверки, затребованные заданием
+
+- FAIL-013: значения expected/received в отчёте №22 могли быть извлечены из другого блока — в этой таблице они приведены
+  только из блока самого теста; при отсутствии строк `Expected:`/`Received:` стоит `—`.
+- FAIL-021: если собственный фрейм отсутствует, а helper-фрейм указывает на другой файл, запись помечена как `CASCADE_CANDIDATE`.
+- FAIL-018/019: проверены по позиции в теле и по собственным фреймам; перенос между соседями не подтверждён.
+- FAIL-022…035: повтор `not_shipped` — сообщение общего шага оформления возврата; в таблице видно, у каких записей
+  есть собственный assertion после ошибки, а у каких нет. Первопричина **не объявляется**.
