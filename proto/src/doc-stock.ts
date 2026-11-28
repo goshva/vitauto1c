@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { addMove, availableFor, placeFor, reservedOf } from './stock-moves.ts';
+import { addMove, availableFor, lockNomenclatures, placeFor, reservedOf } from './stock-moves.ts';
 
 // СКЛАДСКИЕ ОПЕРАЦИИ ДОКУМЕНТОВ: отгрузка и возврат.
 //
@@ -35,9 +35,11 @@ export async function shipStock(
   const demand = new Map<string, number>();
   const credit = new Map<string, number>();
 
+  // Блокировки в едином (сортированном) порядке — задача 4.
+  await lockNomenclatures(client, rows.rows.map((l) => l.nomenclature_id).filter((x): x is string => Boolean(x)));
+
   for (const line of rows.rows) {
     if (!line.nomenclature_id) continue;
-    await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [line.nomenclature_id]);
     demand.set(line.nomenclature_id, (demand.get(line.nomenclature_id) ?? 0) + Number(line.quantity ?? 0));
     credit.set(line.nomenclature_id,
       (credit.get(line.nomenclature_id) ?? 0) + (await reservedOf(client, line.id)));
@@ -98,9 +100,15 @@ export async function returnStock(
     [returnId],
   );
 
+  // БЛОКИРОВКИ В ЕДИНОМ ПОРЯДКЕ (задача 4): набор номенклатур сортируется,
+  // поэтому взаимная блокировка с отгрузкой и резервом невозможна.
+  await lockNomenclatures(client, rows.rows.map((l) => l.nomenclature_id).filter((x): x is string => Boolean(x)));
+
   let moved = 0;
   for (const line of rows.rows) {
-    if (!line.nomenclature_id) continue;
+    // НОМЕНКЛАТУРА ОБЯЗАТЕЛЬНА: без неё приход не к чему привязать, и документ
+    // не должен переходить в «принят» (задача 3). Отказ до любых движений.
+    if (!line.nomenclature_id) return -3;
 
     // ПРЕДЕЛ ВОЗВРАТА — ФАКТИЧЕСКИ ОТГРУЖЕННОЕ ЗА ВЫЧЕТОМ ПРЕДЫДУЩИХ ВОЗВРАТОВ.
     //

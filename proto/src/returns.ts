@@ -4,6 +4,7 @@ import { Problem, problemResponse } from './problem.ts';
 import { createApi } from './api.ts';
 import { uuid } from './domain/uuid.ts';
 import { RETURN_KINDS, RETURN_STATUSES } from './domain/return-state.ts';
+import { validateReturnLines } from './return-validate.ts';
 import { userIdOf, guard } from './auth.ts';
 import { record } from './audit.ts';
 
@@ -122,38 +123,34 @@ returns.openapi(createRoute({
 
   const { kind } = c.req.valid('json');
 
-  const marked = await pool.query<{ id: string; counterparty_id: string | null; shipment_doc_id: string | null }>(
-    `select l.id, l.customer_id as counterparty_id, l.shipment_doc_id
-       from line l join line_mark m on m.id = l.id and m.marked
-      where not l.deleted and l.return_id is null
-      order by l.order_date, l.id`,
-  );
-
-  if (marked.rowCount === 0) {
-    return problemResponse(c, new Problem(409, 'nothing_marked',
-      'Нет отмеченных строк для возврата. Отметьте строки в списке и повторите.'));
-  }
-
-  // ОДИН ВОЗВРАТ — ОДНА ОТГРУЗКА (задача 5).
-
-  const shipments = [...new Set(marked.rows.map((l) => l.shipment_doc_id).filter(Boolean))];
-  if (shipments.length === 0) {
-    return problemResponse(c, new Problem(409, 'not_shipped',
-      'Нельзя оформить возврат по неотгруженным строкам: сначала отгрузите заказ.'));
-  }
-  if (shipments.length > 1) {
-    return problemResponse(c, new Problem(409, 'multiple_shipments',
-      `Строки из ${shipments.length} отгрузок: один возврат — одна отгрузка.`));
-  }
-  const sourceShipment = String(shipments[0]);
-  const alive = await pool.query(`select 1 from shipment where id = $1 and deleted_at is null`, [sourceShipment]);
-  if (alive.rowCount === 0) {
-    return problemResponse(c, new Problem(409, 'shipment_gone', 'Исходная отгрузка удалена.'));
-  }
+  // ВЫБОРКА, ПРОВЕРКИ И БЛОКИРОВКА — ВНУТРИ ТРАНЗАКЦИИ (задачи 1 и 2).
+  //
+  // Дефект: строки выбирались до транзакции, и два параллельных запроса получали один
+  // набор — создавались два документа возврата на одни строки. Теперь выбор идёт под
+  // `for update of l`: второй запрос ждёт, видит, что строки уже заняты (`return_id`),
+  // и получает отказ, а не создаёт дубль.
   const client = await pool.connect();
   try {
     await client.query('begin');
 
+    const marked = await client.query<{
+      id: string; counterparty_id: string | null; shipment_doc_id: string | null;
+    }>(
+      `select l.id, l.customer_id as counterparty_id, l.shipment_doc_id
+         from line l join line_mark m on m.id = l.id and m.marked
+        where not l.deleted and l.return_id is null
+        order by l.order_date, l.id
+        for update of l`,
+    );
+
+    // Набор либо проходит целиком, либо отклоняется целиком: частичного возврата из
+    // смешанного набора не бывает (задача 1).
+    const denial = await validateReturnLines(client, marked.rows);
+    if (denial) {
+      await client.query('rollback');
+      return problemResponse(c, denial);
+    }
+    const sourceShipment = String(marked.rows[0]!.shipment_doc_id);
     const seq = await client.query<{ n: string }>(
       `select (coalesce(max(nullif(regexp_replace(number, '\\D', '', 'g'), '')::bigint), 0) + 1)::text as n
          from return_order where number like 'ВЗ-%'`,

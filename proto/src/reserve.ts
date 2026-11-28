@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { addMove, availableFor } from './stock-moves.ts';
+import { addMove, availableFor, lockNomenclatures } from './stock-moves.ts';
 
 // РЕЗЕРВ ФАКТИЧЕСКИ ДОСТУПНОГО КОЛИЧЕСТВА (ФТ v11, находки D1 и D2).
 //
@@ -48,6 +48,9 @@ export async function reserveAvailable(
 ): Promise<ReserveResult> {
   const out: ReserveResult = { reserved: 0, reservedQty: 0, backordered: 0, backorderIds: [], skipped: [] };
 
+  // Блокировки в едином порядке на весь набор — задача 4.
+  await lockNomenclatures(client, rows.map((l) => l.nomenclature_id).filter((x): x is string => Boolean(x)));
+
   for (const line of rows) {
     if (!line.nomenclature_id) {
       out.skipped.push(`${line.id}: нет номенклатуры — резервировать нечего`);
@@ -59,9 +62,6 @@ export async function reserveAvailable(
       continue;
     }
 
-    // Блокировка по номенклатуре охватывает ЧТЕНИЕ остатка и ЗАПИСЬ резерва:
-    // два параллельных запроса не могут зарезервировать одно и то же количество.
-    await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [line.nomenclature_id]);
     const free = await availableFor(client, line.nomenclature_id);
     const take = Math.max(0, Math.min(want, free));
 

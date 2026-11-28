@@ -95,6 +95,10 @@ function addTransition(path: string, to: ReturnStatus, title: string, summary: s
           return problemResponse(c, new Problem(409, 'not_shipped',
             'По этой строке нет фактической отгрузки: принимать нечего.'));
         }
+        if (moved === -3) {
+          await client.query('rollback');
+          return problemResponse(c, new Problem(409, 'missing_nomenclature', 'Есть строка без номенклатуры.'));
+        }
         if (moved === -2) {
           await client.query('rollback');
           return problemResponse(c, new Problem(409, 'return_exceeds_shipped',

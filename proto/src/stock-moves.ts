@@ -72,6 +72,23 @@ export async function placeFor(
 }
 
 /** Сколько уже зарезервировано по строке (для снятия резерва). */
+/**
+ * БЛОКИРОВКИ ПО НОМЕНКЛАТУРАМ В ЕДИНОМ ПОРЯДКЕ (задача 4).
+ *
+ * Разные транзакции, блокирующие несколько номенклатур, могут взять их в разном
+ * порядке — это взаимная блокировка PostgreSQL (deadlock). Порядок приводится к
+ * сортированному: одинаковый набор даёт одинаковую последовательность, и deadlock
+ * становится невозможен по построению.
+ *
+ * Блокировки транзакционные: снимаются коммитом или откатом.
+ */
+export async function lockNomenclatures(client: PoolClient, ids: string[]): Promise<void> {
+  const unique = [...new Set(ids.filter(Boolean))].sort();
+  for (const id of unique) {
+    await client.query(`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [id]);
+  }
+}
+
 export async function reservedOf(client: PoolClient, lineId: string): Promise<number> {
   const r = await client.query<{ a: string }>(
     `select coalesce(sum(case when kind = 'reserve' then quantity
