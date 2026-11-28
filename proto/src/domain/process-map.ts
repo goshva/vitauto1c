@@ -1,6 +1,6 @@
 import raw from '../../db/process-map.json' with { type: 'json' };
 
-// Карта процессов: 11 сценариев модели как данные.
+// Карта процессов: 12 сценариев модели как данные (131 шаг, 36 уникальных узлов в шагах).
 //
 // Источник — `db/process-map.json`, сгенерированный `scripts/process-map.ts` из
 // модели. Приложение читает АРТЕФАКТ, а не JSON репозитория: иначе прототип
@@ -42,7 +42,7 @@ const MAP = raw as ProcessMap;
 /** Все процессы в порядке модели. */
 export const PROCESSES: Process[] = MAP.scenarios;
 
-/** Всего шагов по всем процессам — 121. */
+/** Всего шагов по всем процессам — 131. */
 export const TOTAL_STEPS: number = PROCESSES.reduce((sum, p) => sum + p.steps.length, 0);
 
 export const processById = (id: string): Process | undefined =>

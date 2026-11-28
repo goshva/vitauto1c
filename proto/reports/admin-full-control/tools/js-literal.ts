@@ -154,7 +154,7 @@ export function selfTest(): { passed: number; failed: string[] } {
     [`var X = [[{id:'N1',next:[{to:'N2'}]}]];`, [[{ id: 'N1', next: [{ to: 'N2' }] }]]],
     [`var X = [1,2;`, 'FAIL'],
     [`var X = [()=>1];`, 'FAIL'],
-    [`var X = [1];`, 'FAIL'],
+    [`var X = [1];`, [1]],
   ];
   const failed: string[] = [];
   for (const [code, want] of cases) {
