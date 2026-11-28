@@ -78,9 +78,9 @@ describe('карта 82 столбцов', () => {
 });
 
 describe('line — столбцы по метке L плюс задокументированные добавления', () => {
-  test('36 из карты + 8 добавленных = 44', () => {
+  test('36 из карты + 9 добавленных = 45', () => {
     expect(names(line).length).toBe(byMark('L').length + documented('line').length);
-    expect(names(line).length).toBe(44);
+    expect(names(line).length).toBe(45);
   });
 
   test('имена = метка L карты + ровно задокументированные добавления', () => {
@@ -118,8 +118,8 @@ describe('line_mark — 1:1 со строкой, 2 столбца состоян
 });
 
 describe('82 столбца распределены без потерь', () => {
-  test('L + F + M = 44 перенесённых, остальные 38 учтены как V/D/R/✗', () => {
-    expect(byMark('L').length + byMark('F').length + byMark('M').length).toBe(44);
-    expect(Object.keys(MARKERS).length - 44).toBe(38);
+  test('L + F + M = 45 перенесённых, остальные 38 учтены как V/D/R/✗', () => {
+    expect(byMark('L').length + byMark('F').length + byMark('M').length).toBe(45);
+    expect(Object.keys(MARKERS).length - 45).toBe(38);
   });
 });

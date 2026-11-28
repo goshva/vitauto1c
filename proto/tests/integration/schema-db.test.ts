@@ -34,9 +34,9 @@ describe('миграция применилась к vitauto_proto', () => {
     expect(r.rows.map((x) => x.table_name)).toEqual(['line', 'line_fact', 'line_mark']);
   });
 
-  test('line в БД — 44 столбца: 36 из карты §4.2 + 8 задокументированных', async () => {
+  test('line в БД — 45 столбца: 36 из карты §4.2 + 9 задокументированных', async () => {
     const cols = await columnsOf('line');
-    expect(cols.length).toBe(44);
+    expect(cols.length).toBe(45);
     // Сверяем с картой, а не с числом: 36 столбцов из §4.2 плюс ВОСЕМЬ
     // задокументированных добавлений.
     //

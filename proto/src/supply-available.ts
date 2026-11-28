@@ -56,7 +56,12 @@ api.openapi(route, async (c) => {
     }>(
       lineId
         ? `select l.id, l.nomenclature_id, l.quantity::text as quantity, l.status
-             from line l where l.id = $1 and not l.deleted for update of l`
+             from line l
+            where l.id = $1 and not l.deleted
+              and l.status = 'new'
+              and not exists (select 1 from stock_move m
+                               where m.line_id = l.id and m.kind = 'reserve')
+            for update of l`
         : `select l.id, l.nomenclature_id, l.quantity::text as quantity, l.status
              from line l join line_mark m on m.id = l.id and m.marked
             where not l.deleted and l.status = 'new'
@@ -67,7 +72,9 @@ api.openapi(route, async (c) => {
     if (marked.rowCount === 0) {
       await client.query('rollback');
       return problemResponse(c, new Problem(409, 'nothing_marked',
-        lineId ? 'Строка не найдена.' : 'Нет отмеченных строк в состоянии «Новый». Отметьте строки и повторите.'));
+        lineId
+          ? 'Строка не найдена, уже обработана или уже зарезервирована: повторный резерв запрещён.'
+          : 'Нет отмеченных строк в состоянии «Новый». Отметьте строки и повторите.'));
     }
 
     const result = await reserveAvailable(client, marked.rows, userIdOf(c));
