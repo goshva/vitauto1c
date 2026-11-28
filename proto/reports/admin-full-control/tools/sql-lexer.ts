@@ -1,7 +1,7 @@
 // A4–A5 · ЛЕКСЕР SQL: токенизация с учётом строк, dollar-quoting и комментариев.
 // Самостоятельный модуль: не зависит от разбора INSERT. SQL не выполняется.
 
-export interface Token { kind: 'string' | 'dollar' | 'ident' | 'number' | 'punct'; text: string; line: number }
+export interface Token { quoted?: boolean; kind: 'string' | 'dollar' | 'ident' | 'number' | 'punct'; text: string; line: number }
 
 /** Лексер: строки и комментарии распознаются ДО разбора, комментарии не режут строки. */
 export function tokenize(src: string, file = ''): { tokens: Token[]; problems: string[] } {
@@ -44,6 +44,7 @@ export function tokenize(src: string, file = ''): { tokens: Token[]; problems: s
       const end = src.indexOf('"', i + 1);
       if (end < 0) { problems.push(`строка ${line}: незакрытый quoted-идентификатор`); i = src.length; break; }
       push('ident', src.slice(i + 1, end));
+      tokens[tokens.length - 1]!.quoted = true;
       i = end + 1;
       continue;
     }
@@ -100,8 +101,17 @@ export function countInsertInto(tokens: Token[]): number {
   for (let i = 0; i < tokens.length - 1; i++) {
     const a = tokens[i]!;
     const b = tokens[i + 1]!;
-    if (a.kind === 'ident' && a.text.toLowerCase() === 'insert'
-        && b.kind === 'ident' && b.text.toLowerCase() === 'into') n++;
+    if (a.kind === 'ident' && !a.quoted && a.text.toLowerCase() === 'insert'
+        && b.kind === 'ident' && !b.quoted && b.text.toLowerCase() === 'into') n++;
+  }
+  return n;
+}
+
+/** Число настоящих ключевых слов INSERT (не quoted). Строки, dollar-quoted и комментарии в токены не попадают. */
+export function countInsertKeywords(tokens: Token[]): number {
+  let n = 0;
+  for (const t of tokens) {
+    if (t.kind === 'ident' && !t.quoted && t.text.toLowerCase() === 'insert') n++;
   }
   return n;
 }

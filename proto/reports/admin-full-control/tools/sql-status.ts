@@ -14,6 +14,7 @@ const PROBLEM_CLASSES: [string, PKind][] = [
   ['VALUES без строк', 'BLOCKING'],
   ['INSERT … SELECT', 'UNSUPPORTED'],
   ['не найдено VALUES', 'UNSUPPORTED'],
+  ['INSERT без INTO', 'UNSUPPORTED'],
   ['INSERT найден текстом, но не разобран', 'UNSUPPORTED'],
   ['незакрытый строковый литерал', 'BLOCKING'],
   ['незакрытый блочный комментарий', 'BLOCKING'],

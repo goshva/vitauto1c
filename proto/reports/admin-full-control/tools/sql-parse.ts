@@ -1,7 +1,7 @@
 // A4–A5 · РАЗБОР INSERT в SQL-сидах (SQL НЕ выполняется).
 // Токенизация — в `sql-lexer.ts`, классификация — в `sql-status.ts` (реэкспорт ниже).
 
-import { tokenize } from './sql-lexer.ts';
+import { countInsertInto, countInsertKeywords, tokenize } from './sql-lexer.ts';
 import type { Token } from './sql-lexer.ts';
 
 export interface Stmt {
@@ -62,20 +62,30 @@ export function parseInserts(file: string, src: string): Stmt[] {
           if (!t) { problems.push('незакрытая строка VALUES'); break; }
           if (t.text === ')') { i++; break; }
           if (t.text === ',') { i++; continue; }
-          // Значение может быть выражением: собираем до запятой/закрывающей скобки верхнего уровня.
+          // Значение собирается по ТОКЕНАМ до запятой или закрывающей скобки верхнего уровня.
+          // Тип значения определяется по видам токенов, а не по тексту: скобка ВНУТРИ строкового
+          // литерала не делает строку выражением (дефект I.5).
           let depth = 0;
           let v = '';
+          let tokenCount = 0;
+          let firstKind = '';
+          let firstText = '';
           for (; i < tokens.length; i++) {
             const x = tokens[i]!;
             if (x.text === '(') depth++;
             if (x.text === ')') { if (depth === 0) break; depth--; }
             if (x.text === ',' && depth === 0) break;
             if (x.text === ';' && depth === 0) break;
+            if (tokenCount === 0) { firstKind = x.kind; firstText = x.text; }
+            tokenCount++;
             v += (v ? ' ' : '') + x.text;
           }
+          const isLiteral = tokenCount === 1
+            && (firstKind === 'string' || firstKind === 'dollar' || firstKind === 'number'
+                || (firstKind === 'ident' && !tokens[i - 1]?.quoted && /^(null|true|false)$/i.test(firstText)));
           // Значение-выражение (now(), coalesce(...), идентификатор) — НЕ литерал:
           // позиционная проверка такого значения невозможна, но и молчание недопустимо.
-          if (/\(/.test(v) || (/^[A-Za-z_][\\w.]*$/.test(v) && !/^(null|true|false)$/i.test(v))) {
+          if (!isLiteral) {
             problems.push(`предупреждение: значение «${v}» — выражение, а не литерал (позиция не проверяема)`);
           }
           row.push(v);
@@ -105,8 +115,19 @@ export function parseInserts(file: string, src: string): Stmt[] {
     out.push(st);
     p = i;
   }
+  // Ключевое слово INSERT без следующего INTO — некорректная конструкция:
+  // файл не может получить PASS (фикстура 5.6). Контекст определяется ПО ТОКЕНАМ.
+  if (countInsertKeywords(tokens) > countInsertInto(tokens)) {
+    out.push({
+      file, table: '?', columns: [], rows: [], onConflict: false, isSelect: false,
+      line: tokens.find((t) => t.kind === 'ident' && !t.quoted && t.text.toLowerCase() === 'insert')?.line ?? 1,
+      problems: ['INSERT без INTO — форма не поддерживается'],
+    });
+  }
   attachLex();
-  if (lexProblems.length === 0 && out.length === 0 && /insert/i.test(src)) {
+  // Наличие INSERT определяется ТОЛЬКО по токенам лексера (дефект I.5: раньше слово
+  // в комментарии давало ложную диагностическую запись).
+  if (lexProblems.length === 0 && out.length === 0 && countInsertInto(tokens) > 0) {
     out.push({ file, line: 1, table: '?', columns: [], rows: [], onConflict: false, isSelect: false,
       problems: ['INSERT найден текстом, но не разобран лексером — форма не поддерживается'] });
   }
@@ -161,7 +182,7 @@ export function selfTest(): { passed: number; failed: string[] } {
  */
 
 // Реэкспорт для совместимости прежних запусков (реализаций здесь нет).
-export { tokenize, countInsertInto } from './sql-lexer.ts';
+export { tokenize, countInsertInto, countInsertKeywords } from './sql-lexer.ts';
 export type { Token } from './sql-lexer.ts';
 export { kindOf, fileStatus, fileStatusSelfTest } from './sql-status.ts';
 export type { PKind } from './sql-status.ts';
