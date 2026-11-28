@@ -43,6 +43,12 @@ export const line = pgTable(
     // у неё уже есть `service_type_id` (вид услуги) и `norm_hours` (нормо-часы)
     // из карты §4.2. Работа отличается от товара значениями этих полей, а не формой.
     workOrderId: uuid('work_order_id'),
+  /**
+   * Строка-источник для строки дозаказа (ФТ v11): «недостающее количество система сама
+   * выносит новой строкой заказа со статусом к дозаказу». Без этой ссылки связь с исходной
+   * заявкой терялась бы, и по строке дозаказа нельзя было бы понять, чей это дефицит.
+   */
+  parentLineId: uuid('parent_line_id'),
     operation: text('operation').$type<'sale' | 'purchase'>(),
     nomenclatureId: uuid('nomenclature_id'),
     quantity: numeric('quantity', { precision: 10, scale: 2 }),

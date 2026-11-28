@@ -2,6 +2,7 @@ import { createRoute, z } from '@hono/zod-openapi';
 import { pool } from './db.ts';
 import { guard } from './auth.ts';
 import { Problem, problemResponse } from './problem.ts';
+import { shipStock } from './doc-stock.ts';
 import { createApi } from './api.ts';
 import { uuid } from './domain/uuid.ts';
 import { SHIPMENT_STATES, checkShipmentTransition } from './domain/shipment-state.ts';
@@ -83,6 +84,16 @@ function addTransition(path: string, to: 'shipped' | 'closed', title: string): v
       }
 
       const lineStatus = SHIPMENT_STATES[to].lineStatus;
+
+      // ОТГРУЗКА СПИСЫВАЕТ ТОВАР (K5) — через общий модуль: до правки движение не
+      // создавалось вовсе, и остаток не менялся (находка D6).
+      if (to === 'shipped') {
+        const stock = await shipStock(client, id, head.number ?? '');
+        if (stock.denial) {
+          await client.query('rollback');
+          return problemResponse(c, new Problem(409, 'insufficient_stock', stock.denial, 'id'));
+        }
+      }
       const lines = lineStatus
         ? await client.query(
             `update line set status = $2, version = version + 1, updated_at = now()

@@ -2,6 +2,7 @@ import { createRoute, z } from '@hono/zod-openapi';
 import { pool } from './db.ts';
 import { guard } from './auth.ts';
 import { Problem, problemResponse } from './problem.ts';
+import { returnStock } from './doc-stock.ts';
 import { createApi } from './api.ts';
 import { uuid } from './domain/uuid.ts';
 import {
@@ -86,6 +87,8 @@ function addTransition(path: string, to: ReturnStatus, title: string, summary: s
           + 'Перечитайте документ и повторите.'));
       }
 
+      // ПРИЁМ ВОЗВРАТА ПРИХОДУЕТ ТОВАР (K6) — общим модулем (находка D6).
+      if (to === 'accepted') await returnStock(client, id, head.number ?? '');
       const lines = await client.query(
         `update line set status = $2, version = version + 1, updated_at = now()
           where return_id = $1 and not deleted`,

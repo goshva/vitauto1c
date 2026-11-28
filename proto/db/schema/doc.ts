@@ -161,6 +161,9 @@ export const shipment = pgTable(
 export const returnOrder = pgTable(
   'return_order',
   {
+    // Исходная отгрузка (ФТ v18, инвариант 4). До этого возврат ссылался только на
+    // контрагента, и «из какой отгрузки вернули» приходилось восстанавливать по строке.
+    shipmentId: uuid('shipment_id'),
     id: uuid('id').primaryKey().defaultRandom(),
     number: text('number'),
     date: timestamp('date').notNull().defaultNow(),

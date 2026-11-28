@@ -8,6 +8,8 @@ import { checkTransition, requiresSignedOriginal } from './domain/transition.ts'
 import { uuid } from './domain/uuid.ts';
 import { loadLine } from './lines-fields.ts';
 import { record } from './audit.ts';
+import { userIdOf } from './auth.ts';
+import { addMove, availableFor, reservedOf } from './stock-moves.ts';
 
 // Переход процесса и отметка строки. Вынесено из `lines-mutations.ts` (было 211 строк).
 //
@@ -55,10 +57,11 @@ transitions.openapi(transitionRoute, async (c) => {
 
     const marked = await client.query<{
       id: string; status: string; signed_original: boolean; name: string;
-      customer_order_id: string | null;
+      customer_order_id: string | null; nomenclature_id: string | null; quantity: string | null;
     }>(
       `select l.id, l.status, coalesce(l.signed_original, false) as signed_original,
-              coalesce(f.fact_name, l.id::text) as name, l.customer_order_id
+              coalesce(f.fact_name, l.id::text) as name, l.customer_order_id,
+              l.nomenclature_id, l.quantity::text as quantity
          from line l
          join line_mark m on m.id = l.id and m.marked
          left join line_fact f on f.id = l.id
@@ -75,6 +78,9 @@ transitions.openapi(transitionRoute, async (c) => {
 
     const skipped: string[] = [];
     let processed = 0;
+    // Итог резерва — оператору (ФТ v11: показывать результат частичного резерва).
+    let reservedQty = 0;
+    let backordered = 0;
 
     for (const line of marked.rows) {
       const denial = checkTransition(to, line.status);
@@ -87,6 +93,53 @@ transitions.openapi(transitionRoute, async (c) => {
         skipped.push(`${line.name}: не отмечено «Документ подписан оригинал»`);
         continue;
       }
+
+      // РЕЗЕРВ СВЕРЯЕТСЯ С ОСТАТКОМ (ФТ v11, находка D1).
+      //
+      // Это РУЧНОЙ резерв: менеджер решил держать товар под заказ. Если доступного
+      // количества не хватает, переход ОТКАЗЫВАЕТ — частичный резерв с дозаказом делает
+      // отдельное действие `POST /supply/available` (кнопка «Резервировать доступное»).
+      // Так два действия не подменяют друг друга: одно строгое, второе с раздвоением.
+      if (to === 'reserve') {
+        if (!line.nomenclature_id) {
+          skipped.push(`${line.name}: нет номенклатуры — резервировать нечего`);
+          continue;
+        }
+        const want = Number(line.quantity ?? 0);
+        const free = await availableFor(client, line.nomenclature_id);
+        if (want > free) {
+          skipped.push(`${line.name}: нужно ${want}, доступно ${free} — `
+            + 'используйте «Резервировать доступное»');
+          continue;
+        }
+        await addMove(client, { nomenclatureId: line.nomenclature_id, kind: 'reserve',
+          quantity: want, lineId: line.id, comment: 'Резерв под заказ (M3)', authorId: userIdOf(c) });
+        reservedQty += want;
+        await client.query(
+          `update line set status = 'reserve', version = version + 1, updated_at = now() where id = $1`,
+          [line.id],
+        );
+        await record(c, { entity: 'line', entityId: line.id, action: 'transition',
+          field: 'status', oldValue: line.status, newValue: to }, client);
+        await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
+        await notifyStatus(line.id, to, line.customer_order_id, client);
+        processed++;
+        continue;
+      }
+
+      // СНЯТИЕ РЕЗЕРВА (ФТ v10). Если строка уходит из «Резерва» не в комплектацию,
+      // зарезервированное количество возвращается в свободный остаток движением
+      // `unreserve` — иначе товар остался бы зарезервированным навсегда.
+      if (line.status === 'reserve' && to !== 'assembly' && line.nomenclature_id) {
+        const held = await reservedOf(client, line.id);
+        if (held > 0) {
+          await addMove(client, {
+            nomenclatureId: line.nomenclature_id, kind: 'unreserve', quantity: held,
+            lineId: line.id, comment: `Резерв снят переходом в «${to}»`, authorId: userIdOf(c),
+          });
+        }
+      }
+
       await client.query(
         `update line set status = $2, version = version + 1, updated_at = now() where id = $1`,
         [line.id, to],
@@ -116,7 +169,7 @@ transitions.openapi(transitionRoute, async (c) => {
     }
 
     await client.query('commit');
-    return c.json({ processed, total: marked.rowCount!, skipped }, 200);
+    return c.json({ processed, total: marked.rowCount!, skipped, reservedQty, backordered }, 200);
   } catch (e) {
     await client.query('rollback');
     throw e;

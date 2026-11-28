@@ -13,6 +13,9 @@ export type Action =
   | 'dashboard.view'
   | 'request.create'
   | 'request.view'
+  | 'line.transition'
+  | 'receipt.create'
+  | 'shipment.create'
   | 'work.execute'
   | 'stock.issue'
   | 'fleet.edit'
@@ -90,6 +93,10 @@ export type Action =
 const ALLOWED: Record<Action, Role[]> = {
   'dashboard.view': ['admin'],
   'request.create': ['municipality', 'manager', 'admin'],
+  // Переходы строк: менеджер ведёт заказ, кладовщик — складские состояния (ТЗ 4.1–4.2).
+  'line.transition': ['manager', 'storekeeper', 'admin'],
+  'receipt.create': ['storekeeper', 'admin'],
+  'shipment.create': ['storekeeper', 'admin'],
   'request.view': ['municipality', 'manager', 'mechanic', 'storekeeper', 'admin'],
   // Работу выполняет механик. Менеджер и заказчик этого не делают — иначе
   // «выработка механиков» перестаёт что-либо значить.

@@ -9,6 +9,8 @@ import { operations } from './operations.ts';
 import { supply } from './supply.ts';
 import { print } from './print.ts';
 import { printRepair } from './print-repair-routes.ts';
+import { supplyAvailable } from './supply-available.ts';
+import { routeRights } from './route-rights.ts';
 import { supplyUi } from './supply-ui.ts';
 import { loginUi } from './login-ui.ts';
 import { purchaseUi } from './purchase-ui.ts';
@@ -89,6 +91,9 @@ export function registerRoutes(app: OpenAPIHono<AppEnv>): void {
   // ФЛАГ ЧИТАЕТСЯ ЗДЕСЬ, А НЕ ТОЛЬКО В КОММЕНТАРИИ. До 20.11.2026 условие стояло лишь в
   // пояснении: хук монтировался всегда, и `POST /__test__/seed` стирал транзакции в любом
   // запуске и без входа (находка B3, `docs/production-readiness.md`).
+  // Права на операции — одной таблицей, до регистрации маршрутов (находки D3–D5).
+  app.use('*', routeRights);
+
   if (Bun.env.PROTO_TEST_HOOKS === '1') app.route('/', testHooks);
   app.route('/', lines);
   app.route('/', auditApi);
@@ -99,6 +104,7 @@ export function registerRoutes(app: OpenAPIHono<AppEnv>): void {
   app.route('/', supply);
   // Документные формы ремонта — ДО построчных: иначе /print/{kind} перехватил бы /print/work_order и ответил «формы нет».
   app.route('/', printRepair);
+  app.route('/', supplyAvailable);
   app.route('/', print);
   app.route('/', supplyUi);
   // Вход и выход — рядом с экранами, до API: `/login` не должен попасть под согласование формата, иначе агент получил бы HTML вместо отказа.
