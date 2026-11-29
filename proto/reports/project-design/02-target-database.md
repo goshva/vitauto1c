@@ -9,8 +9,8 @@
 **Действующее состояние (для сверки):** 36 таблиц, 10 FK, 3 CHECK, 1 UNIQUE-индекс, 2 триггера,
 3 представления (`database-dictionary.md`). Новых таблиц — **6**, новых представлений — **2**
 (плюс изменение существующего `line_view`), изменяемых существующих таблиц — **5**.
-Сводно по новым объектам: **14 FK**, **26 CHECK**, **3 триггера-стража**, **8 уникальных
-объектов** (5 индексов + 3 ограничения), **12 обычных индексов**.
+Сводно по новым объектам: **13 FK**, **28 CHECK**, **3 триггера-стража**, **9 уникальных
+объектов** (6 индексов + 3 ограничения), **12 обычных индексов**.
 
 ---
 
@@ -129,7 +129,7 @@ CREATE INDEX supplier_order_line_due_idx   ON supplier_order_line (due_date) WHE
 | `due_date_old` | date | NULL | — | **CHECK** только для `due_date_change` | `[БТ §2.2.3]` |
 | `due_date_new` | date | NULL | — | **CHECK** только для `due_date_change` | `[БТ §2.2.4]` |
 | `reason` | text | NULL | — | **CHECK** обязателен для `refuse`, `short_delivery`, `due_date_change`, `correction` | `[БТ §1.2.4]`, `[БТ §2.2.4]`, `[БТ §3.3.3]` |
-| `corrects_event_id` | uuid | NULL | — | **FK** → `supplier_order_event(id)` ON DELETE RESTRICT; **UNIQUE** частичный | `[БТ §3.3.2]`, `[БТ §3.3.7]` |
+| `corrects_bucket` | text | NULL | — | только для `kind='correction'`; значения `confirmed`, `due_date`; **UNIQUE** частичный `(supplier_order_line_id, corrects_bucket)` | `[БТ §3.3.2]`, `[БТ §3.3.7]`, решение **№131 B** (задание 1.1) |
 | `receipt_line_id` | uuid | NULL | — | **FK** → `receipt_line(id)` ON DELETE RESTRICT | `[БТ §1.3.2]` |
 | `author_id` | uuid | NULL | — | — | `[БТ §1.1.4]`, `[БТ §3.3.4]` |
 | `at` | timestamptz | NOT NULL | `now()` | индекс | `[БТ §1.1.4]` |
@@ -138,33 +138,41 @@ CREATE INDEX supplier_order_line_due_idx   ON supplier_order_line (due_date) WHE
 CREATE TABLE supplier_order_event (
   id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   supplier_order_id      uuid NOT NULL REFERENCES supplier_order(id)      ON DELETE RESTRICT,
-  supplier_order_line_id uuid NOT NULL REFERENCES supplier_order_line(id) ON DELETE RESTRICT,
+  supplier_order_line_id uuid REFERENCES supplier_order_line(id) ON DELETE RESTRICT, -- NULL только для kind='cancel' (задание 1.2)
   kind                   text NOT NULL,
   qty                    numeric(10,2),
   due_date_old           date,
   due_date_new           date,
   reason                 text,
-  corrects_event_id      uuid REFERENCES supplier_order_event(id) ON DELETE RESTRICT,
+  corrects_bucket         text,                 -- задание 1.1: ссылки на исходное событие НЕТ (решение №131 B)
   receipt_line_id        uuid REFERENCES receipt_line(id)         ON DELETE RESTRICT,
   author_id              uuid,
   at                     timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT supplier_order_event_kind_chk CHECK (kind IN
-    ('confirm','refuse','reconfirm','delivery','short_delivery','due_date_change','correction','opening')),
+    ('confirm','refuse','reconfirm','delivery','short_delivery','due_date_change','correction','opening','cancel')),
   CONSTRAINT supplier_order_event_qty_chk CHECK (
        (kind IN ('confirm','refuse','reconfirm','delivery','short_delivery') AND qty > 0)
     OR (kind = 'correction' AND qty IS NOT NULL AND qty <> 0)
-    OR (kind IN ('due_date_change','opening') AND qty IS NULL)),
+    OR (kind IN ('due_date_change','opening','cancel') AND qty IS NULL)),
   CONSTRAINT supplier_order_event_due_chk CHECK (
        kind <> 'due_date_change' OR (due_date_new IS NOT NULL AND reason IS NOT NULL)),
   CONSTRAINT supplier_order_event_correction_chk CHECK (
-       kind <> 'correction' OR (corrects_event_id IS NOT NULL AND reason IS NOT NULL)),
+       kind <> 'correction' OR (corrects_bucket IS NOT NULL AND reason IS NOT NULL)),
+  CONSTRAINT supplier_order_event_bucket_chk CHECK (
+       corrects_bucket IS NULL OR (kind = 'correction' AND corrects_bucket IN ('confirmed','due_date'))),
   CONSTRAINT supplier_order_event_delivery_chk CHECK (
        kind <> 'delivery' OR receipt_line_id IS NOT NULL),
   CONSTRAINT supplier_order_event_reason_chk CHECK (
-       kind NOT IN ('refuse','short_delivery') OR reason IS NOT NULL)
+       kind NOT IN ('refuse','short_delivery','cancel') OR reason IS NOT NULL),
+  CONSTRAINT supplier_order_event_scope_chk CHECK (
+       (kind = 'cancel') = (supplier_order_line_id IS NULL))
 );
+-- задание 1.1: ограничение «одна коррекция» перенесено с события на КОРЗИНУ строки
 CREATE UNIQUE INDEX supplier_order_event_correction_uniq
-  ON supplier_order_event (corrects_event_id) WHERE corrects_event_id IS NOT NULL;
+  ON supplier_order_event (supplier_order_line_id, corrects_bucket) WHERE kind = 'correction';
+-- задание 1.2: не более одной отмены на заказ (решение №150)
+CREATE UNIQUE INDEX supplier_order_event_cancel_uniq
+  ON supplier_order_event (supplier_order_id) WHERE kind = 'cancel';
 CREATE INDEX supplier_order_event_line_idx  ON supplier_order_event (supplier_order_line_id, at);
 CREATE INDEX supplier_order_event_order_idx ON supplier_order_event (supplier_order_id, at);
 ```
@@ -179,7 +187,8 @@ CREATE INDEX supplier_order_event_order_idx ON supplier_order_event (supplier_or
 | `delivery` | `> 0` | поставлено фактически | `delivered_qty += qty` |
 | `short_delivery` | `> 0` | зафиксирован факт недопоставки | **не меняет** `[БТ §1.3.3-4]` |
 | `due_date_change` | `NULL` | перенос срока | не меняет количества; `due_date = due_date_new` |
-| `correction` | `≠ 0` (знак) | компенсация ошибочного события | применяется к корзине корректируемого вида (см. `04-business-invariants.md` §6) |
+| `correction` | `≠ 0` (знак) | компенсация ошибки в корзине строки | применяется к корзине `corrects_bucket` (`confirmed` \| `due_date`); ссылки на событие нет (см. `04-business-invariants.md` §6) |
+| `cancel` | `NULL` | **отмена отправленного заказа** (уровень заказа, `line_id IS NULL`) | `supplier_order.status = 'cancelled'`; проекции строк **не меняются**; строки без поставок → `cancelled` (см. §3.7) |
 | `opening` | `NULL` | **миграционное** вскрытие начального состояния (только при переносе legacy-данных) | задаёт начальные `confirmed_qty`/`delivered_qty` одной записью; бизнес-действием не создаётся |
 
 **[ВЫВОД] Зачем `opening`.** Существующие заказы поставщику имеют документное подтверждение
@@ -190,9 +199,10 @@ CREATE INDEX supplier_order_event_order_idx ON supplier_order_event (supplier_or
 создания: только миграцией, только один раз на строку; иных способов создать `opening` нет
 (`04-business-invariants.md` §6.3).
 
-**[ПРЕДЛ] Что можно корректировать.** `correction` допускается только для событий видов
-`confirm`, `refuse`, `reconfirm`, `short_delivery`, `due_date_change`. Для `delivery`
-корректировка **запрещена**: поставка уже создала `stock_move(kind='receipt')`, и её отмена
+**[ПРЕДЛ] Что можно корректировать (после задания 1.1 — по корзинам).** `correction` допускается
+для корзин `confirmed` (ошибка в подтверждённом количестве, независимо от того, каким событием оно
+создано) и `due_date` (ошибка в сроке). Для поставленного количества (`delivery`) корректировка
+**запрещена**: поставка уже создала `stock_move(kind='receipt')`, и её отмена
 изменила бы остаток в обход складского контура `[АРХ]`; исправление ошибочного поступления
 выполняется новым документом `[БТ §5.2.6]`. Следствие: `delivered_qty` может только расти —
 вынесено в Q-29.
@@ -227,6 +237,120 @@ CREATE TRIGGER supplier_order_event_no_truncate
 `0034_audit_no_truncate.sql:16-29`) и не нарушает правило «триггеров с бизнес-логикой нет».
 
 ---
+
+### 3.4. Авторство событий (задание 1.6)
+
+**[ФАКТ]** В текущей модели поле объявлено как `author_id uuid,` — **NULL разрешён**
+(§3.1, строка `author_id`), в таблице полей §2 — «`author_id` | uuid | **NULL**».
+Основание в документе: `[БТ §1.1.4]`, `[БТ §3.3.4]` — автор события отображается в истории.
+
+**Предлагаемое правило `[ПРЕДЛ]` (Q-66):**
+
+| Вид события | Автор | Обоснование |
+|---|---|---|
+| `opening` | **NULL** — техническое событие миграции, исполнителя нет | ADR-10; создаётся только миграцией, через API недоступно (§3.2) |
+| `confirm`, `reconfirm` | **NOT NULL** | `[БТ §1.1.4]` — «сохраняются дата, время, автор» |
+| `refuse` | **NOT NULL** | `[БТ §1.2.4]`, `[БТ §3.3.4]` — причина и автор отказа в истории |
+| `short_delivery`, `due_date_change` | **NOT NULL** | `[БТ §2.2.4]`, `[БТ §3.1]` — автор действия в ленте |
+| `correction` | **NOT NULL** — автор корректировки | `[БТ §3.3.4]`; автор исправляемого события сохраняется, событие неизменяемо |
+| `delivery` | **NOT NULL** — автор = пользователь, проведший поступление | `[БТ §1.3.2]`; **[ФАКТ]** фонового проведения нет: `src/jobs.ts` не содержит операций с `receipt` |
+
+```sql
+-- добавляется к §3.1
+CONSTRAINT supplier_order_event_author_chk
+  CHECK ((kind = 'opening') = (author_id IS NULL))
+```
+
+**Дополнительные правила (предложение):**
+
+1. `author_id` берётся **исключительно из сессии** (`src/auth.ts:67-77`), а не из тела запроса:
+   в API-схемах поле `authorId` не принимается — подделать авторство клиент не может.
+2. Пользовательские операции без установленной сессии невозможны (401), поэтому «анонимных»
+   бизнес-событий не существует по построению.
+3. Если владелец потребует авторство и для `opening` (например, служебная учётная запись
+   миграции), потребуется отдельное решение — **Q-66**; в текущем предложении `opening`
+   остаётся без автора, но и без права участия в бизнес-расчётах, кроме начальных значений.
+
+**[ВЫВОД]** Обязательность авторства для пользовательских операций обеспечивается **двумя**
+механизмами: CHECK в БД (последняя линия защиты) и получением автора из сессии (первая линия).
+Техническое событие `opening` — единственное исключение, и оно помечено признаком вида, а не
+«пустым автором у обычного события».
+
+### 3.5. Статус правила «согласование проводит документ»
+
+> ⚠ **[СТАТУС: НЕ УТВЕРЖДЕНО — Q-30]** Правило «согласование излишка **проводит** документ в той же
+> транзакции» является **предложением** (§4.1 ниже, `[ПРЕДЛ]` Q-30) и **не должно реализовываться**
+> до решения владельца по Q-30 (`11-decisions-required.md` §3.17). Альтернатива — два шага
+> (согласовать, затем провести). Проверка по заданию 1.6: во всех документах это утверждение
+> сопровождается пометкой `[ПРЕДЛ]` и ссылкой на Q-30 либо раскрыто как развилка.
+
+### 3.6. Корректировка без прямой ссылки на исходное событие (задание 1.1)
+
+**Основание:** задание 1.1; решение **№131 B** — корректировка **не привязывается** к конкретному
+исходному событию; решение **№134** — сама корректировка повторно не корректируется;
+`[БТ §3.3.5]` — ссылка на исходное событие «не обязательна»; `[БТ §3.3.7]` — «одну ошибочную
+запись можно скорректировать только один раз».
+
+**Что изменено:** поле `corrects_event_id` (FK на `supplier_order_event`) **удалено из модели**.
+Вместо него — `corrects_bucket` (`confirmed` | `due_date`): признак того, **какую величину**
+компенсирует корректировка, а не какое событие.
+
+| Аспект | Было | Стало |
+|---|---|---|
+| Ссылка на событие | `corrects_event_id`, FK, обязательна | **отсутствует** |
+| Ограничение «одна коррекция» | частичный UNIQUE по `corrects_event_id` | частичный UNIQUE `(supplier_order_line_id, corrects_bucket) WHERE kind='correction'` |
+| Решение №134 (корректировка не корректируется) | проверка в обработчике («корректируемое — не `correction`») | выполняется **структурно**: корректировки не адресуемы, адресовать нечего |
+| Гранулярность ограничения | одна коррекция **на событие** | одна коррекция **на корзину строки** |
+| Число FK в таблице событий | 4 | **3** (`supplier_order_id`, `supplier_order_line_id`, `receipt_line_id`) |
+
+**[ВЫВОД] Честное ограничение механизма.** Без признака, различающего корректируемые записи, «одна
+коррекция на запись» механически невыразима: СУБД не отличит «вторую коррекцию той же ошибки» от
+«коррекцию другой ошибки». Поэтому введён **минимальный различитель — корзина**, а не ссылка на
+событие. Следствие: если на строке ошибочны два разных подтверждения (`confirm 100` и
+`reconfirm 20`), исправить их можно только **суммарно, одной** коррекцией корзины `confirmed`.
+
+**Технические варианты** (задание 1.1 требует обозначить их отдельно):
+
+| # | Механизм | Плюсы | Минусы | Статус |
+|---|---|---|---|---|
+| **V1** | **Корзина** `corrects_bucket` + частичный UNIQUE `(строка, корзина)` | Ссылки на событие нет — решение №131 B соблюдено буквально; ограничение обеспечивает БД; просто | Одна коррекция на корзину, а не на конкретную запись | **принят в проекте**; требует подтверждения — **Q-67** |
+| **V2** | Технический указатель остаётся в БД, но **не** принимается от клиента и **не** отображается: сервер сам определяет корректируемое событие (последнее в корзине) | Точная гранулярность «одна коррекция на запись» | Поле-ссылка физически существует — буквальное прочтение №131 B может считаться нарушенным | альтернатива |
+| **V3** | Одна коррекция **на строку**: `UNIQUE (supplier_order_line_id) WHERE kind='correction'` | Максимально просто | Нельзя исправить и количество, и срок на одной строке | отклонён как слишком узкий |
+| **V4** | Механического ограничения нет: только причина, автор и лента | Ничего не менять | Противоречит `[БТ §3.3.7]` | отклонён |
+
+**[ПРЕДЛ] Q-67:** подтвердить V1 либо выбрать V2, если требуется точность «одна коррекция на
+конкретную запись».
+
+**Затронутые документы** (обновлены в этом же задании): `04` §6.1 и INV-10 · `07` §4.7 и §4.1 ·
+`08` форма M-7 · `05` A-07 · `01` ER и V-6 · `10` MOD-20/21 · `12` трассировка.
+
+### 3.7. Отмена отправленного заказа (задание 1.2)
+
+**Основание:** задание 1.2; решение **№150** (отмена отправленного заказа согласована отдельно); `[БТ §4.2]`.
+
+**[ФАКТ] Было:** отмена выражалась только сменой `supplier_order.status` и записью в `audit_log` —
+то есть смешивалась с техническим журналом и не оставляла бизнес-события. Событие уровня заказа
+было невозможно: `supplier_order_line_id` объявлялся `NOT NULL`.
+
+**Стало:** отмена — **самостоятельное бизнес-событие** `cancel` уровня заказа.
+
+| Аспект | Решение |
+|---|---|
+| Уровень события | заказ: `supplier_order_line_id IS NULL` (CHECK `(kind='cancel') = (line_id IS NULL)`) |
+| Причина | **обязательна** — CHECK `supplier_order_event_reason_chk` |
+| Автор и время | `author_id` (из сессии, §3.4), `at` — автоматически |
+| Кратность | не более одной отмены на заказ — частичный UNIQUE `supplier_order_event_cancel_uniq` |
+| Проекции строк | **не меняются**: отмена не отказ и не поставка |
+| Состояние заказа | `supplier_order.status = 'cancelled'` — терминальное |
+| Состояние строк | строки без поставок → `cancelled` (`03` §1.2, приоритет выше остальных) |
+| Строки с поставками | отмена **запрещена** — 409 `order_has_deliveries` (Q-40); случай «отмена с поставками» — Q-59 |
+| События после отмены | запрещены — 409 `order_cancelled` (V-7) |
+| Журнал | `audit_log` дополнительно фиксирует смену статуса как технический след; **источник истины — бизнес-событие**. Реализовывать отмену одной записью в журнал **запрещено** заданием 1.2 |
+| История | событие хранится в `supplier_order_event` и отображается в карточке заказа (причина, автор, время) |
+
+**[ФАКТ] Решение №151 B сохраняется без изменений.** Переоформление заказа (O-09) создаёт **новый
+независимый** заказ; старый автоматически **не отменяется** и остаётся открытым до явной отмены или
+выполнения обязательств `[БТ §4.2.4]`, `[БТ §4.3.7]`. Связь между заказами не создаётся.
 
 ## 4. Поступление: `receipt` (изменения) и `receipt_line` (новая)
 
@@ -542,7 +666,7 @@ FROM supplier_order so;
 |---|---|---|---|
 | `supplier_order_line_order_idx` | index | `supplier_order_line` | `supplier_order_id` |
 | `supplier_order_line_due_idx` | partial index | `supplier_order_line` | `due_date WHERE closed_at IS NULL` |
-| `supplier_order_event_correction_uniq` | **unique partial** | `supplier_order_event` | `corrects_event_id` |
+| `supplier_order_event_correction_uniq` | **unique partial** | `supplier_order_event` | `(supplier_order_line_id, corrects_bucket)` WHERE `kind='correction'` |
 | `supplier_order_event_line_idx` | index | `supplier_order_event` | `(supplier_order_line_id, at)` |
 | `supplier_order_event_order_idx` | index | `supplier_order_event` | `(supplier_order_id, at)` |
 | `receipt_line_receipt_idx` / `receipt_line_sol_idx` | index | `receipt_line` | `receipt_id` / `supplier_order_line_id` |
@@ -553,17 +677,17 @@ FROM supplier_order so;
 | `upd_number_supplier_uniq` | unique partial | `upd` | `(number, date, supplier_id)` |
 | `upd_line_line_idx` | index | `upd_line` | `line_id` |
 
-**Новые FK: 14** (`supplier_order_line` ×2: `supplier_order_id`, `line_id`;
-`supplier_order_event` ×4: `supplier_order_id`, `supplier_order_line_id`, `corrects_event_id`,
+**Новые FK: 13** (`supplier_order_line` ×2: `supplier_order_id`, `line_id`;
+`supplier_order_event` ×3: `supplier_order_id`, `supplier_order_line_id`,
 `receipt_line_id`; `receipt_line` ×4: `receipt_id`, `nomenclature_id`, `line_id`,
 `supplier_order_line_id`; `upd_line` ×2: `upd_id`, `line_id`; `line` ×2: `car_id`,
 `payment_form_id`; `document_lock` — 0).
-**Новые CHECK: 26** — по таблицам: `supplier_order_line` 8, `supplier_order_event` 6,
+**Новые CHECK: 28** — по таблицам: `supplier_order_line` 8, `supplier_order_event` 8,
 `receipt` 6, `receipt_line` 1, `document_lock` 1, `upd` 2, `upd_line` 1, `line` 1.
-**Новые уникальные объекты: 8** — `supplier_order_line UNIQUE(line_id)`,
+**Новые уникальные объекты: 9** — `supplier_order_line UNIQUE(line_id)`,
 `supplier_order_event_correction_uniq` (частичный), `receipt_line UNIQUE(receipt_id, line_id)`,
 `document_lock PRIMARY KEY`, `document_lock UNIQUE(admin_id)`, `car_plate_norm_uniq`,
-`car_vin_norm_uniq`, `upd_number_supplier_uniq`.
+`car_vin_norm_uniq`, `upd_number_supplier_uniq`, `supplier_order_event_cancel_uniq`.
 **Новые обычные индексы: 12.** **Новые триггеры: 3.**
 **[ОГР]** Триггеров с бизнес-логикой по-прежнему **0**.
 

@@ -99,9 +99,9 @@
 | A-04 | Создать событие строки (`confirm`/`reconfirm`/`refuse`) | manager, admin | `[БТ §2.2.6]`, `[БТ §3.3.12]` — «любой сотрудник с правом работы с заказами» | **нет** — авторство не ограничивает | `guard purchase.create` + доменные проверки V-1…V-10 | форма события в строке заказа | 403, 409 `line_closed`, 409 `order_not_sent` |
 | A-05 | Перенести срок допоставки | manager, admin | `due` существует | нет | `guard purchase.create` | кнопка «Перенести срок» | 403, 400 `due_date_invalid` |
 | A-06 | Зафиксировать недопоставку | manager, admin | строка не `closed` | нет | `guard purchase.create` | кнопка в истории строки | 403, 409 `line_closed` |
-| A-07 | Корректирующее событие | manager, admin | событие не корректировалось; корректируемое — не `delivery` | нет | `guard purchase.create` + INV-10, ADR-03 | кнопка «Корректировать» в строке ленты | 403, 409 `already_corrected`, 409 `delivery_not_correctable` |
+| A-07 | Корректирующее событие | manager, admin | корректировка не корректируется; `delivery` не корректируется | нет | `guard purchase.create` + INV-10, ADR-03 | кнопка «Корректировать» в строке ленты | 403, 409 `already_corrected`, 409 `delivery_not_correctable` |
 | A-08 | Копировать закрытый заказ | manager, admin | заказ `closed` | нет | `guard purchase.create` | кнопка «Копировать» у закрытого заказа | 403, 409 `order_not_closed` |
-| A-09 | Отменить заказ | manager, admin | нет поставок (`delivered = 0` у всех строк) — Q-40 | нет | `guard purchase.create` + состояние | кнопка «Отменить» | 409 `order_has_deliveries` |
+| A-09 | Отменить заказ | manager, admin | нет поставок (`delivered = 0` у всех строк) — Q-40; **причина обязательна** (решение №150) | нет | `guard purchase.create` + состояние | кнопка «Отменить» | 409 `order_has_deliveries`, `already_cancelled`; 400 `reason_required` |
 | A-10 | **Читать историю событий строки** | все с `request.view` `[ПРЕДЛ]` Q-43 | — | нет | сессия + `request.view` | иконка «История» в строке | 401 без сессии |
 | A-11 | Создать поступление | manager, storekeeper, admin | строки заказа с `outstanding > 0` | нет | `route-rights.ts:30` | кнопка «Приёмка» | 403, 409 `receipt_exceeds_outstanding` |
 | A-12 | Провести поступление | manager, storekeeper, admin | черновик, есть строки, `qty ≤ outstanding`, при остатке — `due` | нет | `route-rights.ts:31` + `guard` + захват | кнопка «Провести» | 409 `already_posted`, 400 `due_date_required` |
@@ -150,7 +150,7 @@
 |---|---|
 | Кто создаёт | `manager`, `admin` (A-07) `[БТ §3.3.12]` |
 | Кто видит | как историю строки (A-10) |
-| Ограничение | одна коррекция на событие (INV-10), запрет корректировки `delivery` (ADR-03) |
+| Ограничение | одна коррекция на строку и корзину (INV-10), запрет корректировки `delivery` (ADR-03) |
 | Отдельной метки нет | `[БТ §3.2.8]` «Корректирующие события отображаются как обычные события, без отдельной метки» |
 
 ### 5.5. Технические блокировки

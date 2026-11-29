@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitauto — полная таблица заказов (представление администратора), 58 столбцов</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --surface:#fff; --surface-2:#f0f3f8; --surface-3:#e4e9f1;
+    --fg:#141a26; --fg-2:#5a6474; --line:#dde3ec; --accent:#2563eb;
+    --ok:#15803d; --ok-2:#dcfce7; --warn:#b45309; --warn-2:#fef3c7; --err:#dc2626; --err-2:#fee2e2;
+    --r-s:8px; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px;background:var(--bg);color:var(--fg);
+       font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  h1{font-size:18px;margin:0 0 4px}
+  h2{font-size:15px;margin:20px 0 8px}
+  .hint{color:var(--fg-2);font-size:12px;margin:0 0 12px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px;margin-bottom:12px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:0;padding:0;list-style:none;font-size:12px}
+  .chip{display:inline-block;padding:1px 6px;border-radius:10px;border:1px solid transparent}
+  .chip.m-edit{background:var(--ok-2);border-color:var(--ok)}
+  .chip.m-read{background:var(--warn-2);border-color:var(--warn)}
+  .chip.m-lock{background:var(--surface-3);border-color:var(--line)}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+  table{border-collapse:separate;border-spacing:0;min-width:100%}
+  th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 8px;
+        text-align:left;vertical-align:top;white-space:nowrap;font-size:12.5px}
+  thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);font-weight:600}
+  thead th .n{display:block;color:var(--fg-2);font-weight:400;font-size:11px}
+  .rowhead{position:sticky;left:0;z-index:3;background:var(--surface-2);max-width:280px;white-space:normal;font-weight:600}
+  thead th:first-child{z-index:4;left:0;position:sticky;background:var(--surface-2)}
+  tbody td{background:var(--surface)}
+  td.m-edit{background:var(--ok-2)}
+  td.m-read{background:var(--warn-2)}
+  td.m-flag{background:var(--surface-2)}
+  .ico{margin-right:5px;font-size:11px}
+  .val{font-variant-numeric:tabular-nums}
+  tr.row-locked .rowhead{box-shadow:inset 4px 0 0 var(--warn)}
+  tr.row-unlocked .rowhead{box-shadow:inset 4px 0 0 var(--ok)}
+  .flag{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .flag-text{font-size:11.5px;color:var(--fg-2)}
+  tbody tr:hover td{outline:1px solid var(--accent);outline-offset:-1px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .stat{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px}
+  .stat b{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<h1>Vitauto — таблица заказов, полное представление администратора</h1>
+<p class="hint">Задание 6.3. Все <b>58</b> данных столбцов (позиции плана №3…№60) присутствуют; ни одна колонка не скрыта.
+Позиции плана №1 «Группа» и №2 «Пример» — служебные элементы эталона, не столбцы таблицы (решение владельца, <code>PLAN-ACCEPTANCE</code> §4).</p>
+
+<div class="panel">
+  <ul class="legend"><li><span class="chip m-edit">✎ редактируется</span> — зелёная ячейка</li><li><span class="chip m-read">🔒 только чтение</span> — жёлтая ячейка</li><li><span class="chip m-lock">🔒 защищена флагом</span> — строка заблокирована</li></ul>
+</div>
+
+<div class="panel stat">
+  <span>Колонок: <b id="stat-cols">0</b></span>
+  <span>Строк: <b id="stat-rows">0</b></span>
+  <span>Зелёных ячеек (разблокировано): <b id="stat-edit">0</b></span>
+  <span>Жёлтых ячеек (только чтение): <b id="stat-read">0</b></span>
+  <span>Скрытых колонок: <b id="stat-hidden">0</b></span>
+</div>
+
+<h2>Три демонстрационные строки владельца</h2>
+<div class="scroll">
+  <table id="orders" data-testid="admin-orders-table">
+    <thead><tr><th scope="col" class="rowhead">Строка</th><th scope="col" data-col="3" data-id="cell_select" data-mode="сист" title="поле выбора ячеек"><span class="n">3</span>поле выбора ячеек</th><th scope="col" data-col="4" data-id="row_number" data-mode="расч" title="№ п/п"><span class="n">4</span>№ п/п</th><th scope="col" data-col="5" data-id="doc_signed_original" data-mode="флаг" title="Документ подписан оригинал"><span class="n">5</span>Документ подписан оригинал</th><th scope="col" data-col="6" data-id="shipment_date" data-mode="док" title="Дата отгрузки"><span class="n">6</span>Дата отгрузки</th><th scope="col" data-col="7" data-id="shipment_number" data-mode="док" title="Номер отгрузки"><span class="n">7</span>Номер отгрузки</th><th scope="col" data-col="8" data-id="order_date" data-mode="авто" title="Дата заказа"><span class="n">8</span>Дата заказа</th><th scope="col" data-col="9" data-id="order_internal_number" data-mode="руч" title="№ заказ внутренний наш"><span class="n">9</span>№ заказ внутренний наш</th><th scope="col" data-col="10" data-id="order_client_number" data-mode="руч" title="№ заказ клиент"><span class="n">10</span>№ заказ клиент</th><th scope="col" data-col="11" data-id="customer" data-mode="спр" title="Заказчик"><span class="n">11</span>Заказчик</th><th scope="col" data-col="12" data-id="contract" data-mode="спр" title="Договор с заказчиком"><span class="n">12</span>Договор с заказчиком</th><th scope="col" data-col="13" data-id="service_type" data-mode="спр" title="Вид услуги"><span class="n">13</span>Вид услуги</th><th scope="col" data-col="14" data-id="assembly_sent_date" data-mode="док" title="Дата отправки на сборку"><span class="n">14</span>Дата отправки на сборку</th><th scope="col" data-col="15" data-id="brand_fact" data-mode="авто" title="Марка"><span class="n">15</span>Марка</th><th scope="col" data-col="16" data-id="model_fact" data-mode="авто" title="Модель"><span class="n">16</span>Модель</th><th scope="col" data-col="17" data-id="aggregate_fact" data-mode="спр" title="Агрегат"><span class="n">17</span>Агрегат</th><th scope="col" data-col="18" data-id="gosnomer_fact" data-mode="спр" title="Госномер"><span class="n">18</span>Госномер</th><th scope="col" data-col="19" data-id="grz_fact" data-mode="авто" title="№ Шасси"><span class="n">19</span>№ Шасси</th><th scope="col" data-col="20" data-id="vin_fact" data-mode="авто" title="VIN (ХТС)"><span class="n">20</span>VIN (ХТС)</th><th scope="col" data-col="21" data-id="engine_fact" data-mode="авто" title="Двигатель"><span class="n">21</span>Двигатель</th><th scope="col" data-col="22" data-id="urgency_fact" data-mode="руч" title="Срочность (ФАКТ) / комментарий заказчика"><span class="n">22</span>Срочность (ФАКТ) / комментарий заказчика</th><th scope="col" data-col="23" data-id="vehicle_plate_fact" data-mode="руч" title="Машина ГРЗ (ФАКТ)"><span class="n">23</span>Машина ГРЗ (ФАКТ)</th><th scope="col" data-col="24" data-id="territory_fact" data-mode="спр" title="Территория (ФАКТ)"><span class="n">24</span>Территория (ФАКТ)</th><th scope="col" data-col="25" data-id="name_fact" data-mode="руч" title="Наименование (ФАКТ)"><span class="n">25</span>Наименование (ФАКТ)</th><th scope="col" data-col="26" data-id="article_fact" data-mode="руч" title="Артикул (ФАКТ)"><span class="n">26</span>Артикул (ФАКТ)</th><th scope="col" data-col="27" data-id="qty_fact" data-mode="руч" title="Кол-во (ФАКТ)"><span class="n">27</span>Кол-во (ФАКТ)</th><th scope="col" data-col="28" data-id="unit_fact" data-mode="руч" title="Ед. изм. (ФАКТ)"><span class="n">28</span>Ед. изм. (ФАКТ)</th><th scope="col" data-col="29" data-id="name" data-mode="спр" title="Наименование"><span class="n">29</span>Наименование</th><th scope="col" data-col="30" data-id="article" data-mode="авто" title="Артикул"><span class="n">30</span>Артикул</th><th scope="col" data-col="31" data-id="code_aa" data-mode="спр" title="Код А-А / код поставщика"><span class="n">31</span>Код А-А / код поставщика</th><th scope="col" data-col="32" data-id="unit" data-mode="авто" title="Ед. изм."><span class="n">32</span>Ед. изм.</th><th scope="col" data-col="33" data-id="qty" data-mode="руч" title="Кол-во"><span class="n">33</span>Кол-во</th><th scope="col" data-col="34" data-id="stock_qty" data-mode="расч" title="Кол-во в наличии на складе"><span class="n">34</span>Кол-во в наличии на складе</th><th scope="col" data-col="35" data-id="reserve_qty" data-mode="расч" title="Кол-во в резерве"><span class="n">35</span>Кол-во в резерве</th><th scope="col" data-col="36" data-id="ordered_in_transit_qty" data-mode="расч" title="Кол-во заказанного в пути / свободное"><span class="n">36</span>Кол-во заказанного в пути / свободное</th><th scope="col" data-col="37" data-id="batch_fifo" data-mode="спр" title="№ партии ФИФО / выбор партии"><span class="n">37</span>№ партии ФИФО / выбор партии</th><th scope="col" data-col="38" data-id="line_status" data-mode="сист" title="Статус заявки"><span class="n">38</span>Статус заявки</th><th scope="col" data-col="39" data-id="stock_cell" data-mode="спр" title="Ячейка склада (на склад)"><span class="n">39</span>Ячейка склада (на склад)</th><th scope="col" data-col="40" data-id="price" data-mode="руч" title="Цена (себес.)"><span class="n">40</span>Цена (себес.)</th><th scope="col" data-col="41" data-id="sum" data-mode="расч" title="Сумма (себес.)"><span class="n">41</span>Сумма (себес.)</th><th scope="col" data-col="42" data-id="payment_form" data-mode="спр" title="Форма оплаты"><span class="n">42</span>Форма оплаты</th><th scope="col" data-col="43" data-id="rrc" data-mode="руч" title="РРЦ"><span class="n">43</span>РРЦ</th><th scope="col" data-col="44" data-id="paid_status" data-mode="док" title="Оплачено (счёт, оплата, постоплата)"><span class="n">44</span>Оплачено (счёт, оплата, постоплата)</th><th scope="col" data-col="45" data-id="invoice_number" data-mode="док" title="Счёт №"><span class="n">45</span>Счёт №</th><th scope="col" data-col="46" data-id="invoice_date" data-mode="док" title="Дата счёта"><span class="n">46</span>Дата счёта</th><th scope="col" data-col="47" data-id="qty_norm_hours_client" data-mode="руч" title="Кол-во норма час товар для клиента"><span class="n">47</span>Кол-во норма час товар для клиента</th><th scope="col" data-col="48" data-id="coefficient" data-mode="руч" title="Наценка, %"><span class="n">48</span>Наценка, %</th><th scope="col" data-col="49" data-id="extra_field_1" data-mode="руч" title="Цена продажи"><span class="n">49</span>Цена продажи</th><th scope="col" data-col="50" data-id="extra_field_2" data-mode="расч" title="Сумма продажи"><span class="n">50</span>Сумма продажи</th><th scope="col" data-col="51" data-id="supplier" data-mode="спр" title="Поставщик"><span class="n">51</span>Поставщик</th><th scope="col" data-col="52" data-id="receipt_date" data-mode="док" title="Дата получения"><span class="n">52</span>Дата получения</th><th scope="col" data-col="53" data-id="upd_date" data-mode="док" title="Дата УПД"><span class="n">53</span>Дата УПД</th><th scope="col" data-col="54" data-id="upd_number" data-mode="док" title="№ УПД"><span class="n">54</span>№ УПД</th><th scope="col" data-col="55" data-id="supplier_ship_territory" data-mode="спр" title="Территория отгрузки поставщиком"><span class="n">55</span>Территория отгрузки поставщиком</th><th scope="col" data-col="56" data-id="supplier_order_date" data-mode="док" title="Дата заказа поставщику"><span class="n">56</span>Дата заказа поставщику</th><th scope="col" data-col="57" data-id="delivery_term" data-mode="руч" title="Срок поставки"><span class="n">57</span>Срок поставки</th><th scope="col" data-col="58" data-id="comment" data-mode="руч" title="Комментарий"><span class="n">58</span>Комментарий</th><th scope="col" data-col="59" data-id="comment_2" data-mode="руч" title="Комментарий 2"><span class="n">59</span>Комментарий 2</th><th scope="col" data-col="60" data-id="extra_flag" data-mode="руч" title="Доп. признак (AD)"><span class="n">60</span>Доп. признак (AD)</th></tr></thead>
+    <tbody><tr class="row-locked" data-testid="row-1" data-protected="true">
+    <th scope="row" class="rowhead">Пример 1 — стандартная позиция в наличии</th><td class="m-read" data-col="3" data-id="cell_select" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="4" data-id="row_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1</span>
+      <span class="vh">только просмотр</span></td><td class="m-flag" data-col="5" data-id="doc_signed_original" data-cell-mode="flag">
+        <label class="flag"><input type="checkbox" data-testid="flag-1" >
+        <span class="flag-text">оригинал не получен</span></label></td><td class="m-read" data-col="6" data-id="shipment_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">04.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="7" data-id="shipment_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">141</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="8" data-id="order_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">02.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="9" data-id="order_internal_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">ЗК-0141</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="10" data-id="order_client_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="11" data-id="customer" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">ООО «СтройТранс»</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="12" data-id="contract" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Д-22/2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="13" data-id="service_type" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Запчасть</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="14" data-id="assembly_sent_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="15" data-id="brand_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">КАМАЗ</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="16" data-id="model_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">65115</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="17" data-id="aggregate_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="18" data-id="gosnomer_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">А590СЕ197</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="19" data-id="grz_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Ш-65115-0012345</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="20" data-id="vin_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">XTC651150R1234567</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="21" data-id="engine_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">740.30-260</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="22" data-id="urgency_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="23" data-id="vehicle_plate_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">А590СЕ197</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="24" data-id="territory_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">СПАК</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="25" data-id="name_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Фонарь задний КАМАЗ левый ТЕХАВТОСВЕТ</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="26" data-id="article_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">7452-262</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="27" data-id="qty_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="28" data-id="unit_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">шт</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="29" data-id="name" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Фонарь задний КАМАЗ 24V левый ТЕХАВТОСВЕТ</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="30" data-id="article" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">7452-262 / 7472.3716-04</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="31" data-id="code_aa" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">622563</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="32" data-id="unit" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">шт</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="33" data-id="qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="34" data-id="stock_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">12,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="35" data-id="reserve_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="36" data-id="ordered_in_transit_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00 / 11,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="37" data-id="batch_fifo" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Партия №04-2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="38" data-id="line_status" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Резервирование</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="39" data-id="stock_cell" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="40" data-id="price" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1 164,49</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="41" data-id="sum" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1 164,49</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="42" data-id="payment_form" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Безнал</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="43" data-id="rrc" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">2 048,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="44" data-id="paid_status" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Оплачено</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="45" data-id="invoice_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="46" data-id="invoice_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="47" data-id="qty_norm_hours_client" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="48" data-id="coefficient" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1,15</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="49" data-id="extra_field_1" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1 339,16</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="50" data-id="extra_field_2" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1 339,16</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="51" data-id="supplier" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">АЛЬЯНС</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="52" data-id="receipt_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">04.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="53" data-id="upd_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">04.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="54" data-id="upd_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">УПД-3391</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="55" data-id="supplier_ship_territory" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">КЕТЧЕРСКАЯ</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="56" data-id="supplier_order_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="57" data-id="delivery_term" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="58" data-id="comment" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Стандартная отгрузка</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="59" data-id="comment_2" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="60" data-id="extra_flag" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">false</span>
+      <span class="vh">только просмотр</span></td></tr><tr class="row-locked" data-testid="row-2" data-protected="true">
+    <th scope="row" class="rowhead">Пример 2 — позиция ждёт опознания (артикул не найден)</th><td class="m-read" data-col="3" data-id="cell_select" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="4" data-id="row_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">2</span>
+      <span class="vh">только просмотр</span></td><td class="m-flag" data-col="5" data-id="doc_signed_original" data-cell-mode="flag">
+        <label class="flag"><input type="checkbox" data-testid="flag-2" >
+        <span class="flag-text">оригинал не получен</span></label></td><td class="m-read" data-col="6" data-id="shipment_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="7" data-id="shipment_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="8" data-id="order_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">02.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="9" data-id="order_internal_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">ЗК-0142</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="10" data-id="order_client_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="11" data-id="customer" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Частный клиент</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="12" data-id="contract" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="13" data-id="service_type" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Запчасть</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="14" data-id="assembly_sent_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="15" data-id="brand_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">ГАЗ</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="16" data-id="model_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">3302 Бизнес</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="17" data-id="aggregate_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="18" data-id="gosnomer_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">М141МН777</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="19" data-id="grz_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Ш-330200-0076543</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="20" data-id="vin_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">X96330200R7654321</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="21" data-id="engine_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">УМЗ-4216</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="22" data-id="urgency_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">срочно</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="23" data-id="vehicle_plate_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">М141МН777</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="24" data-id="territory_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">СПАК</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="25" data-id="name_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Шкив ГАЗ-3302 Бизнес дв.УМЗ-4216</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="26" data-id="article_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">4216.1005074</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="27" data-id="qty_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="28" data-id="unit_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">шт</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="29" data-id="name" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="30" data-id="article" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="31" data-id="code_aa" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="32" data-id="unit" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="33" data-id="qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">1,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="34" data-id="stock_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="35" data-id="reserve_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="36" data-id="ordered_in_transit_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="37" data-id="batch_fifo" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="38" data-id="line_status" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Не опознан</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="39" data-id="stock_cell" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="40" data-id="price" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="41" data-id="sum" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="42" data-id="payment_form" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="43" data-id="rrc" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="44" data-id="paid_status" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="45" data-id="invoice_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="46" data-id="invoice_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="47" data-id="qty_norm_hours_client" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="48" data-id="coefficient" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="49" data-id="extra_field_1" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="50" data-id="extra_field_2" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="51" data-id="supplier" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="52" data-id="receipt_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="53" data-id="upd_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="54" data-id="upd_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="55" data-id="supplier_ship_territory" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="56" data-id="supplier_order_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="57" data-id="delivery_term" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="58" data-id="comment" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Ожидает опознания администратором, нужна фотофиксация</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="59" data-id="comment_2" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="60" data-id="extra_flag" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">false</span>
+      <span class="vh">только просмотр</span></td></tr><tr class="row-unlocked" data-testid="row-3" data-protected="false">
+    <th scope="row" class="rowhead">Пример 3 — заказ закрыт и отгружен клиенту, строка разблокирована</th><td class="m-read" data-col="3" data-id="cell_select" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="4" data-id="row_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">3</span>
+      <span class="vh">только просмотр</span></td><td class="m-flag" data-col="5" data-id="doc_signed_original" data-cell-mode="flag">
+        <label class="flag"><input type="checkbox" data-testid="flag-3" checked>
+        <span class="flag-text">оригинал получен, защита снята</span></label></td><td class="m-read" data-col="6" data-id="shipment_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">06.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="7" data-id="shipment_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">145</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="8" data-id="order_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">06.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="9" data-id="order_internal_number" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">ЗК-0145</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="10" data-id="order_client_number" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">КЛ-778</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="11" data-id="customer" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">ИП Кетчерская</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="12" data-id="contract" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Д-05/2026</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="13" data-id="service_type" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Запчасть</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="14" data-id="assembly_sent_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="15" data-id="brand_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">КАМАЗ</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="16" data-id="model_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">54115</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="17" data-id="aggregate_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Мост средний КАМАЗ 53212</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="18" data-id="gosnomer_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Е427ЕВ777</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="19" data-id="grz_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Ш-54115-0098765</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="20" data-id="vin_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">XTC541150R9876543</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="21" data-id="engine_fact" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">740.51-320</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="22" data-id="urgency_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">—</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="23" data-id="vehicle_plate_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Е427ЕВ777</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="24" data-id="territory_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">АРМ</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="25" data-id="name_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Крышка КАМАЗ редуктора среднего моста</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="26" data-id="article_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">54115-2502209</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="27" data-id="qty_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">1,00</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="28" data-id="unit_fact" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">шт</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="29" data-id="name" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Крышка КАМАЗ редуктора среднего моста</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="30" data-id="article" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">54115-2502209</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="31" data-id="code_aa" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">633603</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="32" data-id="unit" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">шт</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="33" data-id="qty" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">1,00</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="34" data-id="stock_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="35" data-id="reserve_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="36" data-id="ordered_in_transit_qty" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">0,00</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="37" data-id="batch_fifo" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Партия №01-2026</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="38" data-id="line_status" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Отгружено</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="39" data-id="stock_cell" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">—</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="40" data-id="price" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">2 417,43</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="41" data-id="sum" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">2 417,43</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="42" data-id="payment_form" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Безнал</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="43" data-id="rrc" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">4 800,00</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="44" data-id="paid_status" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">Оплачено</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="45" data-id="invoice_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="46" data-id="invoice_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="47" data-id="qty_norm_hours_client" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">2,50</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="48" data-id="coefficient" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">1,15</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="49" data-id="extra_field_1" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">2 780,04</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="50" data-id="extra_field_2" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">6 950,10</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="51" data-id="supplier" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">АЛЬЯНС</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="52" data-id="receipt_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">06.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="53" data-id="upd_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">06.02.2026</span>
+      <span class="vh">только просмотр</span></td><td class="m-read" data-col="54" data-id="upd_number" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">УПД-3402</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="55" data-id="supplier_ship_territory" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">КЕТЧЕРСКАЯ</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-read" data-col="56" data-id="supplier_order_date" data-cell-mode="read" aria-readonly="true">
+      <span class="ico">🔒</span><span class="val">—</span>
+      <span class="vh">только просмотр</span></td><td class="m-edit" data-col="57" data-id="delivery_term" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">—</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="58" data-id="comment" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">Получено лично представителем клиента (САМИ)</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="59" data-id="comment_2" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">—</span>
+      <span class="vh">доступно для редактирования</span></td><td class="m-edit" data-col="60" data-id="extra_flag" data-cell-mode="edit">
+      <span class="ico">✎</span><span class="val">false</span>
+      <span class="vh">доступно для редактирования</span></td></tr></tbody>
+  </table>
+</div>
+
+<h2>Как читать прототип</h2>
+<div class="panel hint">
+  <p>Установка флажка «Документ подписан оригинал» снимает защиту строки: ячейки режимов
+  <b>ручной ввод</b> и <b>выбор из справочника</b> становятся зелёными. Расчётные, системные и
+  документные поля остаются жёлтыми — снятие защиты <b>не</b> разблокирует их (задание 3.1, §4.6;
+  вопрос Q-82).</p>
+  <p>Цвет — не единственный признак: у каждой ячейки есть иконка, скрытый текст для скринридера и
+  атрибут <code>data-cell-mode</code> (задание 3.2, §9.6).</p>
+</div>
+
+<script>
+  const EDIT_MODES = ['руч', 'спр'];
+  const table = document.getElementById('orders');
+
+  function refresh() {
+    let edit = 0, read = 0;
+    const headCells = [...table.tHead.rows[0].cells].slice(1);
+    for (const tr of table.tBodies[0].rows) {
+      const unlocked = tr.querySelector('input[type=checkbox]').checked;
+      tr.classList.toggle('row-unlocked', unlocked);
+      tr.classList.toggle('row-locked', !unlocked);
+      tr.dataset.protected = String(!unlocked);
+      tr.querySelector('.flag-text').textContent = unlocked ? 'оригинал получен, защита снята' : 'оригинал не получен';
+      [...tr.cells].slice(1).forEach((td, i) => {
+        const mode = headCells[i].dataset.mode;
+        const editable = EDIT_MODES.includes(mode) && unlocked;
+        if (mode === 'флаг') return;
+        td.classList.toggle('m-edit', editable);
+        td.classList.toggle('m-read', !editable);
+        td.dataset.cellMode = editable ? 'edit' : 'read';
+        td.querySelector('.ico').textContent = editable ? '✎' : '🔒';
+        td.querySelector('.vh').textContent = editable ? 'доступно для редактирования' : 'только просмотр';
+        if (editable) { td.removeAttribute('aria-readonly'); edit++; } else { td.setAttribute('aria-readonly', 'true'); read++; }
+      });
+    }
+    document.getElementById('stat-cols').textContent = headCells.length;
+    document.getElementById('stat-rows').textContent = table.tBodies[0].rows.length;
+    document.getElementById('stat-edit').textContent = edit;
+    document.getElementById('stat-read').textContent = read;
+    const hidden = headCells.filter((th) => getComputedStyle(th).display === 'none').length;
+    document.getElementById('stat-hidden').textContent = hidden;
+  }
+  table.addEventListener('change', (e) => { if (e.target.type === 'checkbox') refresh(); });
+  refresh();
+</script>
+</body>
+</html>

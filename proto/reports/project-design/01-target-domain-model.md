@@ -43,7 +43,7 @@
 supplier_order 1──N supplier_order_line        (supplier_order_line.supplier_order_id)
 line           1──1 supplier_order_line        (supplier_order_line.line_id UNIQUE)
 supplier_order_line 1──N supplier_order_event  (supplier_order_event.supplier_order_line_id)
-supplier_order_event 1──0..1 supplier_order_event   (corrects_event_id, UNIQUE)
+# самоссылка «событие → событие» удалена: решение №131 B, задание 1.1 (корректировка привязана к корзине строки, не к событию)
 receipt        1──N receipt_line               (receipt_line.receipt_id)
 receipt_line   N──1 line                       (receipt_line.line_id, NULL для излишка)
 receipt_line   N──0..1 supplier_order_line     (receipt_line.supplier_order_line_id, NULL для излишка)
@@ -176,7 +176,7 @@ upd_line       N──1 line                       (upd_line.line_id)
 Обязательные для всех видов: `id`, `supplier_order_id`, `supplier_order_line_id`, `kind`,
 `author_id`, `at`. Условно обязательные (по виду — CHECK):
 `qty` (confirm/refuse/reconfirm/delivery/short_delivery), `due_date_old`+`due_date_new`
-(due_date_change), `corrects_event_id` (correction), `receipt_line_id` (delivery), `reason`
+(due_date_change), `corrects_bucket` (correction), `receipt_line_id` (delivery), `reason`
 (refuse/short_delivery/due_date_change/correction).
 
 ### 3.4. Правила создания и валидации (полная формализация — `04-business-invariants.md`)
@@ -188,7 +188,7 @@ upd_line       N──1 line                       (upd_line.line_id)
 | V-3 | После `refuse`: `refused_qty ≤ ordered_qty` и `confirmed_qty ≥ delivered_qty` (нельзя отказаться от уже поставленного) | `[БТ §1.2.3]`, `[БТ §1.3.4]` |
 | V-4 | После `delivery`: `delivered_qty ≤ confirmed_qty` (приёмка сверх обязательства запрещена) | `[БТ §1.3.8]`, `[БТ §5.1.1]` |
 | V-5 | `due_date_change`: `due_date_new` не в прошлом, `reason` непустой, сохраняется `due_date_old` | `[БТ §2.2.1-4]` |
-| V-6 | `correction`: `reason` непустой; на одно событие — **не более одной** коррекции | `[БТ §3.3.3]`, `[БТ §3.3.7]` |
+| V-6 | `correction`: `reason` непустой; на одну строку и корзину — **не более одной** коррекции | `[БТ §3.3.3]`, `[БТ §3.3.7]`, решение **№131 B** |
 | V-7 | Событие нельзя создать, если строка `closed` или заказ `cancelled` | `[БТ §3.3.11]` (после полного закрытия корректировки запрещены), `[БТ §4.1.5]` |
 | V-8 | `delivery` создаётся только из проведённого `receipt` со ссылкой на `receipt_line` | `[БТ §1.3.2]`, `[БТ §1.3.6]` |
 | V-9 | Объединение количеств между заказами запрещено: `receipt_line` привязывается ровно к одной `supplier_order_line` | `[БТ §1.3.7]`, `[БТ §10.4]` |

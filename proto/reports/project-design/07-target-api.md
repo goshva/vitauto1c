@@ -74,7 +74,7 @@
 | `POST /supplier-orders/{id}/send` | `purchase.create` | `routeRights` (новое) | `audit_log transition` | BEGIN…COMMIT |
 | `GET /supplier-orders/{id}` | `request.view` | `guard` `[ПРЕДЛ]` | — | нет (чтение) |
 | `POST /supplier-orders/{id}/copy` | `purchase.create` | `routeRights` (новое) | `audit_log create` | BEGIN…COMMIT |
-| `POST /supplier-orders/{id}/cancel` | `purchase.create` | `routeRights` (есть) | `audit_log transition` | BEGIN…COMMIT |
+| `POST /supplier-orders/{id}/cancel` | `purchase.create` | `routeRights` (есть) | `supplier_order_event cancel` (уровень заказа) + `audit_log transition` | BEGIN…COMMIT |
 | `GET /supplier-order-lines/{id}/events` | `request.view` | `guard` `[ПРЕДЛ]` Q-43 | — | нет |
 | `POST /supplier-order-lines/{id}/confirm` | `purchase.create` | `routeRights` (новое) | `event confirm`, `audit_log` | BEGIN…COMMIT |
 | `POST /supplier-order-lines/{id}/refuse` | `purchase.create` | `routeRights` (новое) | `event refuse`, `audit_log` | BEGIN…COMMIT |
@@ -172,15 +172,16 @@
 
 | Параметр | Значение |
 |---|---|
-| Назначение | отмена заказа из `new`/`sent`/`partially_confirmed`/`partially_received` (O-07, `[БТ №150]`) |
+| Назначение | отмена заказа из `new`/`sent`/`partially_confirmed` (O-07, `[БТ №150]`, задание 1.2). Создаёт **бизнес-событие** `cancel` с обязательной причиной |
+| Вход | `reason string` (**обяз.**, решение №150) |
 | Вход | `If-Match` (обяз.), `reason?` (не требуется БТ `[ПРЕДЛ]`) |
 | Выход 200 | `{ id, state: 'cancelled', version }` |
 | Авторизация | `purchase.create`; `routeRights` `^/supplier-orders/[^/]+/(confirm\|cancel\|receive)$` (есть) |
-| Проверки | у всех строк `delivered_qty = 0`, иначе 409 `order_has_deliveries` (**Q-40**); не `closed`, не `cancelled` (O-08 — переоткрытие запрещено) |
-| Ошибки | 403; 404; 409 `order_has_deliveries`, `order_closed`, `version_conflict`; 409 `already_cancelled` `[ПРЕДЛ]` |
-| Транзакция | BEGIN: `SELECT supplier_order FOR UPDATE`; проверка `delivered_qty = 0`; `UPDATE status = 'cancelled'`; `audit_log`; COMMIT |
+| Проверки | у всех строк `delivered_qty = 0`, иначе 409 `order_has_deliveries` (**Q-40**); не `closed`, не `cancelled` (O-08 — переоткрытие запрещено); `reason` непустой, иначе 400 `reason_required` |
+| Ошибки | 400 `reason_required`; 403; 404; 409 `order_has_deliveries`, `order_closed`, `already_cancelled`, `version_conflict` |
+| Транзакция | BEGIN: `SELECT supplier_order FOR UPDATE`; проверка `delivered_qty = 0`; `INSERT supplier_order_event(kind='cancel', reason, author_id)`; `UPDATE status = 'cancelled'`; `audit_log transition`; COMMIT |
 | Идемпотентность | `Idempotency-Key` + `If-Match`; повтор → 409 |
-| События | `supplier_order_event` — нет (после отмены события запрещены V-7); `audit_log transition`; `stock_move` — нет |
+| События | `supplier_order_event kind='cancel'` (уровень заказа, `line_id IS NULL`, причина обяз.); `audit_log transition`; `stock_move` — нет. После отмены события строк запрещены — 409 `order_cancelled` (V-7) |
 
 ---
 
@@ -205,7 +206,7 @@
 |---|---|
 | Назначение | единая лента событий строки `[БТ §3.1]`, `[БТ §3.2.1]` |
 | Вход | path `{id}`; параметров поиска и пагинации нет `[ПРЕДЛ]` |
-| Выход 200 | `items[]`: `id, kind, kindTitle, qty, dueDateOld, dueDateNew, reason, correctsEventId, receiptLineId, authorId, author, at`; сортировка `at, id` (Q-26). Расчётные остатки и изменение обязательства **не отдаются** `[БТ §3.2.6]`; причины отказов вне ленты не показываются `[БТ §3.2.9]` |
+| Выход 200 | `items[]`: `id, kind, kindTitle, qty, dueDateOld, dueDateNew, reason, correctsBucket, receiptLineId, authorId, author, at`; сортировка `at, id` (Q-26). Расчётные остатки и изменение обязательства **не отдаются** `[БТ §3.2.6]`; причины отказов вне ленты не показываются `[БТ §3.2.9]` |
 | Авторизация | все роли с `request.view`; `guard` в обработчике `[ПРЕДЛ]` Q-43, A-10; `audit_log` остаётся только админу (`audit.read`) `[АРХ]` |
 | Ошибки | 401; 404 `not_found` |
 | События | не создаёт |
@@ -269,9 +270,9 @@
 
 | Параметр | Значение |
 |---|---|
-| Вход | `correctsEventId uuid` (обяз.), `qty numeric ≠ 0` (знак — обяз.), `reason string` (обяз.) |
-| Выход 201 | `{ eventId, kind: 'correction', correctsEventId, qty, line: { confirmedQty, refusedQty, dueDate, state, version } }` |
-| Проверки | V-6 `reason` непустой; INV-10 — не более одной коррекции на событие (UNIQUE-индекс); корректируемое событие не является `correction`; ADR-03 — корректируемое не `delivery`; V-7; T-07. Ссылка обязательна — **усиление** БТ (Q-42) |
+| Вход | `correctsBucket text` (обяз.: `confirmed` \| `due_date`), `qty numeric ≠ 0` (знак — обяз.), `reason string` (обяз.). Ссылки на исходное событие **нет** — решение **№131 B**, задание 1.1 |
+| Выход 201 | `{ eventId, kind: 'correction', correctsBucket, qty, line: { confirmedQty, refusedQty, dueDate, state, version } }` |
+| Проверки | V-6 `reason` непустой; INV-10 — не более одной коррекции на строку и корзину (частичный UNIQUE `(supplier_order_line_id, corrects_bucket)`); корректировка не корректируется (структурно, решение №134); ADR-03 — `delivery` не корректируется; V-7; T-07. Ссылка на событие не требуется |
 | Ошибки | 400 `reason_required`, `bad_request` (qty = 0); 409 `already_corrected`; 409 `delivery_not_correctable`; 409 `line_closed`; 404 (событие не найдено `[ПРЕДЛ]`) |
 | Проекция | пересчёт корзины корректируемого вида (`04` §6.1): `confirm/reconfirm` → `confirmed += q`; `refuse` → `confirmed −= q`, `refused += q`; `short_delivery` → без изменений; `due_date_change` → переприменение предыдущей даты |
 | События | `event kind='correction'`; `audit_log`. Отдельной метки в ленте нет `[БТ §3.2.8]` |
@@ -496,5 +497,5 @@
 | Q-57 | **Копирование закрытого заказа против `UNIQUE (supplier_order_line.line_id)`** | §3.5 | БТ требует копию заказа, модель 1:1 запрещает переиспользовать `line`; клонирование `line` создаёт фиктивные строки заказа покупателя. **Блокирует** реализацию `POST /supplier-orders/{id}/copy` |
 
 Также открытыми остаются Q-22 (автосоздание недопоставки), Q-26 (нумерация событий в ленте),
-Q-42 (обязательность `corrects_event_id`), Q-45 (takeover блокировки новым сеансом), Q-58 (состав
+Q-45 (takeover блокировки новым сеансом), Q-58 (состав
 ответа списка «На согласование»); формулировки — в `01`, `02`, `04`, `06`.

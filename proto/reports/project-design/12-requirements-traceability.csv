@@ -1,6 +1,6 @@
 kind;requirement_id;source;requirement;artifact;artifact_section;status;notes
 bt_rule;BT-1.1;БТ §1.1;Подтверждение ведётся по каждой строке заказа поставщику — отдельно хранятся дата время автор подтверждения статус заказа определяется состояниями строк;01-target-domain-model.md 02-target-database.md 03-state-machines.md;01 §2.1 / 02 §2 / 03 §1;DESIGNED;сущность supplier_order_line — спутник 1:1 к line
-bt_rule;BT-1.2;БТ §1.2;Подтверждение неизменяемо частичные отказы и повторные подтверждения оформляются отдельными событиями итоговое обязательство считается по последовательности событий;02-target-database.md 04-business-invariants.md;02 §3 / 04 §2.1 и §6;DESIGNED;два триггера-стража и UNIQUE частичный индекс на corrects_event_id
+bt_rule;BT-1.2;БТ §1.2;Подтверждение неизменяемо частичные отказы и повторные подтверждения оформляются отдельными событиями итоговое обязательство считается по последовательности событий;02-target-database.md 04-business-invariants.md;02 §3 / 04 §2.1 и §6;DESIGNED;два триггера-стража и UNIQUE частичный индекс на corrects_bucket
 bt_rule;BT-1.3;БТ §1.3;Подтверждение и фактическая поставка — разные события недопоставка не создаёт отказ поставка относится строго к заказу и строке приёмка сверх остатка запрещена излишек — отдельным документом;02-target-database.md 04-business-invariants.md;02 §4 / 04 §2.2 и §2.5;DESIGNED;три уровня проверки остатка см. ADR-08
 bt_rule;BT-2.1;БТ §2.1;При частичной поставке обязательна конкретная дата допоставки без даты завершить частичную поставку нельзя ориентировочные даты не допускаются;02-target-database.md 04-business-invariants.md;02 §2 поле due_date / 04 §2.5 V-11;DESIGNED;проверка до создания движений склада
 bt_rule;BT-2.2;БТ §2.2;Перенос срока регистрируется отдельным событием предыдущая дата сохраняется обязательны новая дата причина автор;02-target-database.md 04-business-invariants.md;02 §3 вид due_date_change / 04 §6.2;DESIGNED;due_date_old и due_date_new
@@ -9,7 +9,7 @@ bt_rule;BT-3.1;БТ §3.1;История открывается иконкой �
 bt_rule;BT-3.2;БТ §3.2;Единая лента от новых к старым без группировки дата время автор содержание причина для отказов и переносов расчётные остатки не отображаются;08-target-ui.md;08;DESIGNED;read-модель supplier_order_history
 bt_rule;BT-3.3;БТ §3.3;Зарегистрированные события нельзя менять и удалять ошибка исправляется корректирующим событием одна коррекция на запись после закрытия заказа корректировки запрещены;02-target-database.md 04-business-invariants.md;02 §3.3 / 04 §6.1;DESIGNED;INV-08 и INV-10
 bt_rule;BT-4.1;БТ §4.1;Заказ закрывается автоматически по состояниям строк ручное закрытие запрещено повторное открытие запрещено;03-state-machines.md 04-business-invariants.md;03 §2 / 04 §2.4;DESIGNED;closed_at проставляется автоматически
-bt_rule;BT-4.2;БТ §4.2;Переоформление — новый самостоятельный заказ старый остаётся открытым связь и история не переносятся проверка дублирования не выполняется;03-state-machines.md 11-decisions-required.md;03 §2 O-09 / 11 §3.24;DESIGNED_WITH_OPEN_QUESTION;открыт Q-40 отмена при наличии поставок
+bt_rule;BT-4.2;БТ §4.2;Переоформление — новый самостоятельный заказ старый остаётся открытым связь и история не переносятся проверка дублирования не выполняется;03-state-machines.md 11-decisions-required.md;03 §2 O-09 / 11 §3.24;DESIGNED;отмена — событие уровня заказа с обязательной причиной (задание 1.2), условие при поставках — Q-40
 bt_rule;BT-4.3;БТ §4.3;Копирование закрытого заказа целиком копируются номенклатура количество цены и склад подтверждения и история не копируются;03-state-machines.md 09-compatibility-impact.md;03 §2 O-10 / 09 §4;DESIGNED;модуль supplier-order-copy
 bt_rule;BT-4.4;БТ §4.4;До отправки заказ редактируется после отправки состав фиксируется дополнительные товары — отдельным заказом;03-state-machines.md 05-target-permissions.md;03 §2 O-01 / 05 A-02 A-03;DESIGNED;точка фиксации — supplier_order.sent_at
 bt_rule;BT-5.1;БТ §5.1;Приёмка сверх остатка запрещена излишек оформляется отдельным документом без связи с заказом согласование только Администратор;02-target-database.md 03-state-machines.md;02 §4.3 / 03 §3.2;DESIGNED;receipt.is_excess
@@ -47,13 +47,14 @@ invariant;INV-06;проект;outstanding_qty неотрицателен;04-busi
 invariant;INV-07;проект;строка не завершается при delivered меньше confirmed;04-business-invariants.md;04 §2.3;DESIGNED;
 invariant;INV-08;проект;событие нельзя изменить или удалить;02-target-database.md;02 §3.3;DESIGNED;два триггера
 invariant;INV-09;проект;согласованное поступление излишка неизменяемо;02-target-database.md;02 §4.3;DESIGNED;триггер
-invariant;INV-10;проект;на одно событие не более одной коррекции;02-target-database.md;02 §3.1 UNIQUE частичный;DESIGNED;
+invariant;INV-10;проект;на одну строку и корзину не более одной коррекции и корректировка не корректируется;02-target-database.md;02 §3.1 и §3.6;DESIGNED;решения №131 B и №134
 invariant;INV-11;проект;при остатке после поставки дата допоставки обязательна;04-business-invariants.md;04 §2.5;DESIGNED;
 invariant;INV-12;проект;заказ закрывается только автоматически и не переоткрывается;03-state-machines.md;03 §2;DESIGNED;
 invariant;INV-13;проект;приёмка не превышает остаток обязательства;04-business-invariants.md;04 §7;DESIGNED;проверка в обработчике под блокировкой
 invariant;INV-14;проект;излишек не создаёт событий и не меняет обязательство;04-business-invariants.md;04 §4.4;DESIGNED;
 invariant;INV-15;проект;approved влечёт posted а rejected влечёт не posted;02-target-database.md;02 §4.1 CHECK;DESIGNED;
 invariant;INV-16;проект;один документ — один Администратор и один Администратор — один документ;02-target-database.md 06-document-locking.md;02 §5 / 06 §1;DESIGNED;PK и UNIQUE
+invariant;INV-17;проект;отмена заказа — событие уровня заказа с обязательной причиной и без изменения проекций строк;02-target-database.md 03-state-machines.md 04-business-invariants.md;02 §3.7 / 03 §1.3 T-11 / 04 §2.7;DESIGNED;решение №150 задание 1.2
 defect;DEF-01;обследование;вставка в line колонки author_id которой нет;11-decisions-required.md;11 §3.12;CARRIED_OUT_OF_SCOPE;вне контура БТ устраняется отдельной задачей
 defect;DEF-02;обследование;красный unit-набор — расхождение карты и списка добавлений;02-migration-impact.md 10-target-test-matrix.md;02 §2 шаг 1 / 10;ADDRESSED;список добавлений обновляется в шаге 1
 defect;DEF-03;обследование;extra_flag отсутствует в line_view и в списке отложенных;02-target-database.md 09-compatibility-impact.md;02 §7.3 / 09 §6;ADDRESSED;колонка добавляется вместе с новыми
@@ -116,7 +117,7 @@ decision;146;задание этапа 2;Индивидуальный текст
 decision;147;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
 decision;148;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
 decision;149;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
-decision;150;БТ §4.2;Возможность отмены отправленного заказа согласована отдельно;03-state-machines.md 11-decisions-required.md;03 §2 O-07 / 11 §3.24;DESIGNED_WITH_OPEN_QUESTION;Q-40 условие отмены при наличии поставок
+decision;150;БТ §4.2;Возможность отмены отправленного заказа согласована отдельно;03-state-machines.md 11-decisions-required.md;03 §2 O-07 / 11 §3.24;DESIGNED;событие cancel с обязательной причиной (задание 1.2), условие при поставках — Q-40
 decision;151;БТ §4.2;Старый заказ остаётся открытым новый создаётся независимо автоматически отменять старый заказ нельзя;03-state-machines.md 04-business-invariants.md;03 §2 O-09 / 04 §2.4;DESIGNED;связь заказов не создаётся
 decision;152;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
 decision;153;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1

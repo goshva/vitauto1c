@@ -63,8 +63,8 @@ P1 — CONC, E2E; P2 — MOD (быстрые, носят характер рег
 | MOD-17 | V-5 | `due_new = сегодня−1` | валидация `due_date_change` | 400 `due_date_invalid` | нет | нет | — |
 | MOD-18 | V-5 | `due_old ≠ NULL`, `reason` пустой | валидация `due_date_change` | 400 `reason_required` | нет | нет | — |
 | MOD-19 | V-5, §6.2 | `due_old = NULL`, `reason` не передан | валидация `due_date_change` | допускается; `reason` = системный текст | `due_date_change` | `due_date = new` | — |
-| MOD-20 | V-6 | событие уже скорректировано | повторная `correction` | 409 `already_corrected` | нет | нет | INV-10 |
-| MOD-21 | V-6 | корректируемое событие — само `correction` | `correction` | 409 `already_corrected` | нет | нет | INV-10 |
+| MOD-20 | V-6 | корзина строки уже скорректирована | повторная `correction` той же корзины | 409 `already_corrected` | нет | нет | INV-10 |
+| MOD-21 | V-6, решение №134 | попытка адресовать корректировку | `POST …/corrections` с полем `correctsEventId` | 400 `bad_request` — поле не принимается | нет | нет | INV-10 |
 | MOD-22 | V-6 | `reason` пустой у `correction` | `correction` | 400 `reason_required` | нет | нет | — |
 | MOD-23 | §6.1 `04` | `confirm 100`, `correction −40` | применить коррекцию | `confirmed = 60`; событие `confirm 100` остаётся в ленте | `correction` | `confirmed_qty=60` | INV-02, INV-08 |
 | MOD-24 | §6.1 `04` | `refuse 30` (снимок), `correction q=+10` | применить коррекцию | `confirmed += 10`, `refused += 10` по корзине `refuse` | `correction` | проекции | INV-02 |
@@ -94,6 +94,7 @@ P1 — CONC, E2E; P2 — MOD (быстрые, носят характер рег
 | MOD-48 | INV-15 | `approval_status='rejected'`, `posted=true` | то же | нарушение CHECK `receipt_rejected_not_posted_chk` | — | нет | INV-15 |
 | MOD-49 | INV-04 | `confirmed_qty > ordered_qty` | `UPDATE` в обход обработчика | нарушение CHECK `supplier_order_line_confirmed_le_ordered` | — | нет | INV-04 |
 | MOD-50 | INV-05 | `delivered_qty > confirmed_qty` | `UPDATE` в обход обработчика | нарушение CHECK `supplier_order_line_delivered_le_confirm` | — | нет | INV-05 |
+| MOD-51 | INV-17 | попытка записать `cancel` со строкой | `INSERT` с `supplier_order_line_id NOT NULL`, `kind='cancel'` | нарушение CHECK `supplier_order_event_scope_chk` | нет | нет | INV-17 |
 
 **[ОГР]** MOD-43…MOD-50 проверяют DDL-тексты `02-target-database.md` §2–§4; они выполняются только
 после реализации миграции и на изолированной БД.
@@ -160,8 +161,9 @@ G-20 (MOD-17) — покрыты отдельными тестами в указ
 | API-14 | X-03, A-16 | излишек `pending` | `POST /receipts/{id}/reject` с `reason` | 200; `rejected`, `posted=false`; в учёт не попадает | нет | `receipt.approval_status`, `reject_reason` | INV-15 |
 | API-15 | X-03 | излишек `pending` | `reject` без `reason` | 400 `reason_required` | нет | нет | — |
 | API-16 | X-04, A-17 | излишек `pending`, автор = текущий | `DELETE /receipts/{id}` | 200; документ удалён до решения | нет | мягкое удаление | — |
-| API-17 | O-07, A-09 | заказ `sent`, `delivered=0` у всех строк | `POST /supplier-orders/{id}/cancel` | 200; `status='cancelled'` | нет | `status` | — |
-| API-18 | O-07, Q-40 | заказ с поставками | `POST /supplier-orders/{id}/cancel` | 409 `order_has_deliveries` | нет | нет | — |
+| API-17 | O-07, A-09, INV-17 | заказ `sent`, `delivered=0` у всех строк | `POST /supplier-orders/{id}/cancel` с причиной | 200; `status='cancelled'`; причина сохранена | `cancel` (уровень заказа) | `supplier_order_event`, `status` | INV-17 |
+| API-18 | O-07, Q-40 | заказ с поставками | `POST /supplier-orders/{id}/cancel` | 409 `order_has_deliveries` | нет | нет | INV-17 |
+| API-19 | решение №150 | заказ `sent` | `POST /supplier-orders/{id}/cancel` **без** `reason` | 400 `reason_required`; отмены нет | нет | нет | INV-17 |
 
 Переходы O-08, O-09, O-10, R-02, R-06, X-05…X-08 не имеют собственного маршрута-действия и
 проверяются через отсутствие операции и через INT-22, INT-25, INT-26, API-11, API-12 (см. §11).
@@ -330,7 +332,7 @@ advisory-lock (`src/stock-moves.ts:85-90`). Новых механизмов не
 | INV-07 | строка не завершается при `delivered < confirmed` | MOD-03, MOD-04, MOD-27…MOD-32, INT-08, INT-11 |
 | INV-08 | событие невозможно изменить или удалить | MOD-38, MOD-43, MOD-44, MOD-45, TX-01, MIG-07, LOCK-11, REG-12, REG-13 |
 | INV-09 | согласованное поступление излишка неизменяемо | MOD-46, INT-25, API-13, E2E-02, TX-05, PERM-03 |
-| INV-10 | на одно событие — не более одной коррекции | MOD-20, MOD-21 |
+| INV-10 | на одну строку и корзину — не более одной коррекции; корректировка не корректируется | MOD-20, MOD-21 |
 | INV-11 | при `outstanding > 0` после поставки `due IS NOT NULL` | MOD-08, MOD-09, MOD-10, INT-06, INT-12, TX-04 |
 | INV-12 | заказ закрывается только автоматически и не переоткрывается | MOD-32, MOD-33, MOD-34, MOD-39, INT-09, INT-22, INT-27, API-17, TX-07, E2E-03 |
 | INV-13 | приёмка не превышает остаток | MOD-16, INT-05, INT-18, INT-21, TX-03, TX-04, CONC-07, CONC-08, MIG-09 |
@@ -390,7 +392,7 @@ INV-07, INV-11…INV-14; БД (CHECK/PK/UNIQUE/триггер) — INV-04, INV-0
 | `tests/unit/schema.test.ts:120-124` | арифметика `L+F+M`: `44`, а не `45` | противоречие внутри файла | шаг 1 |
 | `tests/unit/schema.test.ts` (новые) | `line` получает 4 колонки → 49 столбцов; список расширяется до 13 добавлений (Q-33) | шаг 1 `02` §6.1 | шаг 1 |
 | `tests/integration/schema-db.test.ts:37-61` | 45 → 49 столбцов `line`, массив ожиданий на 49 элементов | тот же закрытый список (Q-33) | шаг 1 |
-| `tests/integration/schema-db.test.ts` (новые) | +6 таблиц, +14 FK, +26 CHECK, +12 обычных индексов и 8 уникальных объектов, +3 триггера, +2 представления и изменение `line_view` — эталон целевой схемы | `02` §9 | шаги 3–7 |
+| `tests/integration/schema-db.test.ts` (новые) | +6 таблиц, +13 FK, +28 CHECK, +12 обычных индексов и 9 уникальных объектов, +3 триггера, +2 представления и изменение `line_view` — эталон целевой схемы | `02` §9 | шаги 3–7 |
 | `tests/integration/views.test.ts` | число колонок `line_view`: 50 → 58 | шаг 8 `02` §7.3 | шаг 8 |
 | `tests/integration/purchase.test.ts` | проверки документного `POST /supplier-orders/{id}/confirm|receive` переводятся на построчные события либо на 409 | шаг 9: документное подтверждение недопустимо | шаг 9 |
 | `e2e/processes.spec.ts:113` | сценарий `POST /supplier-orders/{id}/cancel` адаптируется к условию `delivered = 0` (Q-40) | шаг 9 | шаг 9 |
