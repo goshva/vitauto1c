@@ -1,0 +1,80 @@
+%% Vitauto — целевые автоматы состояний (TO-BE), этап 2 проектирования.
+%% Основание: 88cdba3cf90fef90634d8268707b3724daa5cad7. Один Mermaid-документ с составными состояниями.
+%% Составные состояния: SOL — строка заказа поставщику, SO — заказ поставщику,
+%%                      RC — обычное поступление, EX — излишек и согласование, LK — блокировка.
+%% Вычисляемые состояния помечены в подписях как "вычисляемый".
+%% Просрочка состоянием НЕ является: это признак is_overdue в представлении (см. 03-state-machines.md §1.1).
+
+stateDiagram-v2
+    direction LR
+
+    state "Строка заказа поставщику — SOL" as SOL {
+        direction LR
+        [*] --> awaiting_confirmation
+        awaiting_confirmation --> partially_confirmed : confirm или reconfirm часть
+        awaiting_confirmation --> confirmed : confirm на всё заказанное
+        awaiting_confirmation --> closed : отказ на всё заказанное
+        partially_confirmed --> confirmed : подтверждено до заказанного
+        partially_confirmed --> partially_delivered : поставка части
+        partially_confirmed --> closed : поставлено всё подтверждённое и остаток отказан
+        confirmed --> partially_delivered : поставка части
+        confirmed --> closed : поставлено всё и остаток отказан
+        partially_delivered --> delivered : поставлено всё подтверждённое
+        partially_delivered --> closed : остаток отказан
+        delivered --> closed : остаток отказан — вычисляемый
+        confirmed --> partially_confirmed : отказ части
+        partially_delivered --> partially_confirmed : отказ части
+        delivered --> partially_confirmed : отказ части
+        confirmed --> delivered : отказ на всю непоставленную часть
+        closed --> [*]
+    }
+
+    state "Заказ поставщику — SO" as SO {
+        direction LR
+        [*] --> new
+        new --> sent : отправить — состав фиксируется
+        sent --> partially_confirmed : событие строки — вычисляемый
+        sent --> partially_received : поставка — вычисляемый
+        partially_confirmed --> partially_received : поставка — вычисляемый
+        partially_confirmed --> closed : все строки завершены — автоматически
+        partially_received --> received : всё подтверждённое поставлено — вычисляемый
+        received --> closed : остатки отказаны — автоматически
+        sent --> cancelled : отмена при отсутствии поставок
+        partially_confirmed --> cancelled : отмена при отсутствии поставок
+        closed --> [*]
+        cancelled --> [*]
+    }
+
+    state "Обычное поступление — RC" as RC {
+        direction LR
+        [*] --> draft
+        draft --> draft : правка черновика
+        draft --> posted : провести — создаёт движения и события delivery
+        draft --> removed : отменить черновик
+        posted --> [*]
+        removed --> [*]
+    }
+
+    state "Излишек и согласование — EX" as EX {
+        direction LR
+        [*] --> pending : создать излишек без связи с заказом
+        pending --> approved : согласовать — только Администратор, движение склада в той же транзакции
+        pending --> rejected : отклонить — причина обязательна
+        pending --> removed : удалить до решения
+        approved --> [*]
+        rejected --> [*]
+        removed --> [*]
+    }
+
+    state "Техническая блокировка — LK" as LK {
+        direction LR
+        [*] --> free
+        free --> locked_mine : открыть документ Администратором
+        locked_mine --> locked_mine : повторное открытие тем же сеансом
+        locked_mine --> locked_mine : открыть другой документ — первый освобождается
+        locked_mine --> free : завершение сеанса подтверждено сервером
+        locked_mine --> free : перезапуск сервера — все блокировки очищаются
+        free --> locked_other : открыть занятый документ другим Администратором
+        locked_other --> locked_other : отказ 409 — принудительное снятие запрещено
+        free --> [*]
+    }

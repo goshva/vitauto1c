@@ -1,0 +1,201 @@
+%% Vitauto — целевая ER-модель (TO-BE), этап 2 проектирования.
+%% Основание: 88cdba3cf90fef90634d8268707b3724daa5cad7. Проект схемы; миграции НЕ создавались.
+%%
+%% Обозначения связей Mermaid:
+%%   ||--||  один-к-одному (обязательно)      ||--o{  один-ко-многим
+%%   }o--o|  многие-к-одному (необязательно)  |o--o|  ноль-или-один
+%%
+%% НОВЫЕ таблицы (7): supplier_order_line, supplier_order_event, receipt_line,
+%%                    document_lock, upd, upd_line, + 2 представления (в конце файла).
+%% ИЗМЕНЯЕМЫЕ (5): line, supplier_order, receipt, car, payment_form.
+%% Существующие таблицы показаны без атрибутов, чтобы диаграмма читалась;
+%% полный состав — reports/technical-discovery/database-dictionary.md.
+
+erDiagram
+
+    %% ================= ЗАКАЗ ПОСТАВЩИКУ =================
+    supplier_order {
+        uuid        id PK
+        text        number
+        timestamptz date
+        text        status "new | sent | cancelled"
+        timestamptz sent_at NEW
+        timestamptz closed_at NEW "проставляется автоматически"
+        uuid        counterparty_id
+        uuid        customer_order_id
+        uuid        author_id
+        int         version
+    }
+
+    supplier_order_line {
+        uuid    id PK
+        uuid    supplier_order_id FK
+        uuid    line_id FK "UNIQUE — спутник 1:1 к line"
+        numeric ordered_qty "снимок на момент отправки"
+        numeric confirmed_qty "проекция событий"
+        numeric refused_qty "проекция событий"
+        numeric delivered_qty "проекция событий"
+        date    due_date "срок допоставки"
+        text    state "awaiting_confirmation | partially_confirmed | confirmed | partially_delivered | delivered | closed"
+        timestamptz closed_at
+        int     version
+    }
+
+    supplier_order_event {
+        uuid        id PK
+        uuid        supplier_order_id FK
+        uuid        supplier_order_line_id FK
+        text        kind "confirm | refuse | reconfirm | delivery | short_delivery | due_date_change | correction | opening"
+        numeric     qty
+        date        due_date_old
+        date        due_date_new
+        text        reason
+        uuid        corrects_event_id FK "UNIQUE частично — одна коррекция"
+        uuid        receipt_line_id FK
+        uuid        author_id
+        timestamptz at
+    }
+
+    %% ================= ПОСТУПЛЕНИЕ =================
+    receipt {
+        uuid        id PK
+        text        number
+        timestamptz date
+        boolean     posted
+        timestamptz posted_at NEW
+        boolean     is_excess NEW
+        text        approval_status NEW "not_required | pending | approved | rejected"
+        uuid        approved_by_id NEW
+        timestamptz approved_at NEW
+        text        reject_reason NEW
+        uuid        author_id
+        int         version
+    }
+
+    receipt_line {
+        uuid    id PK
+        uuid    receipt_id FK
+        uuid    nomenclature_id FK
+        uuid    line_id FK "NULL для излишка"
+        uuid    supplier_order_line_id FK "NULL для излишка"
+        numeric qty "CHECK > 0"
+        numeric price
+        uuid    warehouse_id
+        uuid    cell_id
+        uuid    batch_id
+        text    comment
+    }
+
+    %% ================= СТРОКА ЗАКАЗА (существующая) =================
+    line {
+        uuid    id PK
+        uuid    customer_order_id
+        uuid    supplier_order_id "денормализованное зеркало"
+        uuid    receipt_id "денормализованное зеркало"
+        uuid    shipment_doc_id
+        uuid    nomenclature_id
+        numeric quantity
+        text    status
+        uuid    car_id NEW
+        uuid    payment_form_id NEW
+        date    expected_delivery_date NEW
+        text    expected_delivery_source NEW
+        int     version
+    }
+
+    line_fact {
+        uuid id PK "= line.id"
+        text fact_name
+        text fact_qty
+        text vehicle_plate "сырой ввод клиента"
+    }
+
+    line_mark {
+        uuid    id PK "= line.id"
+        boolean marked
+    }
+
+    %% ================= СОГЛАСОВАНИЕ И БЛОКИРОВКА =================
+    document_lock {
+        text        document_kind PK "receipt_excess"
+        uuid        document_id   PK
+        uuid        admin_id      UK "один документ на администратора"
+        uuid        session_id
+        timestamptz acquired_at
+        timestamptz heartbeat_at
+    }
+
+    %% ================= УПД (ранее утверждённое решение) =================
+    upd {
+        uuid    id PK
+        text    number
+        date    date
+        text    kind "incoming | outgoing"
+        text    status "draft | posted | cancelled"
+        uuid    supplier_id
+        uuid    supplier_order_id
+        uuid    receipt_id
+        numeric amount
+        uuid    author_id
+    }
+
+    upd_line {
+        uuid    id PK
+        uuid    upd_id FK
+        uuid    line_id FK
+        numeric qty "CHECK > 0"
+        numeric price
+        numeric amount
+    }
+
+    %% ================= СПРАВОЧНИКИ И СКЛАД (существующие) =================
+    nomenclature {
+        uuid id PK
+    }
+    counterparty {
+        uuid id PK
+    }
+    car {
+        uuid id PK
+        text name
+        text vin
+        text plate_norm NEW "уникальный индекс"
+        text vin_norm   NEW "уникальный индекс"
+    }
+    payment_form {
+        uuid    id PK
+        text    name
+        boolean inactive NEW
+        int     sort     NEW
+    }
+    stock_move {
+        uuid id PK
+    }
+    audit_log {
+        uuid id PK
+    }
+
+    %% ================= СВЯЗИ =================
+    supplier_order      ||--o{ supplier_order_line  : "1..N строк"
+    line                ||--|| supplier_order_line  : "1:1 спутник (line_id UNIQUE)"
+    supplier_order_line ||--o{ supplier_order_event : "1..N событий"
+    supplier_order      ||--o{ supplier_order_event : "документ события"
+    supplier_order_event |o--o| supplier_order_event : "corrects_event_id"
+    receipt             ||--o{ receipt_line         : "1..N строк"
+    receipt_line        }o--o| line                 : "line_id (NULL у излишка)"
+    receipt_line        }o--o| supplier_order_line  : "привязка к строке заказа"
+    receipt_line        |o--o| supplier_order_event : "delivery — receipt_line_id"
+    receipt             |o--o| document_lock        : "техническая блокировка"
+    upd                 ||--o{ upd_line             : "1..N строк"
+    upd_line            }o--o| line                 : "line_id"
+    upd                 }o--o| supplier_order       : "supplier_order_id"
+    upd                 }o--o| receipt              : "receipt_id"
+    car                 ||--o{ line                 : "line.car_id"
+    payment_form        ||--o{ line                 : "line.payment_form_id"
+    line                ||--|| line_fact            : "id (существующая FK)"
+    line                ||--|| line_mark            : "id (существующая FK)"
+    stock_move          }o--o| line                 : "line_id (существующая логическая)"
+    audit_log           }o--o| line                 : "entity='line' (полиморфная)"
+    nomenclature        ||--o{ line                 : "nomenclature_id"
+    counterparty        ||--o{ supplier_order       : "counterparty_id"
+    nomenclature        ||--o{ receipt_line         : "nomenclature_id"

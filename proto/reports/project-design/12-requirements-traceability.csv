@@ -1,0 +1,184 @@
+kind;requirement_id;source;requirement;artifact;artifact_section;status;notes
+bt_rule;BT-1.1;БТ §1.1;Подтверждение ведётся по каждой строке заказа поставщику — отдельно хранятся дата время автор подтверждения статус заказа определяется состояниями строк;01-target-domain-model.md 02-target-database.md 03-state-machines.md;01 §2.1 / 02 §2 / 03 §1;DESIGNED;сущность supplier_order_line — спутник 1:1 к line
+bt_rule;BT-1.2;БТ §1.2;Подтверждение неизменяемо частичные отказы и повторные подтверждения оформляются отдельными событиями итоговое обязательство считается по последовательности событий;02-target-database.md 04-business-invariants.md;02 §3 / 04 §2.1 и §6;DESIGNED;два триггера-стража и UNIQUE частичный индекс на corrects_event_id
+bt_rule;BT-1.3;БТ §1.3;Подтверждение и фактическая поставка — разные события недопоставка не создаёт отказ поставка относится строго к заказу и строке приёмка сверх остатка запрещена излишек — отдельным документом;02-target-database.md 04-business-invariants.md;02 §4 / 04 §2.2 и §2.5;DESIGNED;три уровня проверки остатка см. ADR-08
+bt_rule;BT-2.1;БТ §2.1;При частичной поставке обязательна конкретная дата допоставки без даты завершить частичную поставку нельзя ориентировочные даты не допускаются;02-target-database.md 04-business-invariants.md;02 §2 поле due_date / 04 §2.5 V-11;DESIGNED;проверка до создания движений склада
+bt_rule;BT-2.2;БТ §2.2;Перенос срока регистрируется отдельным событием предыдущая дата сохраняется обязательны новая дата причина автор;02-target-database.md 04-business-invariants.md;02 §3 вид due_date_change / 04 §6.2;DESIGNED;due_date_old и due_date_new
+bt_rule;BT-2.3;БТ §2.3;Просрочка вычисляется автоматически индикатор только в колонке «Срок допоставки» количество дней не показывается уведомления и задачи не создаются;02-target-database.md 08-target-ui.md;02 §7.1 is_overdue / 08;DESIGNED;просрочка не хранится и не является событием
+bt_rule;BT-3.1;БТ §3.1;История открывается иконкой «История» и включает подтверждения отказы повторные подтверждения переносы поставки недопоставки корректировки;02-target-database.md 08-target-ui.md;02 §3 / 08;DESIGNED;лента из supplier_order_event
+bt_rule;BT-3.2;БТ §3.2;Единая лента от новых к старым без группировки дата время автор содержание причина для отказов и переносов расчётные остатки не отображаются;08-target-ui.md;08;DESIGNED;read-модель supplier_order_history
+bt_rule;BT-3.3;БТ §3.3;Зарегистрированные события нельзя менять и удалять ошибка исправляется корректирующим событием одна коррекция на запись после закрытия заказа корректировки запрещены;02-target-database.md 04-business-invariants.md;02 §3.3 / 04 §6.1;DESIGNED;INV-08 и INV-10
+bt_rule;BT-4.1;БТ §4.1;Заказ закрывается автоматически по состояниям строк ручное закрытие запрещено повторное открытие запрещено;03-state-machines.md 04-business-invariants.md;03 §2 / 04 §2.4;DESIGNED;closed_at проставляется автоматически
+bt_rule;BT-4.2;БТ §4.2;Переоформление — новый самостоятельный заказ старый остаётся открытым связь и история не переносятся проверка дублирования не выполняется;03-state-machines.md 11-decisions-required.md;03 §2 O-09 / 11 §3.24;DESIGNED_WITH_OPEN_QUESTION;открыт Q-40 отмена при наличии поставок
+bt_rule;BT-4.3;БТ §4.3;Копирование закрытого заказа целиком копируются номенклатура количество цены и склад подтверждения и история не копируются;03-state-machines.md 09-compatibility-impact.md;03 §2 O-10 / 09 §4;DESIGNED;модуль supplier-order-copy
+bt_rule;BT-4.4;БТ §4.4;До отправки заказ редактируется после отправки состав фиксируется дополнительные товары — отдельным заказом;03-state-machines.md 05-target-permissions.md;03 §2 O-01 / 05 A-02 A-03;DESIGNED;точка фиксации — supplier_order.sent_at
+bt_rule;BT-5.1;БТ §5.1;Приёмка сверх остатка запрещена излишек оформляется отдельным документом без связи с заказом согласование только Администратор;02-target-database.md 03-state-machines.md;02 §4.3 / 03 §3.2;DESIGNED;receipt.is_excess
+bt_rule;BT-5.2;БТ §5.2;Администратор согласует или отклоняет причина отказа обязательна отклонённое не входит в учёт после согласования отмена запрещена согласованный документ неизменяем;02-target-database.md 03-state-machines.md;02 §4.1 и §4.3 / 03 §4;DESIGNED;триггер receipt_approved_no_change
+bt_rule;BT-5.3;БТ §5.3;Отклонённый документ нельзя удалить и повторно отправить повторное оформление — новым документом причина в новом документе не отображается видят только Администратор и автор;02-target-database.md 05-target-permissions.md;02 §4.3 / 05 §5.2;DESIGNED;связь с исходным документом не создаётся по требованию БТ
+bt_rule;BT-5.4;БТ §5.4;История решений хранится в документе отдельный журнал согласований не создаётся сохраняются решение автор дата время причина отказа;02-target-database.md 05-target-permissions.md;02 §4.1 / 05 A-20;DESIGNED;ADR-07
+bt_rule;BT-6.1;БТ §6.1;В разделе «Поступления» вкладка «На согласование» доступна Администратору счётчик не отображается уведомления не создаются;08-target-ui.md;08;DESIGNED;
+bt_rule;BT-6.2;БТ §6.2;Список на согласование: состав колонок фиксированная сортировка от старых к новым без поиска пагинации предпросмотра и счётчика решение внутри документа;08-target-ui.md;08;DESIGNED;
+bt_rule;BT-7.1;БТ §7.1;Блокировка при открытии документа Администратором документ доступен одному Администратору заблокированный скрыт из списка ФИО не показывается история блокировок не ведётся;06-document-locking.md;06 §1 и §3.1;DESIGNED;PK по документу и UNIQUE по администратору
+bt_rule;BT-7.2;БТ §7.2;Один Администратор работает с одним документом открытие второго закрывает первый несохранённые данные сбрасываются;06-document-locking.md;06 §3.1 C-2 C-3;DESIGNED;атомарное переключение DELETE+INSERT
+bt_rule;BT-7.3;БТ §7.3;Блокировка снимается после подтверждённого сервером завершения сеанса закрытие вкладки браузера выход завершают сеанс;06-document-locking.md;06 §3.2 и §3.3;DESIGNED;release по явному запросу
+bt_rule;BT-7.4;БТ §7.4;Нет таймера сетевой обрыв не снимает блокировку принудительное снятие запрещено перезапуск сервера очищает блокировки;06-document-locking.md;06 §1 и §5;DESIGNED;UNLOGGED таблица и DELETE при старте
+bt_rule;BT-7.5;БТ §7.5;Перед решением проверяется актуальный статус повторная обработка запрещена сообщение о том что документ обработан другим Администратором;03-state-machines.md 04-business-invariants.md;03 §4.2 / 04 §7;DESIGNED;захват UPDATE WHERE approval_status=pending
+bt_rule;BT-8;БТ §8;Ошибка завершения сеанса: сообщение и кнопка «Повторить» без автоматических повторов блокировка сохраняется до успеха;06-document-locking.md 08-target-ui.md;06 §5 / 08;DESIGNED;
+bt_rule;BT-9;БТ §9;При возврате к списку прокрутка в начало при входе открывается вкладка «Поступления» последняя вкладка не запоминается;08-target-ui.md;08;DESIGNED;
+bt_rule;BT-10.1;БТ §10 п.1;Принцип: исторические события неизменяемы;02-target-database.md;02 §3.3;DESIGNED;INV-08
+bt_rule;BT-10.2;БТ §10 п.2;Принцип: текущее состояние рассчитывается по событиям;01-target-domain-model.md 13-architecture-decisions.md;01 §6 / ADR-04;DESIGNED;проекции плюс вычисление остатка
+bt_rule;BT-10.3;БТ §10 п.3;Принцип: подтверждение не равно поставке;04-business-invariants.md;04 §2.1 и §2.2;DESIGNED;confirmed и delivered раздельны
+bt_rule;BT-10.4;БТ §10 п.4;Принцип: строки заказов независимы обязательства и поставки не объединяются между заказами;02-target-database.md 09-compatibility-impact.md;02 §4.2 / 09 §2;DESIGNED;каждая receipt_line привязана к одной supplier_order_line
+bt_rule;BT-10.5;БТ §10 п.5;Принцип: закрытый заказ окончателен повторное открытие запрещено;03-state-machines.md;03 §2 O-06 O-08;DESIGNED;
+bt_rule;BT-10.6;БТ §10 п.6;Принцип: новый заказ самостоятельный история не переносится;03-state-machines.md;03 §2 O-10;DESIGNED;
+bt_rule;BT-10.7;БТ §10 п.7;Принцип: излишек не увеличивает обязательство;04-business-invariants.md;04 §4.4;DESIGNED;событие delivery для излишка не создаётся
+bt_rule;BT-10.8;БТ §10 п.8;Принцип: согласованный документ поступления неизменяем;02-target-database.md;02 §4.3;DESIGNED;триггер на receipt
+bt_rule;BT-10.9;БТ §10 п.9;Принцип: уведомления отсутствуют контроль через интерфейс и визуальные признаки;01-target-domain-model.md 08-target-ui.md 11-decisions-required.md;01 §8 / 11 §3.1;DESIGNED_WITH_OPEN_QUESTION;Q-1 судьба существующего механизма уведомлений вне контура
+bt_rule;BT-10.10;БТ §10 п.10;Принцип: технические блокировки не являются бизнес-событиями;06-document-locking.md;06 §1;DESIGNED;записи в журнал и события нет
+bt_rule;BT-10.11;БТ §10 п.11;Принцип: сервер является источником истины для блокировок;06-document-locking.md;06 §3 и §6;DESIGNED;release только явным запросом
+bt_rule;BT-10.12;БТ §10 п.12;Принцип: решения Администратора однократны;03-state-machines.md;03 §4.2;DESIGNED;
+bt_rule;BT-11;БТ §11;Перечень технических проверок перед реализацией;13-architecture-decisions.md 10-target-test-matrix.md;13 / 10;DESIGNED;каждая проверка отражена в ADR и тестовой матрице
+invariant;INV-01;проект;line.supplier_order_id совпадает с supplier_order_line.supplier_order_id;01-target-domain-model.md 10-target-test-matrix.md;01 §2.1 / 10;DESIGNED;тест согласованности зеркала
+invariant;INV-02;проект;confirmed_qty равна сумме событий;04-business-invariants.md;04 §2.1 и §8;DESIGNED;сверка после backfill и в stock-check
+invariant;INV-03;проект;delivered_qty равна сумме событий delivery;04-business-invariants.md;04 §2.1;DESIGNED;
+invariant;INV-04;проект;confirmed_qty не больше ordered_qty и refused_qty не больше ordered_qty;02-target-database.md;02 §2 CHECK;DESIGNED;
+invariant;INV-05;проект;delivered_qty не больше confirmed_qty;02-target-database.md;02 §2 CHECK;DESIGNED;
+invariant;INV-06;проект;outstanding_qty неотрицателен;04-business-invariants.md;04 §2.2;DESIGNED;следствие INV-05
+invariant;INV-07;проект;строка не завершается при delivered меньше confirmed;04-business-invariants.md;04 §2.3;DESIGNED;
+invariant;INV-08;проект;событие нельзя изменить или удалить;02-target-database.md;02 §3.3;DESIGNED;два триггера
+invariant;INV-09;проект;согласованное поступление излишка неизменяемо;02-target-database.md;02 §4.3;DESIGNED;триггер
+invariant;INV-10;проект;на одно событие не более одной коррекции;02-target-database.md;02 §3.1 UNIQUE частичный;DESIGNED;
+invariant;INV-11;проект;при остатке после поставки дата допоставки обязательна;04-business-invariants.md;04 §2.5;DESIGNED;
+invariant;INV-12;проект;заказ закрывается только автоматически и не переоткрывается;03-state-machines.md;03 §2;DESIGNED;
+invariant;INV-13;проект;приёмка не превышает остаток обязательства;04-business-invariants.md;04 §7;DESIGNED;проверка в обработчике под блокировкой
+invariant;INV-14;проект;излишек не создаёт событий и не меняет обязательство;04-business-invariants.md;04 §4.4;DESIGNED;
+invariant;INV-15;проект;approved влечёт posted а rejected влечёт не posted;02-target-database.md;02 §4.1 CHECK;DESIGNED;
+invariant;INV-16;проект;один документ — один Администратор и один Администратор — один документ;02-target-database.md 06-document-locking.md;02 §5 / 06 §1;DESIGNED;PK и UNIQUE
+defect;DEF-01;обследование;вставка в line колонки author_id которой нет;11-decisions-required.md;11 §3.12;CARRIED_OUT_OF_SCOPE;вне контура БТ устраняется отдельной задачей
+defect;DEF-02;обследование;красный unit-набор — расхождение карты и списка добавлений;02-migration-impact.md 10-target-test-matrix.md;02 §2 шаг 1 / 10;ADDRESSED;список добавлений обновляется в шаге 1
+defect;DEF-03;обследование;extra_flag отсутствует в line_view и в списке отложенных;02-target-database.md 09-compatibility-impact.md;02 §7.3 / 09 §6;ADDRESSED;колонка добавляется вместе с новыми
+defect;DEF-04;обследование;колонка «Код А-А» питается nomenclature.code вместо ext_code;09-compatibility-impact.md;09 §3;CARRIED_OUT_OF_SCOPE;вне контура БТ зафиксировано в обследовании
+defect;DEF-05;обследование;вставка из буфера не заполняет line.customer_id и contract_id;09-compatibility-impact.md;09 §3;CARRIED_OUT_OF_SCOPE;вне контура БТ
+defect;DEF-06;обследование;saleSum и line_totals игнорируют нормо-часы;09-compatibility-impact.md 11-decisions-required.md;09 §3.7 и §6 / 11 §3.7 и §3.8;ADDRESSED_WITH_OPEN_QUESTION;формула приводится к правилу на шаге 8 зависит от Q-18 и Q-19
+defect;DEF-07;обследование;устаревшее определение line_view в миграции 0006;02-target-database.md 02-migration-impact.md;02 §7 / 02 §2 шаг 8;ADDRESSED;представление пересоздаётся с явным указанием действующего определения
+defect;DEF-08;обследование;переходы документов не попадают в журнал;01-target-domain-model.md 09-compatibility-impact.md;01 §1.1 / 09 §1;ADDRESSED;запись переходов добавляется в обработчики
+defect;DEF-09;обследование;счёт не записывает автора и не проверяется по автору;11-decisions-required.md;11 §3.5;CARRIED_OUT_OF_SCOPE;вне контура БТ
+defect;DEF-10;обследование;уведомления создаются но читателя нет и роли расходятся;11-decisions-required.md;11 §3.1;OPEN;решение Q-1
+defect;DEF-11;обследование;виды движения shipment и transfer не учитываются в остатке;09-compatibility-impact.md;09 §2.1;CARRIED_OUT_OF_SCOPE;складской контур не меняется
+defect;DEF-12;обследование;car_attribute без уникальности car_id и attr_kind;02-target-database.md;02 §6.2;CARRIED_OUT_OF_SCOPE;добавлена уникальность только по plate_norm и vin_norm
+defect;DEF-13;обследование;app_user.login не уникален;11-decisions-required.md;11 §3.5;CARRIED_OUT_OF_SCOPE;вне контура БТ
+defect;DEF-14;обследование;openapi.json устарел;09-compatibility-impact.md;09 §3.6;ADDRESSED;перегенерация на этапе реализации
+defect;DEF-15;обследование;закрытие отгрузки вне таблицы прав;05-target-permissions.md;05 §2.3;ADDRESSED;правило добавляется
+defect;DEF-16;обследование;PATCH /fleet без проверки а действие fleet.edit мертво;05-target-permissions.md;05 §2.3;ADDRESSED;guard добавляется
+defect;DEF-17;обследование;UI-путь задания создаёт заказ поставщику;11-decisions-required.md;11 §3.22;OPEN;связано с Q-38
+defect;DEF-18;обследование;комментарий маршрута сопоставления не совпадает с методом;09-compatibility-impact.md;09 §1;CARRIED_OUT_OF_SCOPE;вне контура БТ
+defect;DEF-19;обследование;процессы UI проверяют 11 процессов из 12;10-target-test-matrix.md;10;CARRIED_OUT_OF_SCOPE;вне контура БТ
+decision;107;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;требуется оригинальный реестр решений B-1
+decision;108;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;109;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;110;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;111;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;112;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;113;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;114;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;115;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;116;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;117;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;118;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;119;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;120;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;121;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;122;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;123;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;124;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;125;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;126;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;127;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;128;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;129;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;130;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;131;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;132;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;133;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;134;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;135;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;136;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;137;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;138;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;139;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;140;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;141;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;142;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;143;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;144;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;145;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;146;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;147;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;148;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;149;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;150;БТ §4.2;Возможность отмены отправленного заказа согласована отдельно;03-state-machines.md 11-decisions-required.md;03 §2 O-07 / 11 §3.24;DESIGNED_WITH_OPEN_QUESTION;Q-40 условие отмены при наличии поставок
+decision;151;БТ §4.2;Старый заказ остаётся открытым новый создаётся независимо автоматически отменять старый заказ нельзя;03-state-machines.md 04-business-invariants.md;03 §2 O-09 / 04 §2.4;DESIGNED;связь заказов не создаётся
+decision;152;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;153;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;154;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;155;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;156;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;157;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;158;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;159;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;160;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;161;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;162;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;163;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;164;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;165;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;166;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;167;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;168;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;169;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;170;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;171;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;172;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;173;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;174;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;175;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;176;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;177;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;178;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;179;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;180;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;181;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;182;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;183;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;184;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 полностью;DESIGNED;тематическая привязка по указанию задания №184–210 относятся к блокировке
+decision;185;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;186;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;187;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;188;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.1;DESIGNED;см.184
+decision;189;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;190;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;191;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;192;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;193;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;194;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.1;DESIGNED;см.184
+decision;195;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.1;DESIGNED;см.184
+decision;196;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.1;DESIGNED;см.184
+decision;197;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §5;DESIGNED;см.184
+decision;198;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §5;DESIGNED;см.184
+decision;199;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.2;DESIGNED;см.184
+decision;200;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.2;DESIGNED;см.184
+decision;201;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.3;DESIGNED;см.184
+decision;202;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.3;DESIGNED;см.184
+decision;203;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.4;DESIGNED;см.184
+decision;204;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §5;DESIGNED;см.184
+decision;205;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1 и §5;DESIGNED;см.184
+decision;206;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1;DESIGNED;см.184
+decision;207;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §3.1;DESIGNED;см.184
+decision;208;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §6;DESIGNED;см.184
+decision;209;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §6;DESIGNED;см.184
+decision;210;задание этапа 2 §10;Решения о механизме технической блокировки документа;06-document-locking.md;06 §1 и §6;DESIGNED;см.184
+decision;211;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;212;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;213;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;214;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
+decision;215;задание этапа 2;Индивидуальный текст решения не предоставлен;00-source-baseline.md;00 §3.3;NOT_VERIFIABLE_BY_NUMBER;B-1
