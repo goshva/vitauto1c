@@ -1,0 +1,114 @@
+%% Vitauto prototype — ER-диаграмма (AS-IS)
+%% Источник: db/schema/*.ts (Drizzle) и db/migrations/*.sql (SQL DDL).
+%% HEAD: dd773a3da2d43fcc5bf4a41c43593873d37e57b6
+%%
+%% ВАЖНО О ЦЕЛОСТНОСТИ.
+%%   "FK"      — связь ОБЪЯВЛЕНА как FOREIGN KEY в миграции (проверяется СУБД).
+%%   "logical" — связь существует ТОЛЬКО по имени колонки; ограничение в БД НЕ создано.
+%% Enforced FK в БД всего 10 (см. database-dictionary.md §3); остальные ~50 связей — logical.
+%%
+%% Таблицы-справочники без связей (orphan) помечены комментарием.
+
+erDiagram
+    %% ---------- ЯДРО СТРОКИ ----------
+    line ||--|| line_fact : "id (FK cascade)"
+    line ||--|| line_mark : "id (FK cascade)"
+    line ||--o{ line : "parent_line_id (FK set null)"
+
+    %% ---------- ДОКУМЕНТЫ → СТРОКА (все связи logical) ----------
+    customer_order ||--o{ line : "customer_order_id (logical)"
+    supplier_order ||--o{ line : "supplier_order_id (logical)"
+    receipt        ||--o{ line : "receipt_id (logical)"
+    shipment       ||--o{ line : "shipment_doc_id (logical)"
+    return_order   ||--o{ line : "return_id (logical)"
+    work_order     ||--o{ line : "work_order_id (logical)"
+
+    %% ---------- СТРОКА → СПРАВОЧНИКИ ----------
+    nomenclature  ||--o{ line : "nomenclature_id (logical)"
+    batch         ||--o{ line : "batch_id (logical)"
+    storage_cell  ||--o{ line : "cell_id (logical)"
+    warehouse     ||--o{ line : "warehouse_id (logical)"
+    warehouse_zone ||--o{ line : "zone_id (logical)"
+    contract      ||--o{ line : "contract_id (logical)"
+    service_kind  ||--o{ line : "service_type_id (logical)"
+    counterparty  ||--o{ line : "customer_id (logical)"
+    counterparty  ||--o{ line : "supplier_id (logical)"
+    employee      ||--o{ line : "executor_id / issued_by_id / deleted_by_id (logical)"
+    app_user      ||--o{ line : "deleted_by_id (logical)"
+
+    %% ---------- ПРЕДЛОЖЕНИЯ ПОСТАВЩИКОВ (единственный подробно связанный контур) ----------
+    supplier_offer }o--|| nomenclature : "FK cascade"
+    supplier_offer }o--|| counterparty : "FK cascade"
+    supplier_offer ||--o{ line : "supplier_offer_id (FK set null)"
+
+    %% ---------- НОМЕНКЛАТУРА ----------
+    nomenclature }o--|| unit : "unit_id (FK no action)"
+    nomenclature }o--|| brand : "brand_id (FK no action)"
+    nomenclature ||--o| nomenclature : "analog_id (FK set null)"
+    unit  ||--o{ nomenclature : ""
+    brand ||--o{ nomenclature : ""
+
+    %% ---------- АВТОПАРК ----------
+    car ||--o{ car_attribute : "car_id (logical)"
+    car ||--o{ work_order : "car_id (logical)"
+    car ||--o{ shipment : "car_id (logical)"
+    car ||--o{ line : "car_id — СВЯЗЬ ОТСУТСТВУЕТ (требование БТ)"
+    department ||--o{ car : "department_id (logical)"
+    department ||--o{ employee : "department_id (logical)"
+    maintenance_rule }o--o| car : "car_model_id — таблицы car_model НЕТ (logical, битая)"
+
+    %% ---------- СКЛАД ----------
+    stock_move }o--|| nomenclature : "nomenclature_id (logical)"
+    stock_move }o--o| warehouse : "warehouse_id (logical)"
+    stock_move }o--o| storage_cell : "cell_id (logical)"
+    stock_move }o--o| batch : "batch_id (logical)"
+    stock_move }o--o| line : "line_id (logical)"
+    stock_move }o--o| work_order : "work_order_id (logical)"
+    app_user ||--o{ stock_move : "author_id (logical)"
+    batch }o--o| counterparty : "supplier_id (logical)"
+    storage_cell }o--|| warehouse : "warehouse_id (logical)"
+    storage_cell }o--o| warehouse_zone : "zone_id (logical)"
+    warehouse_zone ||--o{ storage_cell : ""
+
+    %% ---------- СЧЕТА ----------
+    invoice }o--o| customer_order : "customer_order_id (logical, 1:N!)"
+    invoice }o--o| supplier_order : "supplier_order_id (logical, 1:N!)"
+    invoice }o--o| counterparty : "counterparty_id (logical)"
+    invoice }o--o| organization : "organization_id (logical)"
+
+    %% ---------- ОРГАНИЗАЦИЯ И ДОГОВОРЫ ----------
+    contract }o--o| counterparty : "counterparty_id (logical)"
+    contract }o--o| organization : "organization_id (logical)"
+    customer_order }o--o| counterparty : "counterparty_id (logical)"
+    customer_order }o--o| organization : "organization_id (logical)"
+    customer_order }o--o| contract : "contract_id (logical)"
+    shipment }o--o| counterparty : "counterparty_id (logical)"
+    shipment }o--o| organization : "organization_id (logical)"
+    receipt }o--o| counterparty : "counterparty_id (logical)"
+    receipt }o--o| warehouse : "warehouse_id (logical)"
+    receipt }o--o| warehouse_zone : "zone_id (logical)"
+    return_order }o--o| counterparty : "counterparty_id (logical)"
+    return_order }o--o| shipment : "shipment_id (FK set null)"
+    supplier_order }o--o| counterparty : "counterparty_id (logical)"
+    supplier_order }o--o| customer_order : "customer_order_id (logical)"
+    work_order }o--o| counterparty : "counterparty_id (logical)"
+    work_order }o--o| service_kind : "service_type_id (logical)"
+    nomenclature ||--o{ supplier_offer : "nomenclature_id (FK cascade)"
+
+    %% ---------- СИСТЕМНЫЕ ----------
+    app_user ||--o{ audit_log : "user_id (logical)"
+    app_user ||--o{ notice : "recipient_role (по роли, не по id)"
+    audit_log }o--o| line : "entity='line', entity_id (полиморфная, logical)"
+    customer_order ||--o{ notice : "customer_order_id (logical)"
+    scheduled_job ||--o{ scheduled_job_run : "name (logical)"
+    job ||--o{ scheduled_job_run : "не связаны"
+
+    %% ---------- ORPHAN / БЕЗ СВЯЗЕЙ ----------
+    payment_form {
+        uuid id PK
+        text code
+        text name
+    }
+    %% payment_form — справочник БЕЗ единой ссылки: форма оплаты не хранится ни у строки,
+    %% ни у заказа, ни у счёта. Требование БТ (форма оплаты на уровне строки) не реализовано.
+    %% Нет также сущностей: supplier_order_line, upd, согласование излишков, блокировки документа.
