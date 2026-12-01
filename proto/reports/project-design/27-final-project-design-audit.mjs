@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bun
+#!/usr/bin/env bun
 /**
  * 27 — Автоматический аудит проектной документации TO-BE.
  * Задания 10.10 (TASK 10) и 10.1.5, 10.1.9 (TASK 10.1). Версия 2.0.
@@ -23,10 +23,19 @@ import { execSync } from 'node:child_process';
 
 const DIR = 'reports/project-design';
 const FT = '../ФТ_Витавто_v2_617ч.txt';
-/** База TASK 10.1 — проверяемый коммит (исправлено с 6d67cf6). */
-const BASE_TASK101 = '484cb3e542acb193cccf61240830cb9e622e297d';
-/** База TASK 10 — для исторической сверки состава документации. */
+/**
+ * Четыре разных объекта — не смешивать:
+ *   BASE_TASK10   — историческая база обследования (для сверки состава документации);
+ *   BASE_TASK101  — база, от которой отсчитываются изменения TASK 10.1;
+ *   VERIFIED      — проверяемый (приёмочный) коммит, в котором опубликован TASK 10.1;
+ *   HEAD          — фактический HEAD на момент запуска (может отличаться от VERIFIED);
+ *   рабочее дерево — незакоммиченные изменения поверх HEAD (TASK 10.2).
+ */
 const BASE_TASK10 = '6d67cf609bd68351a57b84cc19eb3f85d5bb85a1';
+const BASE_TASK101 = '484cb3e542acb193cccf61240830cb9e622e297d';
+const VERIFIED = '2fab9e2c60928c6f101467611bf27ac4ab605d43';
+/** Отчёты, которые обязаны соответствовать VERIFIED. */
+const CURRENCY = ['28-final-project-design-acceptance-report.md', '33-task-10-1-regression-report.md', '34-task-10-2-actual-state.md', '35-task-10-2-final-acceptance.md'];
 
 const results = [];
 const add = (id, name, status, detail) => results.push({ id, name, status, detail: String(detail) });
@@ -101,9 +110,12 @@ const CANON = {
 // ── 6. Q-57 не числится открытым блокером ───────────────────────────────────
 {
   const bad = [];
-  for (const { f, t } of all) t.split(/\r?\n/).forEach((l, i) => {
-    if (/Q-57/.test(l) && /BLOCKING/.test(l) && !/СНЯТ|снят|РЕШЕНО|решён|решено|ACCEPTED|~~/.test(l)) bad.push(f + ':' + (i + 1));
-  });
+  for (const { f, t } of all) {
+    if (f.endsWith('.mjs')) continue; // инструменты аудита — не нормативные документы
+    t.split(/\r?\n/).forEach((l, i) => {
+      if (/Q-57/.test(l) && /BLOCKING/.test(l) && !/СНЯТ|снят|РЕШЕНО|решён|решено|ACCEPTED|~~/.test(l)) bad.push(f + ':' + (i + 1));
+    });
+  }
   add(6, 'Q-57 не числится открытым блокером', bad.length ? 'FAIL' : 'PASS', bad.length ? bad.join(' | ') : 'упоминаний Q-57 как блокера нет');
 }
 // ── 7. Q-95 разделён корректно ──────────────────────────────────────────────
@@ -261,9 +273,12 @@ const CANON = {
 // ── 25. Q-57 не одновременно принят и блокирует ─────────────────────────────
 {
   const bad = [];
-  for (const { f, t } of all) t.split(/\r?\n/).forEach((l, i) => {
-    if (/Q-57/.test(l) && /BLOCKING|блокирующ/i.test(l) && !/СНЯТ|снят|РЕШЕНО|решён|решено|принят|ACCEPTED|~~|не является|не упоминается|не числится|живых|живой/i.test(l)) bad.push(f + ':' + (i + 1));
-  });
+  for (const { f, t } of all) {
+    if (f.endsWith('.mjs')) continue; // инструменты аудита — не нормативные документы
+    t.split(/\r?\n/).forEach((l, i) => {
+      if (/Q-57/.test(l) && /BLOCKING|блокирующ/i.test(l) && !/СНЯТ|снят|РЕШЕНО|решён|решено|принят|ACCEPTED|~~|не является|не упоминается|не числится|живых|живой/i.test(l)) bad.push(f + ':' + (i + 1));
+    });
+  }
   add(25, 'Q-57 не числится одновременно принятым и блокирующим', bad.length ? 'FAIL' : 'PASS',
     bad.length ? bad.join(' | ') : 'конфликтующих статусов Q-57 нет');
 }
@@ -334,10 +349,87 @@ const CANON = {
     miss.length ? 'не зарегистрированы: ' + miss.join(', ') : 'все упомянутые вопросы есть в реестре (' + used.size + ')');
 }
 
+// ── 33. Различение четырёх объектов: база / проверяемый / HEAD / рабочее дерево ──
+{
+  const h = git('rev-parse HEAD');
+  if (!h.ok) {
+    add(33, 'Различение базы, проверяемого коммита и HEAD', 'BLOCKED', 'git недоступен: ' + h.err);
+  } else {
+    const head = h.out;
+    const isVerified = head === VERIFIED;
+    const baseOk = git('cat-file -t ' + BASE_TASK101).ok;
+    const verOk = git('cat-file -t ' + VERIFIED).ok;
+    const st = git('status --porcelain');
+    const dirty = st.ok ? st.out.split('\n').filter(Boolean).length : -1;
+    add(33, 'Различение базы, проверяемого коммита и HEAD',
+      !baseOk || !verOk ? 'FAIL' : isVerified ? 'PASS' : 'WARN',
+      'база ' + BASE_TASK101.slice(0, 7) + (baseOk ? ' ✓' : ' ✗') +
+      ' | проверяемый ' + VERIFIED.slice(0, 7) + (verOk ? ' ✓' : ' ✗') +
+      ' | HEAD ' + head.slice(0, 7) + (isVerified ? ' = проверяемому' : ' ≠ проверяемому') +
+      ' | незакоммиченных записей: ' + (dirty < 0 ? 'н/д' : dirty));
+  }
+}
+// ── 34. Актуальность отчётов относительно проверяемого коммита ──────────────
+{
+  const miss = [];
+  const stale = [];
+  for (const f of CURRENCY) {
+    if (!has(f)) { miss.push(f + ' (нет)'); continue; }
+    const t = rd(f);
+    if (t.includes(VERIFIED) || t.includes(VERIFIED.slice(0, 7))) continue;
+    // отчёт без проверяемого SHA: допускается только если он старой базы и это прямо указано
+    if (t.includes(BASE_TASK101)) stale.push(f + ' (указывает базу 484cb3e)');
+    else miss.push(f + ' (нет SHA)');
+  }
+  // отчёты TASK 10.2 могут отсутствовать на момент первого запуска — тогда WARN, а не FAIL
+  const hard = miss.filter((m) => !/3[45]-/.test(m));
+  add(34, 'Актуальность отчётов относительно проверяемого коммита',
+    hard.length ? 'FAIL' : miss.length || stale.length ? 'WARN' : 'PASS',
+    [stale.length ? 'устарели: ' + stale.join(', ') : '', miss.length ? 'нет/без SHA: ' + miss.join(', ') : ''].filter(Boolean).join(' | ') || 'все отчёты ссылаются на ' + VERIFIED.slice(0, 7));
+}
+// ── 35. Состояние рабочего дерева: незакоммиченные изменения ────────────────
+{
+  const st = git('status --porcelain');
+  if (!st.ok) add(35, 'Состояние рабочего дерева', 'BLOCKED', 'git недоступен: ' + st.err);
+  else {
+    const lines = st.out.split('\n').filter(Boolean);
+    const bad = lines.filter((l) => /^\s*[MADRCU]+\s+(proto\/)?(src|db|tests|e2e)\//.test(l));
+    add(35, 'Состояние рабочего дерева (незакоммиченные изменения)',
+      bad.length ? 'FAIL' : 'PASS',
+      'незакоммиченных записей: ' + lines.length + (bad.length ? '; в прикладных каталогах: ' + bad.length : '; прикладные каталоги чисты'));
+  }
+}
+// ── 36. Отсутствие противоречий между отчётами приёмки ──────────────────────
+{
+  const read = (f) => (has(f) ? rd(f) : '');
+  const r28 = read('28-final-project-design-acceptance-report.md');
+  const r33 = read('33-task-10-1-regression-report.md');
+  const r35 = read('35-task-10-2-final-acceptance.md');
+  const problems = [];
+  // 1) итог аудита, заявленный в 28 и 35, должен совпадать
+  const num = (t, re) => { const m = t.match(re); return m ? Number(m[1]) : null; };
+  const A = /(?:аудит|аудита)[^\n]{0,60}?PASS\s*=\s*(\d+)/i;
+  const a28 = num(r28, A);
+  const a35 = num(r35, A);
+  if (a28 !== null && a35 !== null && a28 !== a35) problems.push('PASS аудита: 28=' + a28 + ', 35=' + a35);
+  // 2) регрессия: 33 и 35
+  const g33 = num(r33, /PASS = (\d+)/);
+  const g35 = num(r35, /регресс[^\n]{0,40}PASS\s*=\s*(\d+)/i);
+  if (g33 !== null && g35 !== null && g33 !== g35) problems.push('PASS регрессии: 33=' + g33 + ', 35=' + g35);
+  // 3) если 35 существует, он обязан ссылаться на проверяемый коммит
+  if (r35 && !r35.includes(VERIFIED)) problems.push('35 не ссылается на ' + VERIFIED.slice(0, 7));
+  add(36, 'Отсутствие противоречий между отчётами приёмки', problems.length ? 'FAIL' : 'PASS',
+    problems.length ? problems.join(' | ') : 'показатели 28/33/35 согласованы (аудит=' + (a28 ?? '—') + ', регрессия=' + (g33 ?? '—') + ')');
+}
+
 // ── вывод ───────────────────────────────────────────────────────────────────
 const pad = (s, n) => String(s).padEnd(n);
-console.log('=== АВТОМАТИЧЕСКИЙ АУДИТ ПРОЕКТНОЙ ДОКУМЕНТАЦИИ TO-BE (v2.0, TASK 10.1) ===');
-console.log('документов: ' + files.length + ' | база TASK 10.1: ' + BASE_TASK101.slice(0, 7) + ' | база TASK 10: ' + BASE_TASK10.slice(0, 7));
+const headNow = git('rev-parse HEAD');
+console.log('=== АВТОМАТИЧЕСКИЙ АУДИТ ПРОЕКТНОЙ ДОКУМЕНТАЦИИ TO-BE (v3.0, TASK 10.2) ===');
+console.log('документов: ' + files.length);
+console.log('база TASK 10.1: ' + BASE_TASK101.slice(0, 7) + ' | проверяемый коммит: ' + VERIFIED.slice(0, 7) +
+  ' | HEAD: ' + (headNow.ok ? headNow.out.slice(0, 7) + (headNow.out === VERIFIED ? ' (= проверяемому)' : ' (≠ проверяемому)') : 'н/д') +
+  ' | база TASK 10: ' + BASE_TASK10.slice(0, 7));
 console.log('');
 for (const r of results) console.log(pad(r.id, 3) + pad(r.status, 9) + pad(r.name, 62) + ' — ' + r.detail);
 const counts = results.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {});
