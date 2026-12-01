@@ -25,7 +25,8 @@ import { dirname, join } from 'node:path';
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, '..', '..', '..');
 
-const BASE_104 = 'b49dfd06d047d2ee1bcd88720bd4b2d2ec371d45'; // база TASK 10.4 (= HEAD при старте)
+const BASE_105 = '0fc64149f1f9c6137700efe27ea6ccb04ec951cf'; // база TASK 10.5 (содержит результаты TASK 10.4)
+const BASE_104 = 'b49dfd06d047d2ee1bcd88720bd4b2d2ec371d45'; // база TASK 10.4
 const BASE_103 = '1af2a2292aa84fd1ce1b126188c434db9fbe2117'; // база TASK 10.3
 const BASE_102 = '2fab9e2c60928c6f101467611bf27ac4ab605d43'; // база TASK 10.2
 
@@ -253,29 +254,27 @@ const scenarioRows = s82.split('\n').filter((l) => ROW.test(l));
 // ── 22–25: git, форма ответа, отчёты ────────────────────────────────────────
 {
   const paths = 'src db tests e2e proto/src proto/db proto/tests proto/e2e';
-  const d104 = git('diff --name-only ' + BASE_104 + ' -- ' + paths);
-  const d103 = git('diff --name-only ' + BASE_103 + ' -- ' + paths);
-  const d102 = git('diff --name-only ' + BASE_102 + ' -- ' + paths);
+  const diffs = [BASE_105, BASE_104, BASE_103, BASE_102].map((b) => git('diff --name-only ' + b + ' -- ' + paths));
   const u = git('status --porcelain -- ' + paths);
-  if (!d104.ok || !d103.ok || !d102.ok || !u.ok) {
-    rec(22, 'Защищённые каталоги не изменены', 'git', 'diff и status по 8 путям × 3 базы', 'BLOCKED',
-      'git недоступен: ' + (d104.err || d103.err || d102.err || u.err));
+  if (diffs.some((d) => !d.ok) || !u.ok) {
+    rec(22, 'Защищённые каталоги не изменены', 'git', 'diff и status по 8 путям × 4 базы', 'BLOCKED',
+      'git недоступен: ' + (diffs.find((d) => !d.ok) || {}).err);
   } else {
-    const bad = [d104.out, d103.out, d102.out, u.out].filter(Boolean).join(' | ');
-    rec(22, 'Защищённые каталоги не изменены', 'git', 'diff и status по 8 путям × 3 базы',
+    const bad = [...diffs.map((d) => d.out), u.out].filter(Boolean).join(' | ');
+    rec(22, 'Защищённые каталоги не изменены', 'git', 'diff и status по 8 путям × 4 базы',
       bad ? 'FAIL' : 'PASS', bad ? 'изменения: ' + bad.split('\n').slice(0, 5).join(', ')
-        : 'чисто относительно ' + BASE_104.slice(0, 7) + ', ' + BASE_103.slice(0, 7) + ', ' + BASE_102.slice(0, 7) + ' (tracked и untracked)');
+        : 'чисто относительно ' + [BASE_105, BASE_104, BASE_103, BASE_102].map((b) => b.slice(0, 7)).join(', ') + ' (tracked и untracked)');
   }
 }
 {
-  const e = git('cat-file -t ' + BASE_103).ok && git('cat-file -t ' + BASE_102).ok;
+  const e = [BASE_105, BASE_104, BASE_103, BASE_102].every((b) => git('cat-file -t ' + b).ok);
   const st = git('status --porcelain');
   const dirty = st.ok ? st.out.split('\n').filter(Boolean).length : -1;
   rec(23, 'Git: базы существуют, HEAD определён, дерево учтено', 'git',
     'cat-file -t, rev-parse HEAD, status --porcelain',
-    e && st.ok ? (head.out === BASE_104 ? 'PASS' : 'WARN') : 'BLOCKED',
-    'HEAD ' + head.out.slice(0, 7) + (head.out === BASE_104 ? ' = базе TASK 10.4' : ' ≠ базе TASK 10.4') +
-    '; базы TASK 10.3/10.2 существуют: ' + e + '; незакоммиченных записей: ' + (dirty < 0 ? 'н/д' : dirty));
+    e && st.ok ? (head.out === BASE_105 ? 'PASS' : 'WARN') : 'BLOCKED',
+    'HEAD ' + head.out.slice(0, 7) + (head.out === BASE_105 ? ' = базе TASK 10.5' : ' ≠ базе TASK 10.5 (' + BASE_105.slice(0, 7) + ')') +
+    '; базы TASK 10.5/10.4/10.3/10.2 существуют: ' + e + '; незакоммиченных записей: ' + (dirty < 0 ? 'н/д' : dirty));
 }
 {
   const form = card.slice(card.indexOf('## 12.'));
@@ -305,7 +304,7 @@ const scenarioRows = s82.split('\n').filter((l) => ROW.test(l));
 // ── вывод ───────────────────────────────────────────────────────────────────
 const pad = (s, n) => String(s).padEnd(n);
 console.log('=== АУДИТ Q-112 (v2.0, TASK 10.4) ===');
-console.log('HEAD: ' + head.out.slice(0, 7) + ' | база TASK 10.4: ' + BASE_104.slice(0, 7) +
+console.log('HEAD: ' + head.out.slice(0, 7) + ' | база TASK 10.5: ' + BASE_105.slice(0, 7) + ' | база TASK 10.4: ' + BASE_104.slice(0, 7) +
   ' | база TASK 10.3: ' + BASE_103.slice(0, 7) + ' | база TASK 10.2: ' + BASE_102.slice(0, 7));
 console.log('');
 for (const r of R) {
