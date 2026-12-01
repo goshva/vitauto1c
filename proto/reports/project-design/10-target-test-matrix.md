@@ -67,8 +67,8 @@ P1 — CONC, E2E; P2 — MOD (быстрые, носят характер рег
 | MOD-21 | V-6, решение №134 | попытка адресовать корректировку | `POST …/corrections` с полем `correctsEventId` | 400 `bad_request` — поле не принимается | нет | нет | INV-10 |
 | MOD-22 | V-6 | `reason` пустой у `correction` | `correction` | 400 `reason_required` | нет | нет | — |
 | MOD-23 | §6.1 `04` | `confirm 100`, `correction −40` | применить коррекцию | `confirmed = 60`; событие `confirm 100` остаётся в ленте | `correction` | `confirmed_qty=60` | INV-02, INV-08 |
-| MOD-24 | §6.1 `04` | `refuse 30` (снимок), `correction q=+10` | применить коррекцию | `confirmed += 10`, `refused += 10` по корзине `refuse` | `correction` | проекции | INV-02 |
-| MOD-25 | §6.1 `04` | `short_delivery 10`, `correction q=+10` | применить коррекцию | проекции не меняются | `correction` | нет | INV-02 |
+| MOD-24 | V-6, INV-10 | строка уже имеет коррекцию по корзине `confirmed` | `correction` по корзине **`due_date`** | разрешено: корзины разные | `correction` | `due` пересчитан | INV-10 |
+| MOD-25 | V-6, INV-10 | строка уже имеет коррекцию по корзине `due_date` | повторная `correction` по **`due_date`** | 409 `already_corrected` | нет | нет | INV-10 |
 | MOD-26 | §6.1, ADR-03 | корректируемое событие — `delivery` | `correction` | 409 `delivery_not_correctable` | нет | нет | INV-03 |
 | MOD-27 | §1.2 `03` | `confirmed=100`, `delivered=0`, `ordered=100` | вычислить `state` | `confirmed` | — | нет | INV-07 |
 | MOD-28 | §1.2 `03` | `confirmed=40`, `ordered=100` | вычислить `state` | `partially_confirmed` | — | нет | INV-07 |
