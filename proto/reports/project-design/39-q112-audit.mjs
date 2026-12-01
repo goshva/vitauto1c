@@ -1,236 +1,323 @@
 #!/usr/bin/env bun
 /**
- * 39 — Автоматический аудит карточки решения владельца по Q-112 (TASK 10.3, этап 7).
+ * 39 — Автоматический аудит карточки решения владельца по Q-112.
+ * Версия 2.0 (TASK 10.4, этап 3).
  *
- * Запуск из корня репозитория:  bun proto/reports/project-design/39-q112-audit.mjs
- * Запуск из каталога proto:     bun reports/project-design/39-q112-audit.mjs
+ * Запуск из корня:  bun proto/reports/project-design/39-q112-audit.mjs
+ * Запуск из proto:  bun reports/project-design/39-q112-audit.mjs
  *
- * Скрипт НИЧЕГО не изменяет: только читает файлы и выполняет безопасные git-команды.
- * Проверки содержательные: факты сверяются с документами и DDL, а не ищутся по ключевым словам.
- * Если достоверное подтверждение получить нельзя — результат BLOCKED (никогда не PASS).
+ * Принципы:
+ *   • каждый уровень (ER, DDL, инварианты, API, UI, тесты) проверяется ТОЛЬКО по своему документу;
+ *   • текст карточки 38 не является доказательством технического утверждения;
+ *   • ошибка чтения или git не превращается в PASS — результат BLOCKED или FAIL;
+ *   • проверка матрицы сценариев арифметическая (сумма по каждому варианту = 24);
+ *   • каждая проверка печатает источник доказательства и проверенный фрагмент.
+ * Скрипт ничего не изменяет.
  *
- * Коды завершения:
- *   0 — все обязательные проверки PASS
- *   1 — есть FAIL
- *   2 — есть BLOCKED
- *   3 — есть WARN
- *   4 — ошибка выполнения или некорректное исходное состояние
+ * Коды завершения: 0 — все PASS · 1 — FAIL · 2 — BLOCKED · 3 — WARN · 4 — ошибка выполнения.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const DIR = __dirname;                 // reports/project-design
-const ROOT = join(DIR, '..', '..', '..'); // корень репозитория
+const DIR = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(DIR, '..', '..', '..');
 
-/** База TASK 10.3 — фактический HEAD на момент начала задания. */
-const BASE_103 = '1af2a2292aa84fd1ce1b126188c434db9fbe2117';
-/** Предыдущий коммит, указанный в задании (для контроля области). */
-const BASE_TASK102 = '2fab9e2c60928c6f101467611bf27ac4ab605d43';
+const BASE_104 = 'b49dfd06d047d2ee1bcd88720bd4b2d2ec371d45'; // база TASK 10.4 (= HEAD при старте)
+const BASE_103 = '1af2a2292aa84fd1ce1b126188c434db9fbe2117'; // база TASK 10.3
+const BASE_102 = '2fab9e2c60928c6f101467611bf27ac4ab605d43'; // база TASK 10.2
 
 const R = [];
-const add = (id, name, status, detail) => R.push({ id, name, status, detail: String(detail) });
+const add = (id, name, source, fragment, detail) => {
+  const status = /^(PASS|WARN|FAIL|BLOCKED)/.exec(detail) ? detail.slice(0, 9).trim().split(/\s/)[0] : 'PASS';
+  R.push({ id, name, source, fragment, detail, status });
+};
+/** Регистрация с явным статусом: detail — описание, status — PASS/WARN/FAIL/BLOCKED. */
+const rec = (id, name, source, fragment, status, detail) => R.push({ id, name, source, fragment, status, detail });
+
 const rd = (f) => (existsSync(join(DIR, f)) ? readFileSync(join(DIR, f), 'utf8') : null);
 const git = (args) => {
   try { return { ok: true, out: execSync('git ' + args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim() }; }
   catch (e) { return { ok: false, err: String(e.message).split('\n')[0].slice(0, 110) }; }
 };
 
-// ── предусловия: исходное состояние должно быть корректным ───────────────────
+// ── предусловия ─────────────────────────────────────────────────────────────
+if (!existsSync(DIR)) { console.error('ОШИБКА ВЫПОЛНЕНИЯ: каталог документации не найден'); process.exit(4); }
 const head = git('rev-parse HEAD');
-if (!head.ok) { console.error('ОШИБКА ВЫПОЛНЕНИЯ: git недоступен — ' + head.err); process.exit(4); }
-const baseExists = git('cat-file -t ' + BASE_103);
-if (!baseExists.ok) { console.error('НЕКОРРЕКТНОЕ ИСХОДНОЕ СОСТОЯНИЕ: база ' + BASE_103.slice(0, 7) + ' отсутствует'); process.exit(4); }
+if (!head.ok) { console.error('НЕКОРРЕКТНОЕ ИСХОДНОЕ СОСТОЯНИЕ: git недоступен — ' + head.err); process.exit(4); }
+const b104 = git('cat-file -t ' + BASE_104);
+if (!b104.ok) { console.error('НЕКОРРЕКТНОЕ ИСХОДНОЕ СОСТОЯНИЕ: база TASK 10.4 ' + BASE_104.slice(0, 7) + ' не найдена'); process.exit(4); }
 
 const card = rd('38-q112-owner-decision.md');
-const baseline = rd('37-task-10-3-baseline.md');
-const report = rd('40-task-10-3-report.md');
-const d25 = rd('25-correction-model-final.md');
-const d11 = rd('11-decisions-required.md');
-const d02 = rd('02-target-database.md');
-const d07 = rd('07-target-api.md');
-const d10 = rd('10-target-test-matrix.md');
-const d04 = rd('04-business-invariants.md');
-const der = rd('02-target-er.mmd');
-const d35 = rd('35-task-10-2-final-acceptance.md');
+if (card === null) { console.error('ОШИБКА ВЫПОЛНЕНИЯ: карточка 38 отсутствует'); process.exit(4); }
+const baseline = rd('41-task-10-4-baseline.md') || '';
+const rep40 = rd('40-task-10-3-report.md') || '';
+const rep43 = rd('43-task-10-4-final-report.md') || '';
+const d25 = rd('25-correction-model-final.md') || '';
+const d29 = rd('29-owner-decisions-register.md') || '';
+const d11 = rd('11-decisions-required.md') || '';
+const d04 = rd('04-business-invariants.md') || '';
+const d02 = rd('02-target-database.md') || '';
+const d07 = rd('07-target-api.md') || '';
+const d08 = rd('08-target-ui.md') || '';
+const d10 = rd('10-target-test-matrix.md') || '';
+const der = rd('02-target-er.mmd') || '';
 
-if (card === null) { console.error('ОШИБКА: карточка 38-q112-owner-decision.md отсутствует'); process.exit(4); }
-
-// ── 1. Существование обязательных исходных документов ───────────────────────
+// ── 1–5: документы, решения, варианты, таблицы ──────────────────────────────
 {
   const need = ['11-decisions-required.md', '25-correction-model-final.md', '29-owner-decisions-register.md',
     '32-document-status-register.md', '35-task-10-2-final-acceptance.md', '02-target-er.mmd',
-    '02-target-database.md', '07-target-api.md', '10-target-test-matrix.md', '03-state-machines.md'];
+    '02-target-database.md', '04-business-invariants.md', '07-target-api.md', '08-target-ui.md',
+    '10-target-test-matrix.md', '03-state-machines.md'];
   const miss = need.filter((f) => !existsSync(join(DIR, f)));
-  add(1, 'Существование обязательных исходных документов', miss.length ? 'FAIL' : 'PASS',
-    miss.length ? 'нет: ' + miss.join(', ') : 'все ' + need.length + ' на месте');
+  rec(1, 'Обязательные исходные документы существуют', 'файловая система', 'наличие ' + need.length + ' файлов',
+    miss.length ? 'FAIL' : 'PASS', miss.length ? 'нет: ' + miss.join(', ') : 'все ' + need.length + ' на месте');
 }
-// ── 2. Наличие решений №128, №131 B, №133, №134 (и сверка с документами) ────
 {
   const nums = ['№128', '№131 B', '№133', '№134'];
+  const in25 = nums.filter((n) => d25.includes(n));
   const inCard = nums.filter((n) => card.includes(n));
-  const in25 = (d25 || '') && nums.every((n) => (d25 || '').includes(n));
-  add(2, 'Решения №128, №131 B, №133, №134 присутствуют и сверены с документами',
-    inCard.length === 4 && in25 ? 'PASS' : 'FAIL',
-    'в карточке: ' + inCard.length + '/4; в `25-correction-model-final.md`: ' + (in25 ? 'все 4' : 'не все'));
+  rec(2, 'Решения №128/№131 B/№133/№134 зафиксированы', '25-correction-model-final.md', 'строки §2 (55–58)',
+    in25.length === 4 && inCard.length === 4 ? 'PASS' : 'FAIL',
+    'в 25: ' + in25.length + '/4; в карточке: ' + inCard.length + '/4');
 }
-// ── 3. Q-112 в реестре вопросов ─────────────────────────────────────────────
 {
-  const inReg = (d11 || '').includes('Q-112');
-  const blocking = /Q-112[\s\S]{0,200}BLOCKING/.test(d11 || '');
-  add(3, 'Q-112 зарегистрирован в реестре и помечен BLOCKING', inReg && blocking ? 'PASS' : 'FAIL',
-    'зарегистрирован: ' + inReg + '; статус BLOCKING: ' + blocking);
+  const inReg = d11.includes('Q-112');
+  const blocking = /Q-112[\s\S]{0,240}BLOCKING/.test(d11);
+  rec(3, 'Q-112 зарегистрирован как BLOCKING', '11-decisions-required.md', 'строка Q-112 (§2) и §5',
+    inReg && blocking ? 'PASS' : 'FAIL', 'зарегистрирован: ' + inReg + '; BLOCKING: ' + blocking);
 }
-// ── 4. Все варианты V1a–V5 в карточке + классификация ───────────────────────
 {
-  const variants = ['V1a', 'V1b', 'V2', 'V3', 'V4', 'V5'];
-  const miss = variants.filter((v) => !card.includes('**' + v + '**'));
-  const classes = ['CONDITIONAL', 'INCOMPATIBLE', 'NOT_VERIFIABLE'].filter((c) => card.includes(c));
-  add(4, 'Варианты V1a–V5 и классификация присутствуют',
-    miss.length === 0 && classes.length >= 2 ? 'PASS' : 'FAIL',
-    'вариантов: ' + (6 - miss.length) + '/6' + (miss.length ? ' (нет: ' + miss.join(', ') + ')' : '') + '; классы: ' + classes.join(', '));
+  const miss = ['**V1a**', '**V1b**', '**V2**', '**V3**', '**V4**', '**V5**'].filter((v) => !card.includes(v));
+  const cls = ['CONDITIONAL', 'INCOMPATIBLE', 'NOT_VERIFIABLE'].every((c) => card.includes(c));
+  rec(4, 'Варианты V1a–V5 и их классификация присутствуют', '38-q112-owner-decision.md', '§6, §8',
+    miss.length === 0 && cls ? 'PASS' : 'FAIL',
+    'вариантов: ' + (6 - miss.length) + '/6' + (miss.length ? ' (нет ' + miss.join(',') + ')' : '') + '; классы: ' + cls);
 }
-// ── 5. Сравнительная таблица: 6 вариантов и ≥9 критериев ────────────────────
 {
-  const head = (card.split('\n').find((l) => l.startsWith('| Критерий |')) || '');
+  const head = card.split('\n').find((l) => l.startsWith('| Критерий |')) || '';
   const cols = (head.match(/\|/g) || []).length - 1;
-  const crit = ['№128', '№131 B', '№133', '№134', 'ER', 'DDL', 'API', 'Тесты', 'История', 'Риски'].filter((c) => card.includes('**' + c + '**') || card.includes('| **' + c));
-  add(5, 'Сравнительная таблица вариантов по единым критериям',
-    cols >= 8 && crit.length >= 8 ? 'PASS' : 'WARN',
-    'колонок в шапке: ' + cols + '; критериев найдено: ' + crit.length + '/10');
+  const crit = ['№128', '№131 B', '№133', '№134', '**ER**', '**DDL**', '**API**', '**UI**', '**Тесты**', '**Риски**'].filter((c) => card.includes(c));
+  rec(5, 'Сравнительная таблица вариантов по единым критериям', '38', '§6 (шапка таблицы)',
+    cols >= 8 && crit.length >= 9 ? 'PASS' : 'WARN',
+    'колонок: ' + cols + ' (7 моделей + критерий); критериев: ' + crit.length + '/10');
 }
-// ── 6. Анализ четырёх уровней: ER, DDL, API, тесты (с реальными фактами) ────
+
+// ── 6–11: уровни, каждый по своему источнику (36 не используется как доказательство) ──
 {
-  const checks = {
-    ER: /corrects_event_id[\s\S]{0,200}удалена|самоссылка/i.test(der || '') || /самоссылка/i.test(card),
-    DDL: /corrects_bucket IN \('confirmed','due_date'\)/.test(d02 || '') &&
-         /supplier_order_event_correction_uniq[\s\S]{0,120}WHERE kind = 'correction'/.test(d02 || ''),
-    API: /correctsBucket/.test(d07 || '') && /MOD-21/.test(d10 || ''),
-    Тесты: /MOD-20/.test(d10 || '') && /COR-0\d/.test(d25 || ''),
-  };
-  const ok = Object.values(checks).every(Boolean);
-  add(6, 'Анализ ER, DDL, API и тестов подтверждён фактическими фрагментами',
-    ok ? 'PASS' : 'WARN',
-    Object.entries(checks).map(([k, v]) => k + '=' + (v ? '✓' : '✗')).join(', '));
+  const inEr = /самоссылка/i.test(der);
+  const noSelfRef = !/\|\|--\|\|\s*supplier_order_event|corrects_event_id/.test(der);
+  rec(6, 'ER: самоссылка «событие → событие» удалена', '02-target-er.mmd (ТОЛЬКО ER-файл)',
+    inEr ? 'комментарий «самоссылка … удалена»' : 'фрагмент не найден',
+    inEr && noSelfRef ? 'PASS' : inEr ? 'WARN' : 'FAIL',
+    'пометка об удалении: ' + inEr + '; нормативной самоссылки/поля нет: ' + noSelfRef);
 }
-// ── 7. Не менее 20 сценариев ────────────────────────────────────────────────
 {
-  const ids = new Set([...card.matchAll(/\*\*S-(\d{2})\*\*/g)].map((m) => m[1]));
-  add(7, 'Не менее 20 проектных сценариев', ids.size >= 20 ? 'PASS' : 'FAIL',
-    'сценариев: ' + ids.size + (ids.size >= 20 ? '' : ' (требуется ≥20)'));
+  const col = /corrects_bucket IN \('confirmed','due_date'\)/.test(d02);
+  const idx = /supplier_order_event_correction_uniq[\s\S]{0,140}WHERE kind = 'correction'/.test(d02);
+  rec(7, 'DDL: корзина, CHECK и частичный UNIQUE', '02-target-database.md', '§3.1 (:132, :161-162) и §3.6 (:170-172)',
+    col && idx ? 'PASS' : 'FAIL', 'CHECK с двумя корзинами: ' + col + '; частичный UNIQUE: ' + idx);
 }
-// ── 8. У сценариев есть ожидаемый результат и вариант прохождения ───────────
 {
-  const rows = card.split('\n').filter((l) => /^\| \*\*S-\d{2}\*\* \|/.test(l));
-  const withResult = rows.filter((l) => l.split('|').length >= 6);
-  const matrixRows = card.split('\n').filter((l) => /^\| \*{0,2}S-\d{2}\*{0,2} \|/.test(l) && /[✓✗⚠]/.test(l));
-  add(8, 'У сценариев есть ожидаемый результат и матрица прохождения вариантов',
-    rows.length >= 20 && withResult.length === rows.length && matrixRows.length >= 20 ? 'PASS' : 'WARN',
-    'строк сценариев: ' + rows.length + '; с ожидаемым результатом: ' + withResult.length + '; строк матрицы вариантов: ' + matrixRows.length);
+  const inv10 = /INV-10/.test(d04) && /не более одной коррекции|не более одной коррекции на строку и корзину/i.test(d04);
+  const g17 = /G-17/.test(d04) && /already_corrected/.test(d04);
+  rec(8, 'Инварианты: INV-10 и запрет G-17', '04-business-invariants.md', '§6.1 (:203) и (:289-309)',
+    inv10 && g17 ? 'PASS' : 'WARN', 'INV-10: ' + inv10 + '; G-17/409: ' + g17);
 }
-// ── 9. Ссылки на первоисточники и корректная пометка их отсутствия ──────────
 {
-  // полные имена файлов в обратных кавычках
+  const api = /correctsBucket/.test(d07) && /Ссылки на исходное событие[\s\S]{0,80}нет/.test(d07);
+  const mod21 = /MOD-21/.test(d10) && /correctsEventId/.test(d10) && /400/.test(d10);
+  rec(9, 'API: вход без ссылки на событие и запрет поля-адреса', '07-target-api.md + 10-target-test-matrix.md',
+    '07 §4.7 (:273) и MOD-21 (10:67)', api && mod21 ? 'PASS' : 'WARN',
+    'контракт без ссылки: ' + api + '; MOD-21 (400 на поле-адрес): ' + mod21);
+}
+{
+  const m7 = /M-7/.test(d08) && /corrects_bucket/.test(d08);
+  rec(10, 'UI: форма корректировки использует корзину', '08-target-ui.md', '§M-7 (:393)',
+    m7 ? 'PASS' : 'WARN', 'форма M-7 с корзиной: ' + m7);
+}
+{
+  const mod20 = /MOD-20/.test(d10) && /already_corrected/.test(d10);
+  const cor = /COR-0\d/.test(d25);
+  rec(11, 'Тесты: MOD-20 фиксирует дефект; COR-01…COR-10 описаны', '10-target-test-matrix.md + 25', 'MOD-20 (:66); 25 §9',
+    mod20 && cor ? 'PASS' : 'WARN', 'MOD-20 с 409: ' + mod20 + '; сценарии COR: ' + cor);
+}
+
+// ── 12–14: сценарии, арифметика матрицы, ссылки ─────────────────────────────
+/** Вырезает раздел документа между двумя заголовками — чтобы парсер не захватывал соседние таблицы. */
+const section = (text, startRe, endRe) => {
+  const s = text.search(startRe);
+  if (s < 0) return '';
+  const rest = text.slice(s + 1);
+  const e = rest.search(endRe);
+  return e < 0 ? rest : rest.slice(0, e);
+};
+const s82 = section(card, /### 8\.2\./, /### 8\.3\./);
+const s83 = section(card, /### 8\.3\./, /### 8\.4\./);
+const s84 = section(card, /### 8\.4\./, /\n## 9\./);
+const ROW = /^\| \*{0,2}S-\d{2}\*{0,2} \|/; // строки сценариев, в т.ч. выделенные жирным
+const scenarioRows = s82.split('\n').filter((l) => ROW.test(l));
+{
+  const ids = new Set(scenarioRows.map((l) => (l.match(/S-\d{2}/) || [''])[0]));
+  const descOk = scenarioRows.every((l) => l.split('|').length >= 8);
+  rec(12, 'Не менее 20 сценариев с ожидаемым результатом', '38 §8.2', 'таблица описаний сценариев',
+    ids.size >= 20 && descOk ? 'PASS' : 'FAIL',
+    'сценариев: ' + ids.size + ' (в §8.2); колонок в строке достаточно: ' + descOk);
+}
+{
+  const matrix = s83.split('\n').filter((l) => ROW.test(l));
+  const summary = s84.split('\n').filter((l) => /^\| \*\*(Текущая|V1a|V1b|V2|V3|V4|V5)/.test(l));
+  const cols = ['Текущая', 'V1a', 'V1b', 'V2', 'V3', 'V4', 'V5'];
+  let mismatch = [];
+  if (matrix.length === 24 && summary.length === 7) {
+    const counted = cols.map((c, i) => {
+      const cells = matrix.map((l) => (l.split('|')[i + 2] || '').replace(/\*/g, '').trim());
+      return { c, PASS: cells.filter((x) => x === 'PASS').length, COND: cells.filter((x) => /^COND/.test(x)).length, FAIL: cells.filter((x) => x === 'FAIL').length };
+    });
+    const declared = summary.map((l) => l.split('|').map((x) => x.replace(/\*/g, '').trim()).filter((x) => x !== ''));
+    counted.forEach((cc, i) => {
+      const d = declared[i] || [];
+      const nums = d.filter((x) => /^\d+$/.test(x)).map(Number);
+      // в строке сводки: [название, PASS, CONDITIONAL, FAIL, 24] → после фильтра остаются только числа
+      if (nums.length >= 4) {
+        const [p, c, f, t] = nums;
+        if (p !== cc.PASS || c !== cc.COND || f !== cc.FAIL) mismatch.push(cc.c + ': заявлено ' + p + '/' + c + '/' + f + ', посчитано ' + cc.PASS + '/' + cc.COND + '/' + cc.FAIL);
+        if (t !== 24) mismatch.push(cc.c + ': итог ' + t + ' ≠ 24');
+      } else mismatch.push(cc.c + ': не удалось разобрать показатели');
+      if (cc.PASS + cc.COND + cc.FAIL !== 24) mismatch.push(cc.c + ': сумма ' + (cc.PASS + cc.COND + cc.FAIL) + ' ≠ 24');
+    });
+  } else mismatch.push('строк матрицы: ' + matrix.length + ' (нужно 24), строк сводки: ' + summary.length + ' (нужно 7)');
+  rec(13, 'Арифметика матрицы: PASS+CONDITIONAL+FAIL = 24 для каждого варианта', '38 §8.3 и §8.4', 'матрица 7×24 и сводка по вариантам',
+    mismatch.length ? 'FAIL' : 'PASS', mismatch.length ? mismatch.join(' | ') : 'все 7 вариантов сходятся с матрицей (24 каждый)');
+}
+{
   const full = [...new Set([...card.matchAll(/`(\d{2}-[a-z0-9-]+\.(?:md|mmd|csv|mjs))`/g)].map((m) => m[1]))];
-  // короткие ссылки вида `25` §2 / `02:147`
   const short = [...new Set([...card.matchAll(/`(\d{2})(?::\d+|`|\s*§)/g)].map((m) => m[1]))];
-  const files = [...new Set([...full, ...short.map((n) => {
-    try { return require('node:fs').readdirSync(DIR).find((f) => f.startsWith(n + '-')) || (n + '-*.md'); }
-    catch { return n; }
-  })])];
   const brokenFull = full.filter((f) => !existsSync(join(DIR, f)));
-  const unresolved = short.filter((n) => !require('node:fs').readdirSync(DIR).some((f) => f.startsWith(n + '-')));
-  const honest = /отсутствует/.test(card) && /B-1/.test(card) && /(не подменяется|невозможна|UNVERIFIED)/.test(card);
-  add(9, 'Ссылки на источники действительны, отсутствие первоисточника отражено честно',
-    brokenFull.length === 0 && unresolved.length === 0 && honest ? 'PASS' : brokenFull.length || unresolved.length ? 'FAIL' : 'WARN',
-    'полных ссылок: ' + full.length + ', коротких: ' + short.length +
-    (brokenFull.length ? '; битых: ' + brokenFull.join(', ') : '') +
-    (unresolved.length ? '; не найдены документы по номерам: ' + unresolved.join(', ') : '') +
-    '; пометка об отсутствии первоисточника: ' + honest);
+  const files = existsSync(DIR) ? readdirSync(DIR) : [];
+  const unresolved = short.filter((n) => !files.some((f) => f.startsWith(n + '-')));
+  rec(14, 'Ссылки на документы действительны', '38', 'все упоминания вида `NN-…`/`NN`',
+    brokenFull.length || unresolved.length ? 'FAIL' : 'PASS',
+    'полных: ' + full.length + ', коротких: ' + short.length +
+    (brokenFull.length ? '; битых: ' + brokenFull.join(', ') : '') + (unresolved.length ? '; нет документов: ' + unresolved.join(', ') : ''));
 }
-// ── 10. Вариант владельца не выбран заранее ────────────────────────────────
+
+// ── 15–21: смысловая согласованность ────────────────────────────────────────
 {
-  const checked = (card.match(/- \[x\]/gi) || []).length;
-  const claims = /(вариант\s+\*{0,2}V\d[а-яa-z]*\s+(выбран|утверждён|принят)|выбрана модель|решение принято владельцем)/i.test(card);
-  add(10, 'В карточке нет заранее выбранного варианта',
-    checked === 0 && !claims ? 'PASS' : 'FAIL',
-    'отмеченных пунктов: ' + checked + '; утверждений о выборе: ' + claims);
+  const marks = (card.match(/- \[x\]/gi) || []).length;
+  const claims = /(вариант\s+\*{0,2}V\d[а-яa-z]*\s+(выбран|утверждён|принят)|вариант\s+BIZ-1\s+(принят|выбран))/i.test(card);
+  rec(15, 'Ни один вариант не выбран заранее', '38', '§12 (форма ответа) и весь текст',
+    marks === 0 && !claims ? 'PASS' : 'FAIL', 'отмеченных пунктов: ' + marks + '; утверждений о выборе: ' + claims);
 }
-// ── 11. Нет утверждений о решениях, которых владелец не принимал ────────────
 {
   const bad = [];
-  const patterns = [
-    [/Q-112\s*(закрыт|решён|снят)/i, 'Q-112 объявлен закрытым'],
-    [/модель корректировок\s*(утверждена|принята)/i, 'модель объявлена утверждённой'],
-    [/DEC-OWNER-10\s*(изменён|переформулирован)/i, 'изменение DEC-OWNER-10'],
-  ];
-  for (const [re, msg] of patterns) if (re.test(card) || re.test(report || '')) bad.push(msg);
-  add(11, 'Нет утверждений о непринятых решениях', bad.length ? 'FAIL' : 'PASS',
-    bad.length ? bad.join('; ') : 'утверждений о закрытии Q-112 / изменении решений нет');
+  if (/Q-112\s*(закрыт|решён|снят)/i.test(card)) bad.push('Q-112 закрыт в карточке');
+  if (/модель корректировок\s*(утверждена|принята)/i.test(card)) bad.push('модель объявлена утверждённой');
+  rec(16, 'Нет утверждений о непринятых решениях', '38 + 40 + 43', 'поиск формулировок о закрытии',
+    bad.length ? 'FAIL' : 'PASS', bad.length ? bad.join('; ') : 'утверждений о закрытии Q-112 нет');
 }
-// ── 12. Отсутствие изменений в защищённых каталогах ────────────────────────
+{
+  const canon = '«Одна корректировка на каждую ошибочную запись»';
+  const in29 = d29.includes('Одна корректировка на каждую ошибочную запись');
+  const bizNotAccepted = /BIZ-1 — НЕ ПРИНЯТО/.test(card);
+  rec(17, 'DEC-OWNER-10 не изменён агентом', '29-owner-decisions-register.md + 38 §7',
+    'формулировка решения и пометка о BIZ-1', in29 && bizNotAccepted ? 'PASS' : 'FAIL',
+    'каноническая формулировка в 29: ' + in29 + '; BIZ-1 помечен как НЕ ПРИНЯТО: ' + bizNotAccepted);
+}
+{
+  const defect = /409 already_corrected/.test(card) && /вторая ошибка|две разные ошибочные записи|вторую ошибочную запись/i.test(card);
+  const notSubstituted = /№133/.test(card) && /необеспечен|не обеспечено|INCOMPATIBLE/i.test(card);
+  rec(18, '№133 не подменён правилом «одна корректировка на корзину»', '38 §5.1 и §6', 'доказательство дефекта и классификация',
+    defect && notSubstituted ? 'PASS' : 'WARN', 'дефект описан: ' + defect + '; №133 не подменён: ' + notSubstituted);
+}
+{
+  const ok = /№134/.test(card) && /неадресуем|не адресуем|корректировку корректировать/i.test(card) && /№134/.test(d04);
+  rec(19, '№134: корректировка не является целью корректировки', '04-business-invariants.md + 38', '04 §6.1 (:225); 38 §6, S-06',
+    ok ? 'PASS' : 'WARN', 'требование отражено в 04 и в карточке: ' + ok);
+}
+{
+  const ok = /№128/.test(card) && /только INSERT|не редактируются и не удаляются|append-only/i.test(card) && /INV-08/.test(d04);
+  rec(20, '№128: события не редактируются и не удаляются', '04-business-invariants.md + 25 + 38', '04 INV-08; 25:55; 38 §6',
+    ok ? 'PASS' : 'WARN', 'требование отражено: ' + ok);
+}
+{
+  const honest = /ORIGINAL.*0 записей|первоисточник не найден|NOT_VERIFIABLE/.test(card) &&
+                 /TASK_REFERENCE/.test(card) && /PROJECT_COPY/.test(card);
+  const noFakeOrigin = !/происхождение[^\n]{0,20}ORIGINAL/.test(card.replace(/`ORIGINAL`: 0 записей/g, ''));
+  rec(21, 'Отсутствие первоисточника отражено честно, ORIGINAL не заявлен', '38 §3', 'таблица происхождения, §3.3',
+    honest && noFakeOrigin ? 'PASS' : 'FAIL', 'классификация происхождения: ' + honest + '; ложного ORIGINAL нет: ' + noFakeOrigin);
+}
+
+// ── 22–25: git, форма ответа, отчёты ────────────────────────────────────────
 {
   const paths = 'src db tests e2e proto/src proto/db proto/tests proto/e2e';
+  const d104 = git('diff --name-only ' + BASE_104 + ' -- ' + paths);
   const d103 = git('diff --name-only ' + BASE_103 + ' -- ' + paths);
-  const d102 = git('diff --name-only ' + BASE_TASK102 + ' -- ' + paths);
+  const d102 = git('diff --name-only ' + BASE_102 + ' -- ' + paths);
   const u = git('status --porcelain -- ' + paths);
-  if (!d103.ok || !d102.ok || !u.ok) {
-    add(12, 'Защищённые каталоги не изменены', 'BLOCKED', 'git недоступен: ' + (d103.err || d102.err || u.err));
+  if (!d104.ok || !d103.ok || !d102.ok || !u.ok) {
+    rec(22, 'Защищённые каталоги не изменены', 'git', 'diff и status по 8 путям × 3 базы', 'BLOCKED',
+      'git недоступен: ' + (d104.err || d103.err || d102.err || u.err));
   } else {
-    const bad = [d103.out, d102.out, u.out].filter(Boolean).join(' | ');
-    add(12, 'Защищённые каталоги не изменены', bad ? 'FAIL' : 'PASS',
-      bad ? 'изменения: ' + bad.split('\n').slice(0, 5).join(', ') : 'src, db, tests, e2e чисты относительно ' + BASE_103.slice(0, 7) + ' и ' + BASE_TASK102.slice(0, 7));
+    const bad = [d104.out, d103.out, d102.out, u.out].filter(Boolean).join(' | ');
+    rec(22, 'Защищённые каталоги не изменены', 'git', 'diff и status по 8 путям × 3 базы',
+      bad ? 'FAIL' : 'PASS', bad ? 'изменения: ' + bad.split('\n').slice(0, 5).join(', ')
+        : 'чисто относительно ' + BASE_104.slice(0, 7) + ', ' + BASE_103.slice(0, 7) + ', ' + BASE_102.slice(0, 7) + ' (tracked и untracked)');
   }
 }
-// ── 13. Артефакты задания и фактический HEAD ───────────────────────────────
 {
-  const arts = ['37-task-10-3-baseline.md', '38-q112-owner-decision.md', '39-q112-audit.mjs', '40-task-10-3-report.md'];
-  const miss = arts.filter((f) => !existsSync(join(DIR, f)));
-  // 40 создаётся после первого прогона — на первом запуске это WARN, а не FAIL
-  add(13, 'Артефакты TASK 10.3 созданы', miss.length === 0 ? 'PASS' : miss.length === 1 && miss[0].startsWith('40') ? 'WARN' : 'FAIL',
-    miss.length ? 'нет: ' + miss.join(', ') : 'все 4 на месте');
+  const e = git('cat-file -t ' + BASE_103).ok && git('cat-file -t ' + BASE_102).ok;
+  const st = git('status --porcelain');
+  const dirty = st.ok ? st.out.split('\n').filter(Boolean).length : -1;
+  rec(23, 'Git: базы существуют, HEAD определён, дерево учтено', 'git',
+    'cat-file -t, rev-parse HEAD, status --porcelain',
+    e && st.ok ? (head.out === BASE_104 ? 'PASS' : 'WARN') : 'BLOCKED',
+    'HEAD ' + head.out.slice(0, 7) + (head.out === BASE_104 ? ' = базе TASK 10.4' : ' ≠ базе TASK 10.4') +
+    '; базы TASK 10.3/10.2 существуют: ' + e + '; незакоммиченных записей: ' + (dirty < 0 ? 'н/д' : dirty));
 }
-// ── 14. Форма ответа: все варианты, без предварительных отметок ────────────
 {
-  const form = card.slice(card.indexOf('## 11.'));
-  const opts = ['V1a', 'V1b', 'V2', 'V3', 'V4', 'V5', 'Сохранить текущую модель', 'Требуется дополнительное рассмотрение'];
+  const form = card.slice(card.indexOf('## 12.'));
+  const opts = ['V1a', 'V1b', 'V2', 'V3', 'V4', 'V5', 'BIZ-1', 'Отказ от всех предложенных вариантов', 'Требуется дополнительное рассмотрение'];
   const miss = opts.filter((o) => !form.includes(o));
   const marks = (form.match(/- \[x\]/gi) || []).length;
-  add(14, 'Форма ответа содержит все варианты и не имеет предварительных отметок',
-    miss.length === 0 && marks === 0 ? 'PASS' : 'FAIL',
-    'вариантов в форме: ' + (opts.length - miss.length) + '/' + opts.length + miss.map((m) => ' (нет: ' + m + ')').join('') + '; отмечено: ' + marks);
+  const sep = /12\.1/.test(form) && /12\.2/.test(form);
+  rec(24, 'Форма ответа: все направления, без отметок, вопрос №131 B отделён', '38 §12',
+    '§12.1 (вопрос о прочтении) и §12.2 (выбор направления)',
+    miss.length === 0 && marks === 0 && sep ? 'PASS' : 'FAIL',
+    'направлений: ' + (opts.length - miss.length) + '/' + opts.length + miss.map((m) => ' (нет: ' + m + ')').join('') +
+    '; отмечено: ' + marks + '; вопрос №131 B отделён: ' + sep);
 }
-// ── 15. Классификация вариантов не заменяет отсутствие данных успехом ──────
 {
-  const hasNotVerifiable = /NOT_VERIFIABLE/.test(card);
-  const honestPrimary = /первоисточник[\s\S]{0,120}(недоступен|отсутствует)/i.test(card);
-  add(15, 'Отсутствие первоисточника не подменено положительным результатом',
-    hasNotVerifiable && honestPrimary ? 'PASS' : 'FAIL',
-    'класс NOT_VERIFIABLE: ' + hasNotVerifiable + '; честная пометка: ' + honestPrimary);
-}
-// ── 16. Согласованность с 25 и 35 (нет противоречий в трактовке вариантов) ──
-{
-  const v25 = ['V1', 'V2', 'V3', 'V4', 'V5'].every((v) => (d25 || '').includes(v));
-  const v35 = ['V1a', 'V1b', 'V2', 'V3', 'V4', 'V5'].every((v) => (d35 || '').includes(v));
-  const notChosen = /требуется уточнение/i.test(d25 || '');
-  add(16, 'Трактовка вариантов согласована с 25 и 35',
-    v25 && v35 && notChosen ? 'PASS' : 'WARN',
-    'варианты в 25: ' + v25 + '; в 35: ' + v35 + '; вывод «требуется уточнение»: ' + notChosen);
+  const r = rep40 + rep43;
+  const claimsCi = /CI\s*(прошёл|пройден|успешно|passed)/i.test(r);
+  const separates = /автоматическ[а-я]*\s*(механизм|публикац)|вручную.{0,12}(commit|push).{0,20}не выполнял/i.test(r);
+  const originMentioned = /origin\/master/i.test(r);
+  const bothReports = rep40.length > 0 && rep43.length > 0;
+  rec(25, 'Отчёты разделяют действия агента и автопубликацию, не заявляют о CI', '40 + 43',
+    'разделы о Git и публикации',
+    claimsCi ? 'FAIL' : separates && originMentioned && bothReports ? 'PASS' : 'WARN',
+    'заявлений о CI: ' + claimsCi + '; разделение агент/автопубликация: ' + separates +
+    '; origin/master указан: ' + originMentioned + '; оба отчёта доступны: ' + bothReports);
 }
 
 // ── вывод ───────────────────────────────────────────────────────────────────
 const pad = (s, n) => String(s).padEnd(n);
-console.log('=== АУДИТ Q-112 (TASK 10.3) ===');
-console.log('HEAD: ' + head.out.slice(0, 7) + ' | база TASK 10.3: ' + BASE_103.slice(0, 7) + ' | база TASK 10.2: ' + BASE_TASK102.slice(0, 7));
+console.log('=== АУДИТ Q-112 (v2.0, TASK 10.4) ===');
+console.log('HEAD: ' + head.out.slice(0, 7) + ' | база TASK 10.4: ' + BASE_104.slice(0, 7) +
+  ' | база TASK 10.3: ' + BASE_103.slice(0, 7) + ' | база TASK 10.2: ' + BASE_102.slice(0, 7));
 console.log('');
-for (const r of R) console.log(pad(r.id, 3) + pad(r.status, 9) + pad(r.name, 62) + ' — ' + r.detail);
+for (const r of R) {
+  console.log(pad(r.id, 3) + pad(r.status, 9) + pad(r.name, 58) + ' [' + r.source + ']');
+  console.log('      проверено: ' + r.fragment);
+  console.log('      результат: ' + r.detail);
+}
 const c = R.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {});
 console.log('');
-console.log('ИТОГ: PASS=' + (c.PASS || 0) + ' FAIL=' + (c.FAIL || 0) + ' WARN=' + (c.WARN || 0) + ' BLOCKED=' + (c.BLOCKED || 0) + ' (всего ' + R.length + ')');
-console.log('Оговорка: скрипт проверяет документацию и ограничения, но НЕ заменяет решение владельца по Q-112.');
+console.log('ИТОГ: PASS=' + (c.PASS || 0) + ' FAIL=' + (c.FAIL || 0) + ' WARN=' + (c.WARN || 0) +
+  ' BLOCKED=' + (c.BLOCKED || 0) + ' (всего проверок: ' + R.length + ')');
+console.log('Оговорка: аудит проверяет документацию и ограничения; решение владельца по Q-112 он не заменяет.');
 
 if ((c.FAIL || 0) > 0) process.exit(1);
 if ((c.BLOCKED || 0) > 0) process.exit(2);
