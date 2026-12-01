@@ -50,7 +50,7 @@ erDiagram
         date        due_date_old
         date        due_date_new
         text        reason
-        uuid        corrects_event_id FK "UNIQUE частично — одна коррекция"
+        text        corrects_bucket "корзина: confirmed | due_date; UNIQUE частично"
         uuid        receipt_line_id FK
         uuid        author_id
         timestamptz at
@@ -180,7 +180,8 @@ erDiagram
     line                ||--|| supplier_order_line  : "1:1 спутник (line_id UNIQUE)"
     supplier_order_line ||--o{ supplier_order_event : "1..N событий"
     supplier_order      ||--o{ supplier_order_event : "документ события"
-    supplier_order_event |o--o| supplier_order_event : "corrects_event_id"
+    %% самоссылка "событие → событие" удалена: решение №131 B (DEC-OWNER-10) —
+    %% корректировка адресуется КОРЗИНОЙ строки (corrects_bucket), а не событием
     receipt             ||--o{ receipt_line         : "1..N строк"
     receipt_line        }o--o| line                 : "line_id (NULL у излишка)"
     receipt_line        }o--o| supplier_order_line  : "привязка к строке заказа"
