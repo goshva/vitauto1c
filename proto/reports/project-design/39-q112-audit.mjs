@@ -25,6 +25,7 @@ import { dirname, join } from 'node:path';
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, '..', '..', '..');
 
+const BASE_106 = 'b78eb20adb8408ba6b6a2a1fc1df7a7bb2808ec4'; // база TASK 10.6 (содержит результаты TASK 10.5)
 const BASE_105 = '0fc64149f1f9c6137700efe27ea6ccb04ec951cf'; // база TASK 10.5 (содержит результаты TASK 10.4)
 const BASE_104 = 'b49dfd06d047d2ee1bcd88720bd4b2d2ec371d45'; // база TASK 10.4
 const BASE_103 = '1af2a2292aa84fd1ce1b126188c434db9fbe2117'; // база TASK 10.3
@@ -254,7 +255,7 @@ const scenarioRows = s82.split('\n').filter((l) => ROW.test(l));
 // ── 22–25: git, форма ответа, отчёты ────────────────────────────────────────
 {
   const paths = 'src db tests e2e proto/src proto/db proto/tests proto/e2e';
-  const diffs = [BASE_105, BASE_104, BASE_103, BASE_102].map((b) => git('diff --name-only ' + b + ' -- ' + paths));
+  const diffs = [BASE_106, BASE_105, BASE_104, BASE_103, BASE_102].map((b) => git('diff --name-only ' + b + ' -- ' + paths));
   const u = git('status --porcelain -- ' + paths);
   if (diffs.some((d) => !d.ok) || !u.ok) {
     rec(22, 'Защищённые каталоги не изменены', 'git', 'diff и status по 8 путям × 4 базы', 'BLOCKED',
@@ -267,14 +268,14 @@ const scenarioRows = s82.split('\n').filter((l) => ROW.test(l));
   }
 }
 {
-  const e = [BASE_105, BASE_104, BASE_103, BASE_102].every((b) => git('cat-file -t ' + b).ok);
+  const e = [BASE_106, BASE_105, BASE_104, BASE_103, BASE_102].every((b) => git('cat-file -t ' + b).ok);
   const st = git('status --porcelain');
   const dirty = st.ok ? st.out.split('\n').filter(Boolean).length : -1;
   rec(23, 'Git: базы существуют, HEAD определён, дерево учтено', 'git',
     'cat-file -t, rev-parse HEAD, status --porcelain',
-    e && st.ok ? (head.out === BASE_105 ? 'PASS' : 'WARN') : 'BLOCKED',
-    'HEAD ' + head.out.slice(0, 7) + (head.out === BASE_105 ? ' = базе TASK 10.5' : ' ≠ базе TASK 10.5 (' + BASE_105.slice(0, 7) + ')') +
-    '; базы TASK 10.5/10.4/10.3/10.2 существуют: ' + e + '; незакоммиченных записей: ' + (dirty < 0 ? 'н/д' : dirty));
+    e && st.ok ? (head.out === BASE_106 ? 'PASS' : 'WARN') : 'BLOCKED',
+    'HEAD ' + head.out.slice(0, 7) + (head.out === BASE_106 ? ' = базе TASK 10.6' : ' ≠ базе TASK 10.6 (' + BASE_106.slice(0, 7) + ')') +
+    '; базы 10.6/10.5/10.4/10.3/10.2 существуют: ' + e + '; незакоммиченных записей: ' + (dirty < 0 ? 'н/д' : dirty));
 }
 {
   const form = card.slice(card.indexOf('## 12.'));
@@ -301,10 +302,112 @@ const scenarioRows = s82.split('\n').filter((l) => ROW.test(l));
     '; origin/master указан: ' + originMentioned + '; оба отчёта доступны: ' + bothReports);
 }
 
+// ── 26–38: решения владельца TASK 10.6 и согласованность предложений ────────
+const d52 = rd('52-task-10-6-owner-decisions.md') || '';
+const d53 = rd('53-q112-model-reassessment.md') || '';
+const d55 = rd('55-q113-order-deletion-design.md') || '';
+const d56 = rd('56-business-decisions-compatibility.md') || '';
+const d57 = rd('57-er-ddl-proposal.md') || '';
+const d58 = rd('58-api-proposal.md') || '';
+const d59 = rd('59-ui-proposal.md') || '';
+const d60 = rd('60-correction-deletion-test-matrix.md') || '';
+const d61 = rd('61-final-correction-model.md') || '';
+const W12 = 'Прямая ссылка на любую сущность обязательна';
+const W13 = 'Как исправляется ошибочная корректировка — удалением заказа';
+
+{
+  const ok = d52.includes('DEC-OWNER-12') && d52.includes(W12) && /OWNER DECIDED/.test(d52);
+  rec(26, 'DEC-OWNER-12 зафиксировано дословно со статусом OWNER DECIDED', '52-task-10-6-owner-decisions.md', '§1–§2',
+    ok ? 'PASS' : 'FAIL', 'формулировка и статус: ' + ok);
+}
+{
+  const ok = d52.includes('DEC-OWNER-13') && d52.includes(W13) && /OWNER DECIDED/.test(d52);
+  rec(27, 'DEC-OWNER-13 зафиксировано дословно со статусом OWNER DECIDED', '52', '§1, §3',
+    ok ? 'PASS' : 'FAIL', 'формулировка и статус: ' + ok);
+}
+{
+  const in52 = d52.includes(W12) && d52.includes(W13);
+  const in38 = card.includes('DEC-OWNER-12') && card.includes('DEC-OWNER-13') && card.includes(W12);
+  rec(28, 'Формулировки владельца не искажены и продублированы в карточке', '52 + 38', '§1 и §14',
+    in52 && in38 ? 'PASS' : 'FAIL', 'в `52`: ' + in52 + '; в `38` §14: ' + in38);
+}
+{
+  const ok = /обязательн[а-я]*\s+прям[а-я]*\s+ссылк/i.test(d61) && /(NOT NULL|непуст|обязательн)/i.test(d61) && /DEC-OWNER-12/.test(d61);
+  rec(29, 'Обязательная прямая ссылка отражена в итоговой модели', '61-final-correction-model.md', 'разделы «Обязательная прямая ссылка» и «Правила создания»',
+    ok ? 'PASS' : 'FAIL', 'ссылка обязательна и непуста: ' + ok);
+}
+{
+  const banned = ['V3', 'V4', 'BIZ-1', 'корзин'];
+  const mentioned = banned.filter((b) => d53.includes(b) || d61.includes(b));
+  const incompatible = /(НЕСОВМЕСТИМ|несовместим)/i.test(d53) || /(НЕСОВМЕСТИМ|несовместим)/i.test(d61);
+  rec(30, 'Модели без адресации признаны несовместимыми (нет допустимой модели без ссылки)', '53 + 61', 'разбор вариантов',
+    incompatible && mentioned.length >= 3 ? 'PASS' : 'FAIL',
+    'упомянуты ' + mentioned.join(', ') + '; вердикт «несовместим»: ' + incompatible);
+}
+{
+  const nums = ['№128', '№133', '№134', '№136', '№137', '№138'];
+  const miss = nums.filter((n) => !d56.includes(n));
+  const verdicts = (d56.match(/СОВМЕСТИМ|КОНФЛИКТ|ТРЕБУЕТ УТОЧНЕНИЯ/gi) || []).length;
+  rec(31, 'Совместимость с №128/№133/№134/№136–138 проверена', '56-business-decisions-compatibility.md', '§2–§4',
+    miss.length === 0 && verdicts >= 8 ? 'PASS' : 'FAIL',
+    'решений упомянуто: ' + (6 - miss.length) + '/6' + (miss.length ? ' (нет ' + miss.join(',') + ')' : '') + '; вердиктов: ' + verdicts);
+}
+{
+  const ok = /DEC-OWNER-12[\s\S]{0,400}№131 B|№131 B[\s\S]{0,400}DEC-OWNER-12/.test(d52) && /K-1/.test(d56);
+  rec(32, 'Коллизия DEC-OWNER-12 ↔ №131 B зафиксирована, не разрешена самостоятельно', '52 §5 + 56 §4', 'конфликт K-1',
+    ok ? 'PASS' : 'FAIL', 'коллизия описана в обоих документах: ' + ok);
+}
+{
+  const ok = d57.length > 0 && /Текущее состояние[\s\S]{0,200}Предлагаемое состояние/.test(d57) && /Зависимость от уточнения владельца/.test(d57);
+  rec(33, 'Подготовлено ER и DDL-предложение с обязательными колонками', '57-er-ddl-proposal.md', 'таблица изменений',
+    ok ? 'PASS' : 'FAIL', 'таблица «текущее → предлагаемое → основание → влияние → миграция → риски → зависимость»: ' + ok);
+}
+{
+  const reqs = ['валидац', 'несуществующ', 'тип', 'удалён', 'ошибк'];
+  const cnt = reqs.filter((r) => new RegExp(r, 'i').test(d58)).length;
+  rec(34, 'API-предложение покрывает валидацию ссылки и работу с удалённым заказом', '58-api-proposal.md', 'обязательные требования 1–7',
+    d58.length > 0 && cnt >= 4 ? 'PASS' : 'FAIL', 'покрыто требований: ' + cnt + '/5');
+}
+{
+  const ok = d59.length > 0 && /(удал[её]нн|истори|ссылк|закрыт)/i.test(d59);
+  rec(35, 'UI-предложение описывает ссылку, историю и удалённый заказ', '59-ui-proposal.md', 'разделы UI',
+    ok ? 'PASS' : 'FAIL', 'содержательных разделов достаточно: ' + ok);
+}
+{
+  const ref = (d60.match(/REF-\d+/g) || []).length;
+  const del = (d60.match(/DEL-\d+/g) || []).length;
+  const cmp = (d60.match(/CMP-\d+/g) || []).length;
+  rec(36, 'Тестовая матрица: группы REF / DEL / CMP заполнены', '60-correction-deletion-test-matrix.md', 'три группы',
+    ref >= 8 && del >= 10 && cmp >= 6 ? 'PASS' : 'FAIL',
+    'REF=' + ref + ' (нужно ≥8), DEL=' + del + ' (≥10), CMP=' + cmp + ' (≥6)');
+}
+{
+  const secs = ['Термин', 'Принятые решения владельца', 'Объект корректировки', 'Обязательная прямая ссылка', 'Правила создания корректировки', 'Ограничения повторной корректировки', 'Обработка ошибочной корректировки', 'Удаление заказа', 'Поведение закрытого заказа', 'Сохранение истории', 'ER-модель', 'DDL-предложение', 'API-контракт', 'UI-поведение', 'Тестовые сценарии', 'Открытые вопросы', 'Ограничения реализации'];
+  const miss = secs.filter((s) => !new RegExp(s, 'i').test(d61));
+  const statuses = ['OWNER DECIDED', 'EXISTING DECISION', 'TECHNICAL PROPOSAL', 'NEEDS OWNER CLARIFICATION', 'NOT VERIFIABLE'];
+  const missSt = statuses.filter((s) => !d61.includes(s));
+  rec(37, 'Итоговая модель содержит все разделы и использует пять статусов правил', '61-final-content', 'структура и пометки',
+    miss.length === 0 && missSt.length === 0 ? 'PASS' : 'FAIL',
+    'разделов не найдено: ' + (miss.length ? miss.join(', ') : 'нет') + '; статусов не найдено: ' + (missSt.length ? missSt.join(', ') : 'нет'));
+}
+{
+  const paths = 'src db tests e2e proto/src proto/db proto/tests proto/e2e';
+  const d = git('diff --name-only ' + BASE_106 + ' -- ' + paths);
+  const u = git('status --porcelain -- ' + paths);
+  const migr = git('status --porcelain -- "**/migrations/**"');
+  if (!d.ok || !u.ok || !migr.ok) {
+    rec(38, 'Реализация отсутствует: защищённые области и миграции не изменены', 'git', 'diff, status, migrations', 'BLOCKED', 'git недоступен');
+  } else {
+    const bad = [d.out, u.out, migr.out].filter(Boolean).join(' | ');
+    rec(38, 'Реализация отсутствует: защищённые области и миграции не изменены', 'git', 'diff, status, **/migrations/**',
+      bad ? 'FAIL' : 'PASS', bad ? 'изменения: ' + bad.split('\n').slice(0, 4).join(', ') : 'чисто (tracked и untracked, включая миграции)');
+  }
+}
+
 // ── вывод ───────────────────────────────────────────────────────────────────
 const pad = (s, n) => String(s).padEnd(n);
 console.log('=== АУДИТ Q-112 (v2.0, TASK 10.4) ===');
-console.log('HEAD: ' + head.out.slice(0, 7) + ' | база TASK 10.5: ' + BASE_105.slice(0, 7) + ' | база TASK 10.4: ' + BASE_104.slice(0, 7) +
+console.log('HEAD: ' + head.out.slice(0, 7) + ' | база TASK 10.6: ' + BASE_106.slice(0, 7) + ' | база TASK 10.5: ' + BASE_105.slice(0, 7) + ' | база TASK 10.4: ' + BASE_104.slice(0, 7) +
   ' | база TASK 10.3: ' + BASE_103.slice(0, 7) + ' | база TASK 10.2: ' + BASE_102.slice(0, 7));
 console.log('');
 for (const r of R) {
