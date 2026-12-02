@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { request } from '../helpers/request.ts';
 import { resetTo, seedRefs } from '../../db/seed.ts';
 import { pool } from '../../src/db.ts';
 import { encodeSession } from '../../src/session.ts';
+import { processById } from '../../src/domain/process-map.ts';
 
 // НАЗНАЧЕНИЕ ПРОЦЕССА СТРОКЕ. Находка прогона месяца: `process_id` и `process_step`
 // писали только сиды, поэтому строка, созданная через приложение, в процессе не
@@ -144,6 +145,127 @@ describe('POST /lines/{id}/process — назначение процесса', (
     expect(r.rowCount, 'назначение не попало в журнал').toBe(1);
     expect(r.rows[0]!.new_value).toBe('happy');
     expect(r.rows[0]!.role).toBe('manager');
+  });
+});
+
+// ДВИЖЕНИЕ ПО ПРОЦЕССУ — ТОЛЬКО ВПЕРЁД (DEC-OWNER-16).
+//
+// Запрет проверяется НА СЕРВЕРЕ: `dir=prev` отклоняется валидацией схемы, а не скрытием кнопки.
+// Отказы оставляют отметки на строках, поэтому после каждого теста отметки снимаются: иначе
+// следующая проверка увидела бы чужие отмеченные строки.
+describe('forward_only — движение по процессу только вперёд (DEC-OWNER-16)', () => {
+  const LAST_HAPPY = processById('happy')!.steps.length;
+
+  beforeEach(async () => {
+    // Сдвиг действует на ВСЕ отмеченные строки: чужая отметка (из другого файла тестов)
+    // превратила бы проверку в отказ «стоят на разных шагах».
+    await pool.query(`update line_mark set marked = false where marked`);
+  });
+
+  afterEach(async () => {
+    await pool.query(`update line_mark set marked = false where marked`);
+  });
+
+  test('next на допустимом шаге проходит', async () => {
+    const line = await pasteLine('ВПЕРЁД-1');
+    await post(`/lines/${line.id}/process`, { processId: 'happy' });
+    await post(`/lines/${line.id}/mark`, { marked: true });
+
+    const moved = await post('/lines/step', { dir: 'next' });
+    expect(moved.status, JSON.stringify(moved.body)).toBe(200);
+    expect(moved.body.step).toBe(2);
+    expect((await processOf(line.id)).step).toBe(2);
+  });
+
+  test('prev отклоняется валидацией и строку не двигает', async () => {
+    const line = await pasteLine('НАЗАД-1');
+    await post(`/lines/${line.id}/process`, { processId: 'happy' });
+    await post(`/lines/${line.id}/mark`, { marked: true });
+    const before = await processOf(line.id);
+
+    const rejected = await post('/lines/step', { dir: 'prev' });
+    expect(rejected.status, JSON.stringify(rejected.body)).toBe(400);
+    expect(rejected.body.code).toBe('validation_failed');
+
+    const after = await processOf(line.id);
+    expect(after.step).toBe(before.step);
+    expect(after.status).toBe(before.status);
+  });
+
+  test('подделанный prev на последнем шаге тоже отклоняется и не двигает строку', async () => {
+    const line = await pasteLine('НАЗАД-2');
+    await post(`/lines/${line.id}/process`, { processId: 'happy' });
+    await pool.query(`update line set process_step = $2 where id = $1`, [line.id, LAST_HAPPY]);
+    await post(`/lines/${line.id}/mark`, { marked: true });
+
+    const rejected = await post('/lines/step', { dir: 'prev' });
+    expect(rejected.status).toBe(400);
+    expect(rejected.body.code).toBe('validation_failed');
+    expect((await processOf(line.id)).step).toBe(LAST_HAPPY);
+  });
+
+  test('последний шаг: вперёд нельзя', async () => {
+    const line = await pasteLine('КОНЕЦ-1');
+    await post(`/lines/${line.id}/process`, { processId: 'happy' });
+    await pool.query(`update line set process_step = $2 where id = $1`, [line.id, LAST_HAPPY]);
+    await post(`/lines/${line.id}/mark`, { marked: true });
+
+    const refused = await post('/lines/step', { dir: 'next' });
+    expect(refused.status, JSON.stringify(refused.body)).toBe(409);
+    expect(refused.body.code).toBe('at_boundary');
+    expect(String(refused.body.message)).toContain('завершён');
+    expect((await processOf(line.id)).step).toBe(LAST_HAPPY);
+  });
+
+  test('строки на разных шагах вместе не двигаются', async () => {
+    const a = await pasteLine('РАЗНЫЕ-ШАГИ-A');
+    const b = await pasteLine('РАЗНЫЕ-ШАГИ-B');
+    await post(`/lines/${a.id}/process`, { processId: 'happy' });
+    await post(`/lines/${b.id}/process`, { processId: 'happy' });
+    await pool.query(`update line set process_step = 2 where id = $1`, [b.id]);
+    await post(`/lines/${a.id}/mark`, { marked: true });
+    await post(`/lines/${b.id}/mark`, { marked: true });
+
+    const refused = await post('/lines/step', { dir: 'next' });
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe('different_steps');
+    expect((await processOf(a.id)).step).toBe(1);
+    expect((await processOf(b.id)).step).toBe(2);
+  });
+
+  test('строки разных процессов вместе не двигаются', async () => {
+    const a = await pasteLine('РАЗНЫЕ-ПРОЦ-A');
+    const b = await pasteLine('РАЗНЫЕ-ПРОЦ-B');
+    await post(`/lines/${a.id}/process`, { processId: 'happy' });
+    await post(`/lines/${b.id}/process`, { processId: 'stock' });
+    await post(`/lines/${a.id}/mark`, { marked: true });
+    await post(`/lines/${b.id}/mark`, { marked: true });
+
+    const refused = await post('/lines/step', { dir: 'next' });
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe('different_steps');
+    expect((await processOf(a.id)).p).toBe('happy');
+    expect((await processOf(b.id)).p).toBe('stock');
+    expect((await processOf(a.id)).step).toBe(1);
+    expect((await processOf(b.id)).step).toBe(1);
+  });
+
+  test('история движения сохраняется: журнал помнит прежний шаг', async () => {
+    const line = await pasteLine('ИСТОРИЯ-1');
+    await post(`/lines/${line.id}/process`, { processId: 'happy' });
+    await post(`/lines/${line.id}/mark`, { marked: true });
+    expect((await post('/lines/step', { dir: 'next' })).status).toBe(200);
+
+    // Вид действия `step` пишут ДВА места: назначение процесса (`field='process_id'`) и сдвиг
+    // шага (`field='process_step'`). История движения — именно второй, поэтому фильтр по полю.
+    const log = await pool.query<{ action: string; field: string; old_value: string; new_value: string }>(
+      `select action, field, old_value, new_value from audit_log
+        where entity = 'line' and entity_id = $1 and action = 'step' and field = 'process_step'
+        order by id desc limit 1`, [line.id]);
+    expect(log.rowCount, 'сдвиг не попал в журнал').toBe(1);
+    expect(log.rows[0]!.field).toBe('process_step');
+    expect(log.rows[0]!.old_value).toBe('1');
+    expect(log.rows[0]!.new_value).toBe('2');
   });
 });
 

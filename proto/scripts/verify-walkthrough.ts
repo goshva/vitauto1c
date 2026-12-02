@@ -3,7 +3,7 @@ import { seedRefs } from '../db/seed.ts';
 import { PROCESSES } from '../src/domain/process-map.ts';
 import { cleanArtifacts, json, mark, unmark } from './walkthrough-tools.ts';
 
-// СКВОЗНАЯ ПРОВЕРКА: ПРОЙТИ ВСЕ ПРОЦЕССЫ ВПЕРЁД И ВЕРНУТЬСЯ К НАЧАЛУ.
+// СКВОЗНАЯ ПРОВЕРКА: ПРОЙТИ ВСЕ ПРОЦЕССЫ ВПЕРЁД ДО КОНЦА.
 //
 //   bun run verify:walkthrough
 //
@@ -13,11 +13,12 @@ import { cleanArtifacts, json, mark, unmark } from './walkthrough-tools.ts';
 //
 // НА КАЖДОМ ШАГЕ СВЕРЯЕТСЯ СОСТОЯНИЕ строки с состоянием шага из карты процессов.
 //
-// ГРАНИЦЫ ПРОВЕРЯЮТСЯ ОТДЕЛЬНО: на последнем шаге «вперёд» обязано отказать, на первом —
-// «назад». Иначе проверка прошла бы по процессу и не заметила, что за его пределами
-// движения нет.
+// ГРАНИЦЫ ПРОВЕРЯЮТСЯ ОТДЕЛЬНО: на последнем шаге «вперёд» обязано отказать, а запрос с
+// `dir=prev` — отклоняться валидацией на любом шаге (DEC-OWNER-16: движение только вперёд).
+// Иначе проверка прошла бы по процессу и не заметила, что за его пределами движения нет.
 //
-// СЛЕДЫ УБИРАЮТСЯ — журнал, уведомления, отметки; строки возвращаются на первый шаг.
+// СЛЕДЫ УБИРАЮТСЯ — журнал, уведомления, отметки; строки возвращаются на первый шаг
+// (возврат к началу делает уборка напрямую в БД, а не обратным движением по API).
 
 await seedRefs();
 
@@ -37,7 +38,7 @@ if (lines.length === 0) {
   process.exit(1);
 }
 
-console.log('СКВОЗНАЯ ПРОВЕРКА: ВПЕРЁД ДО КОНЦА И НАЗАД ДО НАЧАЛА\n');
+console.log('СКВОЗНАЯ ПРОВЕРКА: ВПЕРЁД ДО КОНЦА (ДВИЖЕНИЕ НАЗАД ЗАПРЕЩЕНО)\n');
 
 const since = new Date();
 const problems: string[] = [];
@@ -94,27 +95,22 @@ for (const process of PROCESSES) {
   // ОТКАЗ ОТМЕТКУ НЕ СНЯЛ — снимаем сами: иначе она дойдёт до следующего процесса.
   await unmark(line.id);
 
-  // --- НАЗАД до первого шага ---
-  for (let n = last; n > 1; n--) {
-    await mark(line.id);
-    const r = await json('/lines/step', { dir: 'prev' });
-    if (r.status !== 200) {
-      problems.push(`процесс ${process.id}, шаг ${n}→${n - 1}: отказ ${r.status}`);
-      failed = true;
-      break;
-    }
-  }
-
-  // --- ГРАНИЦА: на первом шаге назад нельзя ---
-  const back = await statusOf(line.id);
-  if (back.step !== 1) problems.push(`процесс ${process.id}: вернулся на шаг ${back.step}, а не на 1`);
+  // --- ЗАПРЕТ ДВИЖЕНИЯ НАЗАД: dir=prev отклоняется валидацией (DEC-OWNER-16) ---
   await mark(line.id);
-  const before = await json('/lines/step', { dir: 'prev' });
-  if (before.status !== 409) problems.push(`процесс ${process.id}: с первого шага пустило назад`);
+  const backward = await json('/lines/step', { dir: 'prev' });
+  if (backward.status !== 400) {
+    problems.push(`процесс ${process.id}: запрос dir=prev принят (${backward.status}) вместо отказа 400`);
+    failed = true;
+  }
+  const afterPrev = await statusOf(line.id);
+  if (afterPrev.step !== last) {
+    problems.push(`процесс ${process.id}: запрос dir=prev сдвинул строку на шаг ${afterPrev.step}`);
+    failed = true;
+  }
   await unmark(line.id);
 
   console.log(`  ${process.id.padEnd(16)} шагов ${String(last).padStart(2)}  `
-    + `${failed ? 'С ОШИБКАМИ' : 'вперёд до конца и назад'}  ${(process.title ?? '').slice(0, 30)}`);
+    + `${failed ? 'С ОШИБКАМИ' : 'вперёд до конца, назад запрещено'}  ${(process.title ?? '').slice(0, 30)}`);
 }
 
 // --- УБОРКА СЛЕДОВ ---

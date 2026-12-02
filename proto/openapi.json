@@ -1674,6 +1674,91 @@
         }
       }
     },
+    "/supply/available": {
+      "post": {
+        "tags": [
+          "supply"
+        ],
+        "summary": "Зарезервировать доступное, недостаток вынести в дозаказ (ФТ v11)",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lineId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Итог частичного резерва",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reserved": {
+                      "type": "integer",
+                      "description": "Строк, у которых что-то ушло в резерв"
+                    },
+                    "reservedQty": {
+                      "type": "number",
+                      "description": "Сколько всего зарезервировано"
+                    },
+                    "backordered": {
+                      "type": "integer",
+                      "description": "Создано строк дозаказа"
+                    },
+                    "backorderIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Идентификаторы строк дозаказа"
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Строки, которые не удалось обработать"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "Отмеченных строк всего"
+                    }
+                  },
+                  "required": [
+                    "reserved",
+                    "reservedQty",
+                    "backordered",
+                    "backorderIds",
+                    "skipped",
+                    "total"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Нет отмеченных строк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/refs/nomenclature": {
       "get": {
         "tags": [
@@ -7656,7 +7741,7 @@
         "tags": [
           "lines"
         ],
-        "summary": "Сдвинуть отмеченные строки на соседний шаг их процесса",
+        "summary": "Сдвинуть отмеченные строки на следующий шаг их процесса",
         "requestBody": {
           "content": {
             "application/json": {
@@ -7666,10 +7751,9 @@
                   "dir": {
                     "type": "string",
                     "enum": [
-                      "next",
-                      "prev"
+                      "next"
                     ],
-                    "description": "next — на следующий шаг, prev — на предыдущий"
+                    "description": "next — на следующий шаг; движение назад запрещено (DEC-OWNER-16)"
                   }
                 },
                 "required": [
