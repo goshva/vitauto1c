@@ -56,7 +56,7 @@ export async function notifyStatus(
     const name = await db.query<{ name: string | null }>(
       `select coalesce(f.fact_name, l.internal_order_number, l.id::text) as name
          from line l left join line_fact f on f.id = l.id
-        where l.id = $1`,
+        where l.id = $1 and not l.deleted`,
       [lineId],
     );
     const title = name.rows[0]?.name ?? lineId;

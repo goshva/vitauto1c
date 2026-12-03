@@ -54,6 +54,7 @@ export async function validateReturnLines(
   const noExpense = await client.query<{ id: string }>(
     `select l.id from line l
       where l.id = any($1::uuid[])
+        and not l.deleted
         and not exists (select 1 from stock_move m
                          where m.line_id = l.id and m.kind = 'expense')`,
     [lines.map((l) => l.id)],
@@ -66,7 +67,7 @@ export async function validateReturnLines(
   // 5. Строка не должна быть включена в другой возврат. Выборка идёт под `for update`,
   //    поэтому проверка и присвоение `return_id` неразрывны.
   const busy = await client.query<{ id: string }>(
-    `select id from line where id = any($1::uuid[]) and return_id is not null`,
+    `select id from line where id = any($1::uuid[]) and not deleted and return_id is not null`,
     [lines.map((l) => l.id)],
   );
   if (busy.rowCount! > 0) {

@@ -91,7 +91,7 @@ export async function reserveAvailable(
          select customer_order_id, operation, 'new', $2, current_date,
                 nomenclature_id, customer_id, contract_id, supplier_id,
                 $3, id, urgency, territory, $4
-           from line where id = $1
+           from line where id = $1 and not deleted
           returning id`,
         [line.id, rest,
           take > 0 ? `К дозаказу: не хватило ${rest} из ${want} (частичный резерв)`

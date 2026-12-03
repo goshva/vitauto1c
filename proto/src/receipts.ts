@@ -165,7 +165,7 @@ receipts.openapi(createRoute({
       `insert into receipt (number, operation, counterparty_id, warehouse_id, zone_id, posted,
                             author_id)
        values ($1, 'purchase',
-               (select supplier_id from line where id = $2),
+               (select supplier_id from line where id = $2 and not deleted),
                '44444444-4444-4444-4444-444444444401', $3, false, $4)
        returning id`,
       // По умолчанию — ЗОНА ПРИЁМКИ: товар только что выгрузили, и раскладывать его

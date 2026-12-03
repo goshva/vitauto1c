@@ -72,15 +72,25 @@ async function loginOf(c: Context, userId: string | null): Promise<string | null
 /**
  * Записать действие.
  *
- * Никогда не бросает: см. комментарий в начале файла.
+ * По умолчанию никогда не бросает: см. комментарий в начале файла.
  *
  * `client` — соединение ТРАНЗАКЦИИ вызывающего. Если он передан, запись идёт в той же
  * транзакции, что и изменение: иначе падение между коммитом и записью журнала оставляло
  * бы изменение без следа (находка B3 аудита). Ошибку записи при этом по-прежнему нельзя
  * ронять на работу: внутри транзакции запись обёрнута в точку сохранения, и сбой журнала
  * откатывает ТОЛЬКО запись журнала, а не саму операцию.
+ *
+ * `options.strict` — исключение: сбой журнала ОТМЕНЯЕТ операцию целиком. Это нужно там,
+ * где владелец требует «нет следа — нет операции» (логическое удаление заказа: проверка
+ * R-7 проекта `68`). В строгом режиме запись идёт без точки сохранения и ошибка
+ * пробрасывается вызывающему, откатывая его транзакцию.
  */
-export async function record(c: Context, entry: AuditEntry, client?: PoolClient): Promise<void> {
+export async function record(
+  c: Context,
+  entry: AuditEntry,
+  client?: PoolClient,
+  options?: { strict?: boolean },
+): Promise<void> {
   const sql = `insert into audit_log (user_id, login, role, entity, entity_id, action,
                               field, old_value, new_value, comment, trace_id, details)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`;
@@ -101,11 +111,19 @@ export async function record(c: Context, entry: AuditEntry, client?: PoolClient)
       return;
     }
 
+    if (options?.strict) {
+      // Строгий режим: журнал — участник операции, а не свидетель.
+      await client.query(sql, params);
+      return;
+    }
+
     // Внутри чужой транзакции — через точку сохранения: сбой журнала не должен
     // обрушить транзакцию вызывающего (иначе одна неудачная запись отменила бы
     // саму операцию, и «свидетель» превратился бы в участника).
     await safeWrite(client, async () => { await client.query(sql, params); });
   } catch (e) {
+    // В строгом режиме ошибку НЕ глушим: операция обязана откатиться.
+    if (options?.strict) throw e;
     // Свидетель не должен ронять работу. Но и молчать нельзя: без этой строки сбой
     // журнала остался бы вовсе незамеченным.
     console.error(`[audit] не записано: ${(e as Error).message}`);

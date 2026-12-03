@@ -39,7 +39,7 @@ export async function checkDocAuthor(
   }
 
   const r = await pool.query<{ author_id: string | null }>(
-    `select author_id from ${table} where id = $1`,
+    `select author_id from ${table} where id = $1 and deleted_at is null`,
     [id],
   );
   if (r.rowCount === 0) return null;

@@ -26,9 +26,9 @@ export const LIST_SQL = `
             from supplier_offer o
             join counterparty cp on cp.id = o.supplier_id and cp.deleted_at is null
            where o.deleted_at is null
-             and o.nomenclature_id = (select nomenclature_id from line where id = v."id")) as offers,
+             and o.nomenclature_id = (select nomenclature_id from line where id = v."id" and not deleted)) as offers,
          (select o.id from line l join supplier_offer o on o.id = l.supplier_offer_id
-           where l.id = v."id") as "chosenOffer"
+           where l.id = v."id" and not l.deleted) as "chosenOffer"
     from line_view v
    %WHERE%
    -- Порядок задаётся номером строки, а НЕ срочностью: срочность — только метка

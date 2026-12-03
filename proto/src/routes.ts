@@ -42,6 +42,7 @@ import { staff } from './staff.ts';
 import { invoices } from './invoices.ts';
 import { invoicesFlow } from './invoices-flow.ts';
 import { supplierOrders } from './supplier-orders.ts';
+import { supplierOrdersCard } from './supplier-orders-card.ts';
 import { purchase } from './purchase.ts';
 import { supplyOptions } from './supply-options.ts';
 import { supplierOrdersFlow } from './supplier-orders-flow.ts';
@@ -155,6 +156,7 @@ export function registerRoutes(app: OpenAPIHono<AppEnv>): void {
   app.route('/', invoices);
   app.route('/', invoicesFlow);
   app.route('/', supplierOrders);
+  app.route('/', supplierOrdersCard);
   app.route('/', purchase);
   app.route('/', supplyOptions);
   app.route('/', supplierOrdersFlow);

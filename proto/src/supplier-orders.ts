@@ -65,50 +65,8 @@ supplierOrders.openapi(createRoute({
   }, 200);
 });
 
-// --- GET /supplier-orders/{id} --------------------------------------------------------
-
-supplierOrders.openapi(createRoute({
-  method: 'get',
-  path: '/supplier-orders/{id}',
-  tags: ['purchase'],
-  summary: 'Заказ поставщику со строками',
-  request: { params: z.object({ id: uuid }) },
-  responses: {
-    200: { description: 'Заказ и его строки', content: { 'application/json': { schema: z.object({
-      header: z.record(z.string(), z.unknown()),
-      lines: z.array(z.record(z.string(), z.unknown())),
-    }) } } },
-    404: { description: 'Заказ не найден' },
-  },
-}), async (c) => {
-  const { id } = c.req.valid('param');
-
-  const head = await pool.query(
-    `select s.id, s.number, s.date, s.status, s.counterparty_id, s.customer_order_id,
-            s.receipt_date, s.total, s.version, cp.name as supplier
-       from supplier_order s left join counterparty cp on cp.id = s.counterparty_id
-      where s.id = $1 and s.deleted_at is null`,
-    [id],
-  );
-  if (head.rowCount === 0) {
-    return problemResponse(c, new Problem(404, 'not_found', `Заказ поставщику ${id} не найден`));
-  }
-
-  const lines = await pool.query(
-    `select l.id, l.status, l.quantity, l.nomenclature_id, l.supplier_id,
-            n.name as nomenclature, n.article, f.fact_name
-       from line l
-       left join nomenclature n on n.id = l.nomenclature_id
-       left join line_fact f on f.id = l.id
-      where l.supplier_order_id = $1 and not l.deleted
-      order by l.id`,
-    [id],
-  );
-  return c.json({
-    header: hideColumns(roleOf(c), [head.rows[0] as Record<string, unknown>])[0] as never,
-    lines: hideColumns(roleOf(c), lines.rows) as never[],
-  }, 200);
-});
+// --- GET /supplier-orders/{id} — вынесен в `supplier-orders-card.ts` ---------------
+// (файл вышел за лимит 200 строк; там же чтение удалённого заказа по includeDeleted=1)
 
 // --- POST /supplier-orders — создание заказа ------------------------------------------
 
@@ -153,7 +111,7 @@ supplierOrders.openapi(createRoute({
 
     const seq = await client.query<{ n: string }>(
       `select (coalesce(max(nullif(regexp_replace(number, '\\D', '', 'g'), '')::bigint), 0) + 1)::text as n
-         from supplier_order where number like 'ЗП-%'`,
+         from supplier_order where number like 'ЗП-%' and deleted_at is null`,
     );
     const number = `ЗП-${String(seq.rows[0]!.n).padStart(4, '0')}`;
 
@@ -161,7 +119,7 @@ supplierOrders.openapi(createRoute({
       `insert into supplier_order (number, status, operation, counterparty_id, customer_order_id,
                                    organization_id, receipt_date, author_id)
        values ($1, 'new', 'purchase', $2,
-               (select customer_order_id from line where id = $3),
+               (select customer_order_id from line where id = $3 and not deleted),
                '55555555-5555-5555-5555-555555555501', $4, $5)
        returning id`,
       [number, supplierId ?? ready[0]!.supplier_id, ready[0]!.id, receiptDate ?? null, userIdOf(c)],

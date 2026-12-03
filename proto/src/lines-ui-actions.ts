@@ -47,7 +47,7 @@ linesUiActions.post('/ui/lines/job', async (c) => {
       `insert into supplier_order (number, operation, customer_order_id, counterparty_id, total)
        select 'ЗП-' || to_char(now(), 'YYYYMMDD-HH24MISS'), 'purchase', l.customer_order_id,
               (select id from counterparty where is_supplier and deleted_at is null limit 1), 0
-         from line l where l.id = $1`,
+         from line l where l.id = $1 and not l.deleted`,
       [take[0]!.id],
     );
   }

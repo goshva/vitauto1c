@@ -6120,7 +6120,7 @@
         "tags": [
           "purchase"
         ],
-        "summary": "Заказ поставщику со строками",
+        "summary": "Заказ поставщику со строками (удалённый — по includeDeleted=1, только чтение)",
         "parameters": [
           {
             "schema": {
@@ -6130,6 +6130,14 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "includeDeleted",
+            "in": "query"
           }
         ],
         "responses": {
@@ -6173,7 +6181,7 @@
         "tags": [
           "purchase"
         ],
-        "summary": "Удалить черновик заказа поставщику",
+        "summary": "Логически удалить заказ поставщику (черновик — как раньше; закрытый — только администратор)",
         "parameters": [
           {
             "schema": {
@@ -6199,21 +6207,28 @@
                     },
                     "released": {
                       "type": "integer"
+                    },
+                    "reservedReleased": {
+                      "type": "integer"
                     }
                   },
                   "required": [
                     "id",
-                    "released"
+                    "released",
+                    "reservedReleased"
                   ]
                 }
               }
             }
           },
+          "403": {
+            "description": "Нет права: чужой документ или закрытый заказ не у администратора"
+          },
           "404": {
             "description": "Заказ не найден"
           },
           "409": {
-            "description": "Удалять можно только черновик"
+            "description": "Статус не допускает удаления или есть поступления/отгрузки"
           }
         }
       }

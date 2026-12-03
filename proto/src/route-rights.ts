@@ -35,6 +35,10 @@ const RULES: { method: string; path: RegExp; action: Action }[] = [
   // Закупка и счета — менеджер (ТЗ 4.1).
   { method: 'POST', path: /^\/supplier-orders$/, action: 'purchase.create' },
   { method: 'POST', path: /^\/supplier-orders\/[^/]+\/(confirm|cancel|receive)$/, action: 'purchase.create' },
+  // Удаление заказа — отдельное право (`data.delete`), а не `purchase.create`:
+  // DEC-OWNER-15 требует для закрытого заказа только администратора, поэтому роль
+  // проверяется в обработчике, а маршрут обязан быть в таблице целиком.
+  { method: 'DELETE', path: /^\/supplier-orders\/[^/]+$/, action: 'data.delete' },
   { method: 'POST', path: /^\/invoices$/, action: 'invoice.manage' },
   { method: 'POST', path: /^\/invoices\/[^/]+\/transition$/, action: 'invoice.manage' },
   // Ремонт — механик (ТЗ 4.3).

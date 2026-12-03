@@ -153,8 +153,8 @@ shipments.openapi(createRoute({
       `insert into shipment (number, status, operation, counterparty_id, customer_order_id,
                              warehouse_id, zone_id, car_id, author_id)
        values ($1, 'new', 'sale',
-               (select customer_id from line where id = $2),
-               (select customer_order_id from line where id = $2),
+               (select customer_id from line where id = $2 and not deleted),
+               (select customer_order_id from line where id = $2 and not deleted),
                '44444444-4444-4444-4444-444444444401', $3, $4, $5)
        returning id`,
       [number, ready[0]!.id, zoneId ?? null, carId ?? null, userIdOf(c)],

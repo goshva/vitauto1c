@@ -1,6 +1,5 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { pool } from './db.ts';
-import { guard } from './auth.ts';
 import { Problem, problemResponse } from './problem.ts';
 import { createApi } from './api.ts';
 import { uuid } from './domain/uuid.ts';
@@ -9,29 +8,17 @@ import {
   checkSupplierOrderTransition,
   type SupplierOrderStatus,
 } from './domain/supplier-order-state.ts';
-import { checkDocAuthor } from './doc-author.ts';
-import { record } from './audit.ts';
+import { loadSupplierOrder, type OrderHead } from './supplier-orders-read.ts';
+import { deleteSupplierOrder } from './supplier-orders-delete.ts';
 
 // Движение заказа поставщику: подтвердить (P1), отменить, получить.
 // Вынесено из `supplier-orders.ts` — на группу из 5–7 операций один файл не влезает
 // (пятая группа подряд с той же закономерностью).
+//
+// Логическое удаление заказа живёт отдельно (`supplier-orders-delete.ts`): там своя
+// транзакция, освобождение резерва и строгая запись журнала.
 
 export const supplierOrdersFlow = createApi();
-
-interface OrderHead {
-  id: string;
-  number: string | null;
-  status: string;
-}
-
-export async function loadSupplierOrder(id: string): Promise<OrderHead> {
-  const r = await pool.query<OrderHead>(
-    `select id, number, status from supplier_order where id = $1 and deleted_at is null`,
-    [id],
-  );
-  if (r.rowCount === 0) throw new Problem(404, 'not_found', `Заказ поставщику ${id} не найден`);
-  return r.rows[0]!;
-}
 
 /** Переход состояния: общий обработчик для трёх операций. */
 function addTransition(
@@ -109,73 +96,23 @@ addTransition('/supplier-orders/{id}/receive', 'received',
 addTransition('/supplier-orders/{id}/cancel', 'cancelled',
   'Отменить заказ у поставщика', ['new', 'confirmed']);
 
-// --- DELETE /supplier-orders/{id} — удаление черновика --------------------------------
+// --- DELETE /supplier-orders/{id} — логическое удаление заказа -------------------------
+//
+// Сам алгоритм — в `supplier-orders-delete.ts` (транзакция, `release` резерва, строгий
+// журнал). Здесь только контракт маршрута, чтобы файл оставался в пределах лимита.
 
 supplierOrdersFlow.openapi(createRoute({
   method: 'delete',
   path: '/supplier-orders/{id}',
   tags: ['purchase'],
-  summary: 'Удалить черновик заказа поставщику',
+  summary: 'Логически удалить заказ поставщику (черновик — как раньше; закрытый — только администратор)',
   request: { params: z.object({ id: uuid }) },
   responses: {
     200: { description: 'Заказ удалён', content: { 'application/json': { schema: z.object({
-      id: uuid, released: z.number().int(),
+      id: uuid, released: z.number().int(), reservedReleased: z.number().int(),
     }) } } },
+    403: { description: 'Нет права: чужой документ или закрытый заказ не у администратора' },
     404: { description: 'Заказ не найден' },
-    409: { description: 'Удалять можно только черновик' },
+    409: { description: 'Статус не допускает удаления или есть поступления/отгрузки' },
   },
-}), async (c) => {
-  const noRight = guard(c, 'data.delete');
-  if (noRight) return problemResponse(c, noRight);
-
-  const { id } = c.req.valid('param');
-  // Право ПО АВТОРУ (БТ п. 20): «документ редактирует тот, кто его создал».
-  // После стражи права на действие: «нельзя удалять вообще» и «нельзя удалять
-  // чужое» — разные отказы, и первый обязан срабатывать первым.
-  const authorDenial = await checkDocAuthor(c, 'supplier_order', id);
-  if (authorDenial) return problemResponse(c, authorDenial);
-
-  let head: OrderHead;
-  try {
-    head = await loadSupplierOrder(id);
-  } catch (e) {
-    if (e instanceof Problem) return problemResponse(c, e);
-    throw e;
-  }
-
-  if (head.status !== 'new') {
-    return problemResponse(c, new Problem(409, 'bad_transition',
-      `Удалить можно только черновик, а заказ ${head.number} в состоянии ` +
-      `«${SUPPLIER_ORDER_STATES[head.status as SupplierOrderStatus]?.title ?? head.status}». ` +
-      'Используйте отмену — она сохраняет историю.'));
-  }
-
-  const client = await pool.connect();
-  try {
-    await client.query('begin');
-    // Строки отвязываются от заказа: закупку начнут заново.
-    const lines = await client.query(
-      `update line set supplier_order_id = null, version = version + 1, updated_at = now()
-        where supplier_order_id = $1 and not deleted`,
-      [id],
-    );
-    await client.query(
-      `update supplier_order set deleted_at = now(), version = version + 1 where id = $1`,
-      [id],
-    );
-    await client.query('commit');
-
-    // Журнал: удаление должно быть видно. `author_id` говорит, кто СОЗДАЛ;
-    // до этой правки ддокументкумент исчезал из списков бесследно.
-    await record(c, {
-      entity: 'supplier_order', entityId: id, action: 'delete',
-      comment: 'документ удалён',
-    });
-    return c.json({ id, released: lines.rowCount ?? 0 }, 200);
-  } catch (e) {
-    await client.query('rollback');
-    throw e;
-  } finally {
-    client.release();
-  }
-});
+}), async (c) => deleteSupplierOrder(c, c.req.valid('param').id));

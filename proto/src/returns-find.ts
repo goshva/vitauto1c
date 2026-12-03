@@ -37,7 +37,7 @@ async function search(q: FindQuery): Promise<FoundLine[]> {
     // `return_id` есть у строки, но НЕ в представлении. Подзапрос дешевле, чем
     // пересобирать `line_view` ради одного поля — так же сделано для вариантов
     // поставки в списке строк.
-    `not exists (select 1 from line l2 where l2.id = v."id" and l2.return_id is not null)`,
+    `not exists (select 1 from line l2 where l2.id = v."id" and not l2.deleted and l2.return_id is not null)`,
   ];
 
   const sub = (columns: string[], value: string | undefined): void => {

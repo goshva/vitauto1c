@@ -19,7 +19,7 @@ export async function snapshot(
   if (columns.length === 0) return {};
   const list = columns.map((c) => `${c}::text as "${c}"`).join(', ');
   const r = await pool.query<Record<string, string | null>>(
-    `select ${list} from line where id = $1`, [id]);
+    `select ${list} from line where id = $1 and not deleted`, [id]);
   return r.rows[0] ?? {};
 }
 
