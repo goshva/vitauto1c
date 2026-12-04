@@ -741,6 +741,224 @@ describe('TASK 10.13 · конкурентные гонки (C-1…C-8)', () => 
   });
 });
 
+// TASK 10.14 (этап A/E) — настоящие конкурентные сценарии: управляемые барьеры.
+// Порядок задаётся строковой блокировкой `select ... for update`, удерживаемой
+// тестовым соединением X; наблюдаемое состояние БД `pg_locks … granted=false`
+// подтверждает, что конкурирующий HTTP-обработчик ДОШЕЛ до ожидания блокировки,
+// а не «запущен Promise». Без sleep как единственного механизма синхронизации.
+
+describe('TASK 10.14 · конкурентные гонки с барьерами (A-1…A-5, C-4, D-3, B-2)', () => {
+  const raceWatchdogMs = 90000;
+
+  async function holdOrderLine(orderId: string) {
+    const x = await pool.connect();
+    await x.query('begin');
+    await x.query(`select id from line where supplier_order_id = $1 and not deleted for update`, [orderId]);
+    return x;
+  }
+
+  async function somebodyWaitsOnLine(): Promise<boolean> {
+    const w = await pool.query<{ n: string }>(
+      `select count(*)::text as n from pg_locks l join pg_class c on c.oid = l.relation and c.relname = 'line' where l.granted = false`);
+    return Number(w.rows[0]!.n) > 0;
+  }
+
+  test('A-1 удаление→приход: B дошёл до ожидания блокировки; после commit A приход 409 и не привязывает строку', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    await post(`/lines/${line}/mark`, { marked: true });
+
+    const receiptPromise = post('/receipts', {}, 'admin');
+    const deletePromise = del(`/supplier-orders/${order}`);
+    const x = await holdOrderLine(order);
+    try {
+      // B (приход) и A (удаление) запускаются ДО снятия блокировки X: оба встают на
+      // строковую блокировку. Порядок: launch → observe B ждёт → commit X → await обоих.
+      let seenWaiting = false;
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        if (await somebodyWaitsOnLine()) { seenWaiting = true; break; }
+      }
+      expect(seenWaiting, 'B не дошёл до ожидания блокировки строки').toBe(true);
+      // X всё ещё держит блокировку и отзывчив — блокировка не снята ранее B.
+      expect((await x.query('select 1')).rowCount).toBe(1);
+
+      // Разблокируем ДО await обоих: удаление и приход получают блокировку и перепроверяют.
+      await x.query('commit');
+    } finally {
+      x.release();
+    }
+
+    const [deleteAnswer, receipt] = await Promise.all([deletePromise, receiptPromise]);
+    expect(deleteAnswer.status).toBe(200);
+    expect(receipt.status, JSON.stringify(receipt.body)).toBe(409);
+    const dl = await lineState(line);
+    expect(dl.deleted).toBe(true);
+    expect(dl.supplier_order_id).toBeNull();
+    const bound = await pool.query<{ n: string }>(`select count(*)::text as n from line where id = $1 and receipt_id is not null`, [line]);
+    expect(Number(bound.rows[0]!.n)).toBe(0);
+    expect(await deleteAudits(order)).toBe(1);
+  }, raceWatchdogMs);
+
+  test('A-3 удаление→отгрузка: B дошёл до ожидания; 409, строка не привязана, движений нет', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    // guarded attach отгрузки принимает только SHIPPABLE-статусы («ready_to_ship»):
+    // иначе guarded-блок даже не берёт строковую блокировку и гонка не воспроизводится.
+    await pool.query(`update line set status = 'ready_to_ship' where id = $1`, [line]);
+    await post(`/lines/${line}/mark`, { marked: true });
+
+    const shipmentPromise = post('/shipments', {}, 'admin');
+    const deletePromise = del(`/supplier-orders/${order}`);
+
+    const x = await holdOrderLine(order);
+    try {
+      let seenWaiting = false;
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        if (await somebodyWaitsOnLine()) { seenWaiting = true; break; }
+      }
+      expect(seenWaiting).toBe(true);
+      expect((await x.query('select 1')).rowCount).toBe(1);
+      await x.query('commit');
+    } finally {
+      x.release();
+    }
+
+    const [deleteAnswer, shipment] = await Promise.all([deletePromise, shipmentPromise]);
+    console.log('A3: del', deleteAnswer.status, JSON.stringify(deleteAnswer.body), '| ship', shipment.status, JSON.stringify(shipment.body));
+    expect(deleteAnswer.status).toBe(200);
+    expect(shipment.status, JSON.stringify(shipment.body)).toBe(409);
+    const dl = await lineState(line);
+    expect(dl.deleted).toBe(true);
+    expect(dl.supplier_order_id).toBeNull();
+    expect(await movesOf(line)).toHaveLength(0);
+  }, raceWatchdogMs);
+
+  test('A-4 два конкурентных DELETE: 200+404, аудит 1, снимок 1, unreserve не более раза', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    await addMove(line, 'reserve', 5);
+    const movesBefore = await movesOf(line);
+
+    const [first, second] = await Promise.all([del(`/supplier-orders/${order}`), del(`/supplier-orders/${order}`)]);
+    console.log('A4: statuses', first.status, second.status, JSON.stringify(first.body), JSON.stringify(second.body));
+    expect([first.status, second.status].sort()).toEqual([200, 404]);
+    expect(await deleteAudits(order)).toBe(1);
+    expect((await compositionOf(order))).toHaveLength(1);
+    const unreserveMoves = (await movesOf(line)).filter((m) => m.kind === 'unreserve');
+    expect(unreserveMoves.length).toBe(1);
+    expect(await movesOf(line)).toHaveLength(movesBefore.length + 1);
+  });
+
+  test('A-5 два конкурентных прихода на одну строку: привязана ровно одна, второй 409, пустых документов нет', async () => {
+    const line = await orderedLine();
+    await post(`/lines/${line}/mark`, { marked: true });
+    const receiptsBefore = Number((await pool.query<{ n: string }>(`select count(*)::text as n from receipt`)).rows[0]!.n);
+
+    const [r1, r2] = await Promise.all([post('/receipts', {}, 'admin'), post('/receipts', {}, 'admin')]);
+    const statuses = new Set([r1.status, r2.status]);
+    expect(statuses.has(201), 'хотя бы один приход обязан привязаться').toBe(true);
+    expect([...statuses].every((s) => s === 201 || s === 409)).toBe(true);
+
+    const bound = await pool.query<{ n: string }>(`select count(*)::text as n from line where id = $1 and receipt_id is not null`, [line]);
+    expect(Number(bound.rows[0]!.n)).toBe(1);
+    const receiptsAfter = Number((await pool.query<{ n: string }>(`select count(*)::text as n from receipt`)).rows[0]!.n);
+    expect(receiptsAfter - receiptsBefore).toBe(1);
+  });
+
+  test('A-7 приход и отгрузка одновременно на одну строку: нет двойной привязки, ≤1 документ-победитель', async () => {
+    const line = await orderedLine();
+    await post(`/lines/${line}/mark`, { marked: true });
+
+    const [receipt, shipment] = await Promise.all([post('/receipts', {}, 'admin'), post('/shipments', {}, 'admin')]);
+    const statuses = new Set([receipt.status, shipment.status]);
+    expect([...statuses].every((s) => s === 201 || s === 409)).toBe(true);
+
+    const both = await pool.query<{ n: string }>(
+      `select count(*)::text as n from line where id = $1 and receipt_id is not null and shipment_doc_id is not null`, [line]);
+    expect(Number(both.rows[0]!.n)).toBe(0);
+    expect([...statuses].filter((s) => s === 201).length).toBeLessThanOrEqual(1);
+  });
+
+  test('D-3 остаточный риск из отчёта 73: приход ПОСЛЕ фиксации удаления невозможен', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    expect((await del(`/supplier-orders/${order}`)).status).toBe(200);
+
+    const receipt = await post('/receipts', {}, 'admin');
+    expect([404, 409].includes(receipt.status), JSON.stringify(receipt.body)).toBe(true);
+    const bound = await pool.query<{ n: string }>(`select count(*)::text as n from line where id = $1 and receipt_id is not null`, [line]);
+    expect(Number(bound.rows[0]!.n)).toBe(0);
+    expect((await compositionOf(order))).toHaveLength(1);
+    expect(await deleteAudits(order)).toBe(1);
+  });
+
+  test('B-2 инварианты ссылочной целостности и пустых документов', async () => {
+    const orphanR = await pool.query<{ n: string }>(`select count(*)::text as n from line l left join receipt r on r.id = l.receipt_id where l.receipt_id is not null and r.id is null`);
+    expect(Number(orphanR.rows[0]!.n)).toBe(0);
+    const orphanS = await pool.query<{ n: string }>(`select count(*)::text as n from line l left join shipment s on s.id = l.shipment_doc_id where l.shipment_doc_id is not null and s.id is null`);
+    expect(Number(orphanS.rows[0]!.n)).toBe(0);
+    const doubleBound = await pool.query<{ n: string }>(`select count(*)::text as n from line where receipt_id is not null and shipment_doc_id is not null`);
+    expect(Number(doubleBound.rows[0]!.n)).toBe(0);
+    const deletedBound = await pool.query<{ n: string }>(`select count(*)::text as n from line where deleted and (receipt_id is not null or shipment_doc_id is not null)`);
+    expect(Number(deletedBound.rows[0]!.n)).toBe(0);
+    const emptyDocs = await pool.query<{ n: string }>(
+      `select ((select count(*) from receipt r where not exists (select 1 from line l where l.receipt_id = r.id and not l.deleted))
+              + (select count(*) from shipment s where not exists (select 1 from line l where l.shipment_doc_id = s.id and not l.deleted)))::text as n`);
+    expect(Number(emptyDocs.rows[0]!.n)).toBe(0);
+  });
+
+  test('O-1 снимок переживает «перезапуск» (повторное чтение из audit_log), справочник не переписывает историю', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    await pool.query(`update line_fact set fact_name = 'имя-до-удаления' where id = $1`, [line]);
+    expect((await del(`/supplier-orders/${order}`)).status).toBe(200);
+
+    const row = await pool.query<{ details: string }>(
+      `select details::text from audit_log where entity = 'supplier_order' and entity_id = $1 and action = 'delete'
+       order by at desc, id desc limit 1`, [order]);
+    expect(row.rowCount).toBe(1);
+    const parsed = JSON.parse(row.rows[0]!.details) as { lines: Array<Record<string, unknown>> };
+    expect(parsed.lines.length).toBe(1);
+    expect(parsed.lines[0]!.factName).toBe('имя-до-удаления');
+
+    await pool.query(`update nomenclature set name = 'НОВОЕ-ИМЯ-ПОСЛЕ' where id = (select nomenclature_id from line where id = $1)`, [line]);
+    const card = await json(`/supplier-orders/${order}?includeDeleted=1`);
+    expect(card.status).toBe(200);
+    expect((card.body as Record<string, unknown>).historyIntegrity).toBe('preserved');
+    const cardLines = card.body.lines as Array<Record<string, unknown>>;
+    expect(cardLines.length).toBe(1);
+    expect(cardLines[0]!.factName).toBe('имя-до-удаления');
+    expect(cardLines[0]!.nomenclatureName).not.toBe('НОВОЕ-ИМЯ-ПОСЛЕ');
+  });
+
+  test('сбой снимка (line_fact временно переименован) через реальный маршрут — полный rollback', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    await addMove(line, 'reserve', 4);
+    const movesBefore = await movesOf(line);
+
+    let status = 0;
+    try {
+      await pool.query(`alter table line_fact rename to line_fact_o14`);
+      status = (await del(`/supplier-orders/${order}`)).status;
+    } finally {
+      await pool.query(`alter table line_fact_o14 rename to line_fact`);
+    }
+    expect(status, 'удаление не должно фиксироваться без записи истории').toBe(500);
+    const o = await orderState(order);
+    expect(o.deleted_at).toBeNull();
+    const l = await lineState(line);
+    expect(l.deleted).toBe(false);
+    expect(l.supplier_order_id).toBe(order);
+    expect(await heldOf(line)).toBe(4);
+    expect(await movesOf(line)).toEqual(movesBefore);
+    expect(await deleteAudits(order)).toBe(0);
+    expect((await compositionOf(order))).toHaveLength(0);
+  });
+});
+
 describe('TASK 10.13 · целостность истории O-1 (три состояния, полнота снимка)', () => {
   test('действующий заказ — historyIntegrity отсутствует (обычная карточка)', async () => {
     const line = await orderedLine();

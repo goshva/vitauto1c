@@ -6,7 +6,7 @@ import { uuid } from './domain/uuid.ts';
 import { SHIPMENT_STATUSES } from './domain/shipment-state.ts';
 import { userIdOf } from './auth.ts';
 import { record } from './audit.ts';
-import { guardedShipmentCandidates } from './receipts-attach.ts';
+import { lockShipmentCandidateLines, attachShipmentId } from './receipts-attach.ts';
 
 // Отгрузка: список, карточка и создание (3 операции).
 //
@@ -15,6 +15,11 @@ import { guardedShipmentCandidates } from './receipts-attach.ts';
 //
 // Связь со строками уже есть: `line.shipment_doc_id` — столбец из карты §4.2 (метка L).
 // Отдельная таблица строк отгрузки, как в legacy (`doc.shipment_item`), не нужна.
+//
+// Анти-гонка (TASK 10.13-B, порядок B1): отмеченные строки БЛОКИРУЮТСЯ и перепроверяются
+// ВНУТРИ транзакции ДО вставки заголовка; заголовок вставляется ПОСЛЕ повторной проверки
+// (0 строк → rollback, пустая отгрузка невозможна); привязка `line.shipment_doc_id` идёт
+// к уже существующему заголовку.
 
 export const shipments = createApi();
 
@@ -131,25 +136,16 @@ shipments.openapi(createRoute({
       order by l.order_date, l.id`,
   );
 
-  const ready = marked.rows.filter((l) => SHIPPABLE.includes(l.status));
-  if (ready.length === 0) {
-    const why = marked.rowCount === 0
-      ? 'Нет отмеченных строк.'
-      : `Отмеченные строки не готовы к отгрузке (статусы: ${[...new Set(marked.rows.map((l) => l.status))].join(', ')}).`;
-    return problemResponse(c, new Problem(409, 'nothing_marked',
-      `${why} К отгрузке годны: ${SHIPPABLE.join(', ')}.`));
-  }
-
   const client = await pool.connect();
   try {
     await client.query('begin');
 
     const shipmentId = crypto.randomUUID();
-    const guarded = await guardedShipmentCandidates(client, SHIPPABLE, shipmentId);
 
-    // Пустая отгрузка невозможна: ни одна строка не прошла повторную проверку —
-    // документ не создаётся.
-    if (guarded.attachedIds.length === 0) {
+    // Блокировка кандидатов + повторная проверка ДО заголовка: 0 строк → rollback
+    // до вставки документа (анти-пустая-отгрузка, TASK 10.13-A2/B1).
+    const locked = await lockShipmentCandidateLines(client, SHIPPABLE);
+    if (locked.ids.length === 0) {
       await client.query('rollback');
       const why = marked.rowCount === 0
         ? 'Нет отмеченных строк.'
@@ -164,6 +160,7 @@ shipments.openapi(createRoute({
     );
     const number = `ОТ-${String(seq.rows[0]!.n).padStart(4, '0')}`;
 
+    // Заголовок ПОСЛЕ проверки и ДО привязки: `line.shipment_doc_id` ссылается на существующий.
     const head = await client.query<{ id: string }>(
       `insert into shipment (id, number, status, operation, counterparty_id, customer_order_id,
                              warehouse_id, zone_id, car_id, author_id)
@@ -172,11 +169,17 @@ shipments.openapi(createRoute({
                (select customer_order_id from line where id = $3 and not deleted),
                '44444444-4444-4444-4444-444444444401', $4, $5, $6)
        returning id`,
-      [shipmentId, number, guarded.attachedIds[0] ?? null, zoneId ?? null, carId ?? null, userIdOf(c)],
+      [shipmentId, number, locked.ids[0] ?? null, zoneId ?? null, carId ?? null, userIdOf(c)],
     );
     const savedShipmentId = head.rows[0]!.id;
 
-    for (const id of guarded.attachedIds) {
+    const attached = await attachShipmentId(client, locked.ids, shipmentId);
+    if (attached === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'nothing_marked', 'Ни одна строка не прошла повторную проверку после вставки заголовка.'));
+    }
+
+    for (const id of locked.ids.slice(0, attached)) {
       await client.query(`update line_mark set marked = false where id = $1`, [id]);
     }
 
@@ -184,7 +187,7 @@ shipments.openapi(createRoute({
     const skipped = marked.rows.filter((l) => !SHIPPABLE.includes(l.status))
       .map((l) => `${l.name}: из статуса «${l.status}» отгрузка не создаётся`);
     await record(c, { entity: 'shipment', entityId: savedShipmentId, action: 'create', newValue: number });
-    return c.json({ id: savedShipmentId, number, lines: guarded.attachedIds.length, skipped }, 201);
+    return c.json({ id: savedShipmentId, number, lines: attached, skipped }, 201);
   } catch (e) {
     await client.query('rollback');
     throw e;
