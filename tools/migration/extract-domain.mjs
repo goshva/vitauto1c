@@ -45,12 +45,18 @@ function evaluate(src, names, decl = 'var', seed = {}) {
   return Object.fromEntries(names.map(n => [n, ctx[n]]));
 }
 
+/* TASK 10.15-F: column-codes.js у корня не хранится (коды колонок — из index.html,
+ * process.html и pwa/src/odata/matrix.json — единственного реального источника масок).
+ * Старый codesSrc давал ENOENT и валил извлечение модели.
+ * Пустой файл-костыль не создаём (§F). Когда файл вернётся в корень — подхватится. */
+const codesFile = path.join(ROOT, 'column-codes.js');
+const codesSrc = fs.existsSync(codesFile) ? fs.readFileSync(codesFile, 'utf8') : '(() => ({}))();';
 const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 export function build() {
   const files = {
     index: read('index.html'), process: read('process.html'), matrix: read('pwa/src/odata/matrix.json'),
-    backend: read('pwa/src/odata/backend.js'), lines: read('pwa/src/views/LinesView.vue'), codes: read('column-codes.js'),
+    backend: read('pwa/src/odata/backend.js'), lines: read('pwa/src/views/LinesView.vue'), codes: codesSrc,
     mapping: read('pwa/src/odata/mapping.js')
   };
   const idx = evaluate(files.index, ['ROLES', 'STATUSES', 'COLUMNS', 'DIRECTORIES', 'VEHICLE_FILL', 'NOMENCLATURE_KEYS', 'FIELD_RULES', 'EARLY_STATUSES', 'ROLE_PROFILES']);

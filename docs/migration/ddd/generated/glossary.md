@@ -11,7 +11,7 @@
 | `manager` | Менеджер | Менеджер | M1, M2, M2a, M3, M4, M7, M8, M9, M10, M11, M12, M13, M15, M16, M17, M18, M19 |
 | `storekeeper` | Кладовщик / Сборщик | Кладовщик | K1, K2, K3, K5, K6, K7, K8, K9 |
 | `chief_mechanic` | Главный механик | ГлавныйМеханик | G1, G2, G3, G4, G5, G7, G8, G9 |
-| `admin` | Администратор | Администратор | A1, A2, A3, A5, A0 |
+| `admin` | Администратор | Администратор | A1, A2, A3, A5, A0, MOV |
 | `supplier` | Поставщик | Поставщик | P1, P2, P3 |
 | `client` | Клиент | Клиент | N1, N2a, N3, N4 |
 | `supply` | Снабжение | Снабжение | нет (роль только матрицы PWA) |
@@ -97,6 +97,7 @@
 | С7 | `delivery_term` | Срок поставки | receipt | СрокПоставки | `deliveryTerm` | `delivery_term` | date | да |
 | Т1 | `comment` | Комментарий | comment | КомментарийКСтроке | `comment` | `comment` | text | да |
 | Т2 | `comment_2` | Комментарий 2 | comment | КомментарийКСтроке2 | `comment2` | `comment2` | text | да |
+| Т3 | `extra_flag` | Доп. признак (AD) | comment | ДопПризнак |  |  | checkbox | да |
 
 ## Зоны склада (process.html)
 

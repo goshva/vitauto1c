@@ -51,3 +51,4 @@
 | G7 Контроль документов | chief_mechanic | shipping | Line | ControlDocuments | PATCH /lines/{id} {field: ДокументПодписанОригинал} | DocumentsControlled |  | нет | 12 | T-G7 |
 | G8 Неопознанная позиция | chief_mechanic | notifications | Notice | NotifyUnidentified | policy: ItemUnidentified → Notice | NoticeCreated | chief_mechanic | нет | 7 | T-G8 |
 | G9 Печать комплекта документов и выдача авто | chief_mechanic | workshop | WorkOrder | PrintWorkOrderAndRelease | POST /print {kind: work_order_set}; POST /lines/transition {to: closed} | CarReleased, PrintFormRendered, LineStatusChanged |  | нет | 12 | T-G9, S-car_repair_in |
+| MOV Колонки движения | admin |  |  |  |  |  |  | частично |  |  |

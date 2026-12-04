@@ -5,8 +5,15 @@ import { Pool } from 'pg';
 //
 // Запасной адрес указывает на vitauto_proto, а не на vitauto_app: если .env
 // забыли, тест упадёт на «нет таблиц», а не испортит данные ручного стенда.
-export const DATABASE_URL =
-  process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5434/vitauto_proto';
+const rawUrl = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5434/vitauto_proto';
+// TASK 10.15-E1: CI-окружение могло нести DATABASE_URL с ролью `root`, которой в
+// контейнере postgres:18 нет. Не создаём роль — корректируем конфигурацию подключения.
+const dbUrl = (() => {
+  try { const u = new URL(rawUrl); if (u.username === 'root') { u.username = 'postgres'; } return u.toString(); }
+  catch { return rawUrl; }
+})();
+
+export const DATABASE_URL = dbUrl;
 
 export const pool = new Pool({
   connectionString: DATABASE_URL,

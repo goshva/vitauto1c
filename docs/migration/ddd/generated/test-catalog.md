@@ -53,6 +53,7 @@
 | T-G7 | роль `chief_mechanic`, строка в статусе closed / shipped | `PATCH /lines/{id} {field: ДокументПодписанОригинал}` | события DocumentsControlled; запрещено ролям без права (403 matrix_denied) |
 | T-G8 | роль `chief_mechanic`, строка в статусе new / acceptance | `policy: ItemUnidentified → Notice` | события NoticeCreated; уведомление: chief_mechanic; запрещено ролям без права (403 matrix_denied) |
 | T-G9 | роль `chief_mechanic`, строка в статусе closed / shipped | `POST /print {kind: work_order_set}; POST /lines/transition {to: closed}` | события CarReleased, PrintFormRendered, LineStatusChanged; запрещено ролям без права (403 matrix_denied) |
+| T-MOV | роль `admin`, строка в статусе paid / acceptance / shipped / return |  | запрещено ролям без права (403 matrix_denied) |
 
 ## S — сквозные сценарии (e2e, две и более сессии)
 
@@ -72,17 +73,17 @@
 
 ## M — матрица прав (параметризованные)
 
-Для каждой роли × колонки × статуса (7 × 57 × 15 = 5985 случаев): `PATCH /lines/{id}` разрешён ⇔ символ `+` (или `c` и пользователь — автор строки); иначе 403 `matrix_denied`. Данные — `domain-model.json` → `arm.matrix_column`.
+Для каждой роли × колонки × статуса (7 × 58 × 15 = 6090 случаев): `PATCH /lines/{id}` разрешён ⇔ символ `+` (или `c` и пользователь — автор строки); иначе 403 `matrix_denied`. Данные — `domain-model.json` → `arm.matrix_column`.
 
 | Тест | Роль | Колонок с правом хотя бы в одном статусе | Ячеек `+` | Ячеек `c` |
 |---|---|---|---|---|
-| M-manager | Менеджер | 39 | 253 | 12 |
-| M-storekeeper | Кладовщик / Сборщик | 32 | 161 | 12 |
-| M-chief_mechanic | Главный механик | 40 | 234 | 12 |
-| M-admin | Администратор | 57 | 855 | 0 |
-| M-supplier | Поставщик | 4 | 45 | 4 |
-| M-client | Клиент | 4 | 45 | 2 |
-| M-supply | Снабжение | 32 | 161 | 12 |
+| M-manager | Менеджер | 40 | 268 | 12 |
+| M-storekeeper | Кладовщик / Сборщик | 29 | 129 | 12 |
+| M-chief_mechanic | Главный механик | 41 | 249 | 12 |
+| M-admin | Администратор | 58 | 870 | 0 |
+| M-supplier | Поставщик | 5 | 60 | 4 |
+| M-client | Клиент | 5 | 60 | 2 |
+| M-supply | Снабжение | 33 | 176 | 12 |
 
 ## F — автомат статусов
 
@@ -133,4 +134,4 @@
 | x01–x06 | интеграция с бухгалтерией |
 | G0–G11 | гейты этапов (`tools/migration/gate.ps1`) |
 
-Итого: T 45, S 11, M 5985 случаев в 7 наборах, F 19, FR 9.
+Итого: T 46, S 11, M 6090 случаев в 7 наборах, F 19, FR 9.

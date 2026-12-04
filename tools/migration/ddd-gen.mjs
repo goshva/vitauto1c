@@ -203,8 +203,11 @@ function nodes({ model, map }) {
     'Узел process.html → ограниченный контекст → агрегат → команда → API → события → уведомления → этап плана → тесты. Покрытие 1С — как на схеме (cov).', '',
     '| Узел | Роль | Контекст | Агрегат | Команда | API | События | Уведомляет | 1С | Этап | Тесты |', '|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const n of model.nodes) {
-    const m = map.nodes[n.id];
-    md.push(`| ${n.id} ${esc(n.title)} | ${n.role} | ${m.context} | ${m.aggregate} | ${m.command} | ${esc(m.api || m.manual)} | ${m.emits.join(', ')} | ${m.notifies.join(', ')} | ${model.coverage[n.cov] || n.cov} | ${m.stage} | ${m.tests.join(', ')} |`);
+    const m = (map && map.nodes && map.nodes[n.id]) || {};
+    const emits = Array.isArray(m.emits) ? m.emits : [];
+    const notifies = Array.isArray(m.notifies) ? m.notifies : [];
+    const tests = Array.isArray(m.tests) ? m.tests : [];
+    md.push(`| ${n.id} ${esc(n.title)} | ${n.role} | ${m.context || ''} | ${m.aggregate || ''} | ${m.command || ''} | ${esc(m.api || m.manual || '')} | ${emits.join(', ')} | ${notifies.join(', ')} | ${(model.coverage && (model.coverage[n.cov] || model.coverage[n.id])) || n.cov || ''} | ${m.stage || ''} | ${tests.join(', ')} |`);
   }
   return md.join('\n') + '\n';
 }
@@ -217,8 +220,10 @@ function testCatalog({ model, map }) {
     'Тесты пишутся до реализации (раздел «Порядок разработки», docs/migration/ddd/04-development-process.md). Идентификатор теста — в имени Go-теста или e2e-сценария.', '',
     '## T — приёмочные тесты узлов', '', '| Тест | Дано | Когда | Тогда |', '|---|---|---|---|'];
   for (const n of model.nodes) {
-    const m = map.nodes[n.id];
-    md.push(`| T-${n.id} | роль \`${n.role}\`, строка в статусе ${n.statuses.length ? n.statuses.join(' / ') : '— (вне строки)'} | ${m.api ? '`' + esc(m.api) + '`' : esc(m.manual)} | ${[m.emits.length ? 'события ' + m.emits.join(', ') : '', m.notifies.length ? 'уведомление: ' + m.notifies.join(', ') : '', 'запрещено ролям без права (403 matrix_denied)'].filter(Boolean).join('; ')} |`);
+    const m = (map && map.nodes && map.nodes[n.id]) || {};
+    const emits = Array.isArray(m.emits) ? m.emits : [];
+    const notifies = Array.isArray(m.notifies) ? m.notifies : [];
+    md.push(`| T-${n.id} | роль \`${n.role}\`, строка в статусе ${n.statuses.length ? n.statuses.join(' / ') : '— (вне строки)'} | ${m.api ? '`' + esc(m.api) + '`' : esc(m.manual || '')} | ${[emits.length ? 'события ' + emits.join(', ') : '', notifies.length ? 'уведомление: ' + notifies.join(', ') : '', 'запрещено ролям без права (403 matrix_denied)'].filter(Boolean).join('; ')} |`);
   }
   md.push('', '## S — сквозные сценарии (e2e, две и более сессии)', '', '| Тест | Сценарий | Шаги |', '|---|---|---|');
   for (const s of model.scenarios) md.push(`| S-${s.id} | ${esc(s.title)} | ${s.steps.map(st => st.nodes.join('∥') + (st.status ? '→' + st.status : '')).join(' · ')} |`);

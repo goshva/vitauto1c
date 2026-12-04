@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "sources": {
-  "index.html": "141b713c3da77a98",
-  "process.html": "f94280e06023bafa",
-  "pwa/src/odata/matrix.json": "4cee91c7fb2b5edf",
-  "pwa/src/odata/backend.js": "0ac8cead7888aba0",
-  "pwa/src/views/LinesView.vue": "b8dfbcec32a4ccb9",
-  "column-codes.js": "ec061114387c8406",
+  "index.html": "e6831793a29017c4",
+  "process.html": "0242457be6a812db",
+  "pwa/src/odata/matrix.json": "166d562d843cb62b",
+  "pwa/src/odata/backend.js": "3a0b13c6b9afe1da",
+  "pwa/src/views/LinesView.vue": "d1c0172ee3eacda6",
+  "column-codes.js": "74b6724c47f392fc",
   "pwa/src/odata/mapping.js": "cf5d7413afc19131"
  },
  "roles": [
@@ -77,7 +77,8 @@
     "A2",
     "A3",
     "A5",
-    "A0"
+    "A0",
+    "MOV"
    ]
   },
   {
@@ -252,159 +253,7 @@
   "return",
   "closed"
  ],
- "columnGroups": [
-  {
-   "code": "A",
-   "letter": "А",
-   "title": "Служебные",
-   "parent": null,
-   "columns": [
-    "cell_select",
-    "row_number",
-    "doc_signed_original"
-   ]
-  },
-  {
-   "code": "B",
-   "letter": "В",
-   "title": "Заказ и отгрузка",
-   "parent": null,
-   "columns": [
-    "shipment_date",
-    "shipment_number",
-    "order_date",
-    "order_internal_number",
-    "order_client_number",
-    "customer",
-    "contract",
-    "service_type",
-    "assembly_sent_date"
-   ]
-  },
-  {
-   "code": "C",
-   "letter": "Е–К",
-   "title": "Факт (заявка клиента)",
-   "parent": null,
-   "columns": []
-  },
-  {
-   "code": "C1",
-   "letter": "Е",
-   "title": "Автомобиль / агрегат",
-   "parent": "C",
-   "columns": [
-    "brand_fact",
-    "model_fact",
-    "aggregate_fact",
-    "gosnomer_fact",
-    "grz_fact",
-    "vin_fact",
-    "engine_fact"
-   ]
-  },
-  {
-   "code": "C2",
-   "letter": "К",
-   "title": "Позиция (факт)",
-   "parent": "C",
-   "columns": [
-    "urgency_fact",
-    "vehicle_plate_fact",
-    "territory_fact",
-    "name_fact",
-    "article_fact",
-    "qty_fact",
-    "unit_fact"
-   ]
-  },
-  {
-   "code": "D",
-   "letter": "М",
-   "title": "Номенклатура",
-   "parent": null,
-   "columns": [
-    "name",
-    "article",
-    "code_aa",
-    "unit"
-   ]
-  },
-  {
-   "code": "E",
-   "letter": "Н",
-   "title": "Склад и статус",
-   "parent": null,
-   "columns": [
-    "qty",
-    "stock_qty",
-    "reserve_qty",
-    "ordered_in_transit_qty",
-    "batch_fifo",
-    "line_status",
-    "stock_cell"
-   ]
-  },
-  {
-   "code": "F",
-   "letter": "О–Р",
-   "title": "Цены и оплата",
-   "parent": null,
-   "columns": []
-  },
-  {
-   "code": "F1",
-   "letter": "О",
-   "title": "Себестоимость и оплата",
-   "parent": "F",
-   "columns": [
-    "price",
-    "sum",
-    "payment_form",
-    "rrc",
-    "paid_status",
-    "invoice_number",
-    "invoice_date"
-   ]
-  },
-  {
-   "code": "F2",
-   "letter": "Р",
-   "title": "Продажа",
-   "parent": "F",
-   "columns": [
-    "qty_norm_hours_client",
-    "coefficient",
-    "extra_field_1",
-    "extra_field_2"
-   ]
-  },
-  {
-   "code": "G",
-   "letter": "С",
-   "title": "Поступление от поставщика",
-   "parent": null,
-   "columns": [
-    "supplier",
-    "receipt_date",
-    "upd_date",
-    "upd_number",
-    "supplier_ship_territory",
-    "supplier_order_date",
-    "delivery_term"
-   ]
-  },
-  {
-   "code": "H",
-   "letter": "Т",
-   "title": "Комментарий",
-   "parent": null,
-   "columns": [
-    "comment",
-    "comment_2"
-   ]
-  }
- ],
+ "columnGroups": [],
  "columns": [
   {
    "id": "cell_select",
@@ -974,6 +823,16 @@
    "field": "КомментарийКСтроке2",
    "api": "comment2",
    "dataType": "text",
+   "writable": true
+  },
+  {
+   "id": "extra_flag",
+   "title": "Доп. признак (AD)",
+   "group": "comment",
+   "code": "Т3",
+   "field": "ДопПризнак",
+   "api": null,
+   "dataType": "checkbox",
    "writable": true
   }
  ],
@@ -1592,7 +1451,8 @@
     "supplier_order_date": "...............",
     "delivery_term": "+++++++++......",
     "comment": "+++++++++++++++",
-    "comment_2": "+++++++++++++++"
+    "comment_2": "+++++++++++++++",
+    "extra_flag": "+++++++++++++++"
    },
    "storekeeper": {
     "cell_select": "cc.....cccccccc",
@@ -1633,13 +1493,13 @@
     "batch_fifo": "++++++++++++...",
     "line_status": "...............",
     "stock_cell": ".......++......",
-    "price": ".......++......",
+    "price": "...............",
     "sum": "...............",
     "payment_form": "++++...++......",
     "rrc": "...............",
-    "paid_status": "+++++++++++++++",
-    "invoice_number": "+++++++++++++++",
-    "invoice_date": "+++++++++++++++",
+    "paid_status": "...............",
+    "invoice_number": "...............",
+    "invoice_date": "...............",
     "coefficient": "...............",
     "extra_field_1": "...............",
     "extra_field_2": "...............",
@@ -1651,7 +1511,8 @@
     "supplier_order_date": "...............",
     "delivery_term": ".......++......",
     "comment": "+++++++++++++++",
-    "comment_2": "+++++++++++++++"
+    "comment_2": "+++++++++++++++",
+    "extra_flag": "+++++++++++++++"
    },
    "chief_mechanic": {
     "cell_select": "ccccccc..c...cc",
@@ -1710,7 +1571,8 @@
     "supplier_order_date": "...............",
     "delivery_term": "+++++++........",
     "comment": "+++++++++++++++",
-    "comment_2": "+++++++++++++++"
+    "comment_2": "+++++++++++++++",
+    "extra_flag": "+++++++++++++++"
    },
    "admin": {
     "cell_select": "+++++++++++++++",
@@ -1769,7 +1631,8 @@
     "supplier_order_date": "+++++++++++++++",
     "delivery_term": "+++++++++++++++",
     "comment": "+++++++++++++++",
-    "comment_2": "+++++++++++++++"
+    "comment_2": "+++++++++++++++",
+    "extra_flag": "+++++++++++++++"
    },
    "supplier": {
     "cell_select": "cc..cc.........",
@@ -1828,7 +1691,8 @@
     "supplier_order_date": "...............",
     "delivery_term": "...............",
     "comment": "+++++++++++++++",
-    "comment_2": "+++++++++++++++"
+    "comment_2": "+++++++++++++++",
+    "extra_flag": "+++++++++++++++"
    },
    "client": {
     "cell_select": "cc.............",
@@ -1887,7 +1751,8 @@
     "supplier_order_date": "...............",
     "delivery_term": "...............",
     "comment": "+++++++++++++++",
-    "comment_2": "+++++++++++++++"
+    "comment_2": "+++++++++++++++",
+    "extra_flag": "+++++++++++++++"
    },
    "supply": {
     "cell_select": "cc.....cccccccc",
@@ -1946,7 +1811,8 @@
     "supplier_order_date": "...............",
     "delivery_term": ".......++......",
     "comment": "+++++++++++++++",
-    "comment_2": "+++++++++++++++"
+    "comment_2": "+++++++++++++++",
+    "extra_flag": "+++++++++++++++"
    }
   }
  },
@@ -1958,17 +1824,6 @@
     "new",
     "in_work",
     "partially_ordered"
-   ],
-   "roles": [
-    "manager",
-    "admin"
-   ]
-  },
-  {
-   "to": "ordered",
-   "onecStatus": "Заказано",
-   "from": [
-    "reserve"
    ],
    "roles": [
     "manager",
@@ -3533,6 +3388,30 @@
    "tz": "E: G4∥G5→G9.",
    "code": "Нет.",
    "conflict": ""
+  },
+  {
+   "id": "MOV",
+   "role": "admin",
+   "title": "Колонки движения",
+   "full": "Пять колонок движения строки (Резерв / Оплата / Приёмка / Отгрузка / Возврат) вместо одного общего статуса. Автопростановка при проведении документов: отгрузка — дата отгрузки, приёмка — дата приёмки, возврат — статус «Возврат», оплата и резерв — по факту.",
+   "cov": "part",
+   "statuses": [
+    "paid",
+    "acceptance",
+    "shipped",
+    "return"
+   ],
+   "cols": [
+    "reserve_qty",
+    "paid_status",
+    "receipt_date",
+    "shipment_date",
+    "line_status"
+   ],
+   "next": [],
+   "tz": "ТЗ §4.4: колонки движения «Резерв / Оплата / Приёмка / Отгрузка / Возврат».",
+   "code": "Колонки есть в матрице; автопростановка — при проведении отгрузки, приёмки и возврата.",
+   "conflict": ""
   }
  ],
  "zones": [
@@ -4484,7 +4363,7 @@
      "nodes": [
       "M3"
      ],
-     "note": "Резерв на складе; если остатка не хватило — заказ поставщику (M4).",
+     "note": "Резерв на складе.",
      "status": "reserve"
     },
     {
@@ -4535,84 +4414,6 @@
      ],
      "note": "Уведомление о приходе.",
      "status": "acceptance"
-    },
-    {
-     "nodes": [
-      "M9"
-     ],
-     "note": "Задание на комплектацию.",
-     "status": "assembly"
-    },
-    {
-     "nodes": [
-      "K3"
-     ],
-     "note": "Комплектация + сборочный лист.",
-     "status": "assembly"
-    },
-    {
-     "nodes": [
-      "M11"
-     ],
-     "note": "Уведомление о готовности.",
-     "status": "ready_to_ship"
-    },
-    {
-     "nodes": [
-      "G3"
-     ],
-     "note": "Выдача в ремонтную зону.",
-     "status": "assembly"
-    },
-    {
-     "nodes": [
-      "G4",
-      "G5"
-     ],
-     "note": "Нормо-часы и зарплатный фонд одновременно.",
-     "status": null
-    },
-    {
-     "nodes": [
-      "G9"
-     ],
-     "note": "Печать комплекта документов и выдача авто.",
-     "status": "closed"
-    }
-   ]
-  },
-  {
-   "id": "repair_stock",
-   "group": "mechanic",
-   "title": "Ремонт со склада (без закупки)",
-   "steps": [
-    {
-     "nodes": [
-      "N1"
-     ],
-     "note": "Заявка: машина в ремонт, запчасть есть на складе.",
-     "status": "new"
-    },
-    {
-     "nodes": [
-      "G1"
-     ],
-     "note": "Открытие заказ-наряда.",
-     "status": "new"
-    },
-    {
-     "nodes": [
-      "M2"
-     ],
-     "note": "Поиск + подбор номенклатуры.",
-     "status": "new"
-    },
-    {
-     "nodes": [
-      "M3"
-     ],
-     "note": "Резерв на складе: остаток есть, закупка не нужна.",
-     "status": "reserve"
     },
     {
      "nodes": [
