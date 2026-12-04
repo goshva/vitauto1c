@@ -5,6 +5,7 @@ import { createApi } from './api.ts';
 import { uuid } from './domain/uuid.ts';
 import { userIdOf } from './auth.ts';
 import { record } from './audit.ts';
+import { guardedReceiptCandidates } from './receipts-attach.ts';
 
 // Приёмка: список, карточка, создание (3 операции).
 //
@@ -133,6 +134,9 @@ receipts.openapi(createRoute({
   },
 }), async (c) => {
   const { zoneId } = c.req.valid('json');
+  // Предварительная выборка отмеченных строк — НЕ основание для документа, а материал
+  // для сообщения и кандидатуры (анти-гонка с удалением строк, TASK 10.13-A): строка,
+  // удалённая/отсоединённая между чтением и блокировкой, в документ не попадает.
   const marked = await pool.query<{ id: string; status: string; supplier_id: string | null; name: string }>(
     `select l.id, l.status, l.supplier_id,
             coalesce(f.fact_name, l.id::text) as name
@@ -142,18 +146,23 @@ receipts.openapi(createRoute({
       order by l.order_date, l.id`,
   );
 
-  const ready = marked.rows.filter((l) => RECEIVABLE.includes(l.status));
-  if (ready.length === 0) {
-    const why = marked.rowCount === 0
-      ? 'Нет отмеченных строк.'
-      : `Отмеченные строки не готовы к приёмке (статусы: ${[...new Set(marked.rows.map((l) => l.status))].join(', ')}).`;
-    return problemResponse(c, new Problem(409, 'nothing_marked',
-      `${why} К приёмке годны: ${RECEIVABLE.join(', ')}.`));
-  }
-
   const client = await pool.connect();
   try {
     await client.query('begin');
+
+    const receiptId = crypto.randomUUID();
+    const guarded = await guardedReceiptCandidates(client, RECEIVABLE, receiptId);
+
+    // Пустой приход невозможен: если ни одна строка не прошла повторную проверку
+    // (удалена/отсоединена/привязана конкурентом), документ не создаётся вовсе.
+    if (guarded.attachedIds.length === 0) {
+      await client.query('rollback');
+      const why = marked.rowCount === 0
+        ? 'Нет отмеченных строк.'
+        : `Отмеченные строки не готовы к приёмке (статусы: ${[...new Set(marked.rows.map((l) => l.status))].join(', ')}).`;
+      return problemResponse(c, new Problem(409, 'nothing_marked',
+        `${why} К приёмке годны: ${RECEIVABLE.join(', ')}.`));
+    }
 
     const seq = await client.query<{ n: string }>(
       `select (coalesce(max(nullif(regexp_replace(number, '\\D', '', 'g'), '')::bigint), 0) + 1)::text as n
@@ -162,34 +171,25 @@ receipts.openapi(createRoute({
     const number = `ПР-${String(seq.rows[0]!.n).padStart(4, '0')}`;
 
     const head = await client.query<{ id: string }>(
-      `insert into receipt (number, operation, counterparty_id, warehouse_id, zone_id, posted,
+      `insert into receipt (id, number, operation, counterparty_id, warehouse_id, zone_id, posted,
                             author_id)
-       values ($1, 'purchase',
-               (select supplier_id from line where id = $2 and not deleted),
-               '44444444-4444-4444-4444-444444444401', $3, false, $4)
+       values ($1, $2, 'purchase',
+               (select supplier_id from line where id = $3 and not deleted),
+               '44444444-4444-4444-4444-444444444401', $4, false, $5)
        returning id`,
-      // По умолчанию — ЗОНА ПРИЁМКИ: товар только что выгрузили, и раскладывать его
-      // по складу будет отдельный шаг (K2). Пустая зона означала бы «неизвестно где»,
-      // а это ровно тот дефект, из-за которого разъезжался остаток при списании.
-      [number, ready[0]!.id, zoneId ?? '99999999-9999-9999-9999-999999999901', userIdOf(c)],
+      [receiptId, number, guarded.attachedIds[0] ?? null, zoneId ?? '99999999-9999-9999-9999-999999999901', userIdOf(c)],
     );
-    const receiptId = head.rows[0]!.id;
+    const savedReceiptId = head.rows[0]!.id;
 
-    for (const line of ready) {
-      // Статус не меняем: товар ещё не принят. Проведение — отдельная операция.
-      await client.query(
-        `update line set receipt_id = $2, version = version + 1, updated_at = now() where id = $1`,
-        [line.id, receiptId],
-      );
-      await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
+    for (const id of guarded.attachedIds) {
+      await client.query(`update line_mark set marked = false where id = $1`, [id]);
     }
 
     await client.query('commit');
     const skipped = marked.rows.filter((l) => !RECEIVABLE.includes(l.status))
       .map((l) => `${l.name}: из статуса «${l.status}» приёмка не создаётся`);
-    // Журнал: без этой записи история документа начиналась бы с удаления.
-    await record(c, { entity: 'receipt', entityId: receiptId, action: 'create', newValue: number });
-    return c.json({ id: receiptId, number, lines: ready.length, skipped }, 201);
+    await record(c, { entity: 'receipt', entityId: savedReceiptId, action: 'create', newValue: number });
+    return c.json({ id: savedReceiptId, number, lines: guarded.attachedIds.length, skipped }, 201);
   } catch (e) {
     await client.query('rollback');
     throw e;

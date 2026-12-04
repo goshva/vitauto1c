@@ -3,6 +3,7 @@ import { pool } from './db.ts';
 import { guard, roleOf, userIdOf } from './auth.ts';
 import { Problem, problemResponse } from './problem.ts';
 import { record } from './audit.ts';
+import { deliveryBlockersOf, compositionSnapshotOf } from './supplier-orders-rules.ts';
 import { addMove, reservedOf } from './stock-moves.ts';
 import { checkDocAuthor } from './doc-author.ts';
 import { SUPPLIER_ORDER_STATES, type SupplierOrderStatus } from './domain/supplier-order-state.ts';
@@ -71,9 +72,44 @@ export async function deleteSupplierOrder(c: Context, id: string): Promise<Respo
   try {
     await client.query('begin');
 
-    // Блокировка строки заказа: статус не изменится под нашим решением (гонка с
-    // закрытием/переходом), и повторное удаление не пройдёт мимо проверки статуса.
-    await client.query(`select 1 from supplier_order where id = $1 for update`, [id]);
+    // C-3.1 повторное чтение заказа ПОД блокировкой строки (решение по актуальному состоянию):
+    // второй конкурентный DELETE уже удалил заказ → rowCount 0 → 404 без повторного
+    // освобождения резерва; параллельный переход статуса виден при повторном чтении.
+    const locked = await client.query<{ status: string; author_id: string | null; deleted_at: string | null }>(
+      `select status, author_id, deleted_at::text from supplier_order where id = $1 for update`,
+      [id],
+    );
+    if (locked.rowCount === 0) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(404, 'not_found', `Заказ поставщику ${id} не найден`));
+    }
+    // Конкурентное удаление уже зафиксировало заказ между быстрым чтением и
+    // блокировкой: повторное удаление НЕ выполняется, резерва и снимка не трогаем.
+    if (locked.rows[0]!.deleted_at !== null) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(404, 'not_found', `Заказ поставщику ${id} не найден`));
+    }
+    const statusNow = locked.rows[0]!.status;
+    // DEC-OWNER-15 (под блокировкой): закрытый — только администратор.
+    if (statusNow === 'closed' && roleOf(c) !== 'admin') {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(403, 'forbidden',
+        `Закрытый заказ ${head.number ?? id} может удалить только администратор.`));
+    }
+    // Черновик — как раньше; закрытый — по DEC-OWNER-15; остальные статусы не расширяем.
+    if (statusNow !== 'new' && statusNow !== 'closed') {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(409, 'bad_transition',
+        `Удалить можно черновик, а закрытый — только администратору. Заказ ${head.number ?? id} в состоянии ` +
+        `«${SUPPLIER_ORDER_STATES[statusNow as SupplierOrderStatus]?.title ?? statusNow}». `
+        + 'Удаление в других состояниях требует отдельного решения владельца.'));
+    }
+    // Авторство под той же блокировкой (результат `checkDocAuthor` на отдельном соединении
+    // согласован с этим состоянием: для `admin` — всегда, иначе `author_id = $actor`).
+    if (roleOf(c) !== 'admin' && String(locked.rows[0]!.author_id ?? '') !== String(userIdOf(c) ?? '')) {
+      await client.query('rollback');
+      return problemResponse(c, new Problem(403, 'not_author', 'Изменить документ может только его автор. Посмотреть — можно, изменить — нет.'));
+    }
 
     // Строки заказа — под блокировкой: список не должен измениться между проверкой и пометкой.
     // Та же блокировка удерживает строки, пока идёт проверка приходного контура (O-5):
@@ -85,19 +121,11 @@ export async function deleteSupplierOrder(c: Context, id: string): Promise<Respo
       [id],
     );
 
-    // O-5 / DEC-OWNER-17 — запрет при ЛЮБОЙ связанной приходной операции, проведённой
-    // или нет: проверяется сам факт связи (`line.receipt_id is not null`), а не `posted`.
-    // Проверка внутри транзакции и под блокировкой строк (см. выше).
-    const blockers = await client.query<{ receipts: string; shipments: string }>(
-      `select
-         (select count(*) from line l
-           where l.supplier_order_id = $1 and not l.deleted and l.receipt_id is not null)::text as receipts,
-         (select count(*) from line l
-           where l.supplier_order_id = $1 and not l.deleted and l.shipment_doc_id is not null)::text as shipments`,
-      [id],
-    );
-    const receipts = Number(blockers.rows[0]?.receipts ?? 0);
-    const shipments = Number(blockers.rows[0]?.shipments ?? 0);
+    // Складской контур: поступления и отгрузки по строкам заказа (O-5/DEC-OWNER-17 —
+    // сам факт связи, а не `posted`; внутри транзакции и под блокировкой строк).
+    const blockers = await deliveryBlockersOf(client, id);
+    const receipts = blockers.receipts;
+    const shipments = blockers.shipments;
     if (receipts > 0 || shipments > 0) {
       await client.query('rollback');
       return problemResponse(c, new Problem(409, 'order_has_deliveries',
@@ -105,41 +133,11 @@ export async function deleteSupplierOrder(c: Context, id: string): Promise<Respo
         + `или отгрузки (${shipments}). Сначала разберитесь со складскими документами.`));
     }
 
-    // DEC-OWNER-18 / O-1 — исторический снимок состава ДО освобождения резерва и
-    // до отсоединения строк. Неизменяемое хранилище — `audit_log` (append-only).
-    const snapshot = await client.query<{ json: unknown }>(
-      `select json_agg(json_build_object(
-               'id', l.id,
-               'nomenclatureId', l.nomenclature_id,
-               'nomenclatureName', n.name,
-               'article', n.article,
-               'factName', f.fact_name,
-               'factArticle', f.fact_article,
-               'factUnit', f.fact_unit,
-               'quantity', l.quantity::text,
-               'costPrice', l.cost_price::text,
-               'salePrice', l.sale_price::text,
-               'status', l.status,
-               'orderDate', l.order_date::text,
-               'internalOrderNumber', l.internal_order_number,
-               'supplierId', l.supplier_id,
-               'supplierOfferId', l.supplier_offer_id,
-               'batchId', l.batch_id,
-               'urgency', l.urgency,
-               'territory', l.territory,
-               'comment', l.comment,
-               'operation', l.operation,
-               'serviceTypeId', l.service_type_id,
-               'normHours', l.norm_hours::text,
-               'deleted', l.deleted,
-               'deletedAt', l.deleted_at::text)
-               order by l.id) as json
-         from line l
-         left join nomenclature n on n.id = l.nomenclature_id
-         left join line_fact f on f.id = l.id
-        where l.supplier_order_id = $1 and not l.deleted`,
-      [id],
-    );
+    // DEC-OWNER-18 / O-1 — снимок исходного состава ДО освобождения резерва и
+    // отсоединения строк (все значимые поля фактической схемы; значения справочника
+    // на момент удаления). Неизменяемое хранилище — `audit_log.details.lines`
+    // (append-only, триггерная защита); запись строгая, сбой снимка откатывает ВСЁ.
+    const snapshot = await compositionSnapshotOf(client, id);
 
     // DEC-OWNER-14 (`release`): освобождается ТОЛЬКО фактический остаток резерва,
     // и только если он есть (`held > 0`) — повторного `unreserve` не будет.
@@ -177,7 +175,7 @@ export async function deleteSupplierOrder(c: Context, id: string): Promise<Respo
       details: {
         releasedLines: detached.rowCount ?? 0,
         reservedReleased,
-        lines: snapshot.rows[0]?.json ?? [],
+        lines: snapshot ?? [],
       },
     }, client, { strict: true });
 

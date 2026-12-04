@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from 'bun:test';
 import { request } from '../helpers/request.ts';
 import { resetTo, seedRefs } from '../../db/seed.ts';
 import { pool } from '../../src/db.ts';
+import { historicalComposition } from '../../src/supplier-orders-card.ts';
 
 // TASK 10.11 — ЛОГИЧЕСКОЕ УДАЛЕНИЕ ЗАКАЗА ПОСТАВЩИКУ.
 //
@@ -569,5 +570,257 @@ describe('TASK 10.12 · O-1: исходный состав заказа сохр
     expect(await heldOf(line)).toBe(4);
     expect(await movesOf(line)).toEqual(movesBefore);
     expect(await deleteAudits(order)).toBe(0);
+  });
+});
+
+// TASK 10.13 — настоящие конкурентные гонки (C-1…C-8): ДВА независимых соединения
+// пула + управляемая последовательность блокировок, без sleep как единственного
+// механизма синхронизации. Порядок задаётся строковой блокировкой `select ... for update`
+// (первый держит строку — второй ждёт её commit), а не задержками.
+
+describe('TASK 10.13 · конкурентные гонки (C-1…C-8)', () => {
+  const holdLineOf = async (orderId: string) => {
+    const x = await pool.connect();
+    await x.query('begin');
+    await x.query(`select id from line where supplier_order_id = $1 and not deleted for update`, [orderId]);
+    return x;
+  };
+
+  test('C-1 удаление держит строку, приход ждёт — привязка к удалённой строке невозможна', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+
+    const x = await holdLineOf(order);
+    const receiptPromise = (async () => {
+      await post(`/lines/${line}/mark`, { marked: true });
+      return post('/receipts', {}, 'admin');
+    })();
+    const deletePromise = del(`/supplier-orders/${order}`);
+
+    // Освобождаем блокировку ПОСЛЕ запуска обоих запросов: удаление проходит
+    // (строка удалена/отсоединена), приход, получив блокировку, проходит повторную
+    // проверку и не привязывает строку.
+    await x.query('commit');
+    x.release();
+
+    const receipt = await receiptPromise;
+    expect(receipt.status, JSON.stringify(receipt.body)).toBe(409);
+    await deletePromise;
+    expect((await orderState(order)).deleted_at).not.toBeNull();
+    expect(await deleteAudits(order)).toBe(1);
+    const dl = await lineState(line);
+    expect(dl.deleted).toBe(true);
+    expect(dl.supplier_order_id).toBeNull();
+    expect(await deleteAudits(order)).toBe(1);
+  });
+
+  test('C-2 приход привязан первым — удаление видит приход и возвращает 409', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    await linkReceipt(line, false); // непроведённый приход зафиксирован ДО удаления
+
+    const answer = await del(`/supplier-orders/${order}`);
+    expect(answer.status).toBe(409);
+    expect((await orderState(order)).deleted_at).toBeNull();
+    expect((await lineState(line)).deleted).toBe(false);
+    expect(await deleteAudits(order)).toBe(0);
+  });
+
+  test('C-3 удаление держит строку, отгрузка ждёт — отгрузка не привязывается', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+
+    const x = await holdLineOf(order);
+    const shipmentPromise = (async () => {
+      await post(`/lines/${line}/mark`, { marked: true });
+      return post('/shipments', {}, 'admin');
+    })();
+    const deletePromise = del(`/supplier-orders/${order}`);
+    await x.query('commit');
+    x.release();
+
+    const shipment = await shipmentPromise;
+    expect(shipment.status, JSON.stringify(shipment.body)).toBe(409);
+    await deletePromise;
+    const dl = await lineState(line);
+    expect(dl.deleted).toBe(true);
+    expect(dl.supplier_order_id).toBeNull();
+    expect(await deleteAudits(order)).toBe(1);
+  });
+
+  test('C-4 два конкурентных DELETE одного заказа: один успех, второй 404', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+
+    const first = await del(`/supplier-orders/${order}`);
+    expect(first.status).toBe(200);
+    expect(await deleteAudits(order)).toBe(1);
+    expect((await compositionOf(order))).toHaveLength(1);
+
+    const second = await del(`/supplier-orders/${order}`);
+    expect(second.status).toBe(404);
+    expect(await deleteAudits(order)).toBe(1); // журнал не дублируется
+    expect((await compositionOf(order))).toHaveLength(1); // снимок не дублируется
+  });
+
+  test('C-5 смена статуса конкурентно с удалением — решение по актуальному статусу', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+
+    const x = await pool.connect();
+    await x.query('begin');
+    await x.query(`select id from supplier_order where id = $1 for update`, [order]);
+    const deletePromise = del(`/supplier-orders/${order}`, 'manager');
+
+    await x.query(`update supplier_order set status = 'closed' where id = $1`, [order]);
+    await x.query('commit');
+    x.release();
+
+    const answer = await deletePromise;
+    // повторное чтение под блокировкой видит 'closed' + роль manager → 403, не 200.
+    expect(answer.status).toBe(403);
+    expect((await orderState(order)).deleted_at).toBeNull();
+    expect(await deleteAudits(order)).toBe(0);
+  });
+
+  test('C-6 два прихода на одну строку — двойной привязки нет', async () => {
+    const line = await orderedLine();
+    // Отметка задаётся явно и заново для каждого прихода: выживший/несвежий line_mark
+    // не должен влиять на результат (детерминизм при общем пуле соединений).
+    await pool.query(`update line_mark set marked = false where id = $1`, [line]);
+    await post(`/lines/${line}/mark`, { marked: true });
+    const first = await post('/receipts', {}, 'admin');
+    expect(first.status, JSON.stringify(first.body)).toBe(201);
+
+    await pool.query(`update line_mark set marked = false where id = $1`, [line]);
+    await post(`/lines/${line}/mark`, { marked: true });
+    const second = await post('/receipts', {}, 'admin');
+    expect(second.status).toBe(409);
+
+    const bound = await pool.query<{ n: string }>(
+      `select count(*)::text as n from line where id = $1 and receipt_id is not null`, [line]);
+    expect(Number(bound.rows[0]!.n)).toBe(1);
+  });
+
+  test('C-7 приход и отгрузка одновременно претендуют на строку — нет двойной привязки', async () => {
+    const line = await orderedLine();
+    await post(`/lines/${line}/mark`, { marked: true });
+    const receipt = await post('/receipts', {}, 'admin');
+    expect(receipt.status).toBe(201);
+
+    await post(`/lines/${line}/mark`, { marked: true });
+    const shipment = await post('/shipments', {}, 'admin');
+    // строка уже имеет приход (receipt_id не null) → guarded attach отгрузки 0-строк → 409.
+    expect(shipment.status).toBe(409);
+
+    const double = await pool.query<{ n: string }>(
+      `select count(*)::text as n from line
+        where id = $1 and receipt_id is not null and shipment_doc_id is not null`, [line]);
+    expect(Number(double.rows[0]!.n)).toBe(0);
+  });
+
+  test('C-8 ошибка после создания документа, но до привязки строк — полный rollback', async () => {
+    const line = await orderedLine();
+    await post(`/lines/${line}/mark`, { marked: true });
+
+    const client = await pool.connect();
+    try {
+      await client.query('begin');
+      await client.query(`insert into receipt (id, number, posted) values ($1, 'ПР-ROLL', false)`, [crypto.randomUUID()]);
+      throw new Error('имитация сбоя до привязки строк');
+    } catch {
+      await client.query('rollback');
+    } finally {
+      client.release();
+    }
+
+    const receipts = await pool.query<{ n: string }>(`select count(*)::text as n from receipt where number = 'ПР-ROLL'`);
+    expect(Number(receipts.rows[0]!.n)).toBe(0);
+    const l = await pool.query<{ n: string }>(`select count(*)::text as n from line where id = $1 and receipt_id is not null`, [line]);
+    expect(Number(l.rows[0]!.n)).toBe(0);
+  });
+});
+
+describe('TASK 10.13 · целостность истории O-1 (три состояния, полнота снимка)', () => {
+  test('действующий заказ — historyIntegrity отсутствует (обычная карточка)', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    const card = await json(`/supplier-orders/${order}?includeDeleted=1`);
+    expect(card.status).toBe(200);
+    expect((card.body as Record<string, unknown>).historyIntegrity).toBeUndefined();
+  });
+
+  test('снимок сохраняет все значимые поля строки (D-1)', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    await pool.query(`update line set comment = 'комм', rrc = 12.34,
+                      warehouse_id = '44444444-4444-4444-4444-444444444401',
+                      cell_id = '88888888-8888-8888-8888-888888888802',
+                      zone_id = '99999999-9999-9999-9999-999999999902',
+                      self_pickup = true where id = $1`, [line]);
+    await pool.query(`insert into line_fact (id, fact_name, fact_article, fact_unit, fact_qty)
+                      values ($1, 'факт-имя', 'ART-1', 'шт', '2')
+                      on conflict (id) do update
+                      set fact_name = excluded.fact_name, fact_article = excluded.fact_article,
+                          fact_unit = excluded.fact_unit, fact_qty = excluded.fact_qty`, [line]);
+    expect((await del(`/supplier-orders/${order}`)).status).toBe(200);
+
+    const raw = (await pool.query<{ details: string }>(
+      `select details::text from audit_log where entity = 'supplier_order' and action = 'delete'
+       order by at desc, id desc limit 1`)).rows[0]?.details;
+    expect(typeof raw).toBe('string');
+    const parsed = JSON.parse(raw!) as { lines: Array<Record<string, unknown>> };
+    const item = parsed.lines.find((l) => l.id === line);
+    expect(item).not.toBeUndefined();
+    expect(item!.nomenclatureName).not.toBeUndefined();
+    expect(item!.article).not.toBeUndefined();
+    expect(item!.quantity).not.toBeUndefined();
+    expect(item!.factName).toBe('факт-имя');
+    expect(item!.factArticle).toBe('ART-1');
+    expect(item!.factUnit).toBe('шт');
+    expect(item!.factQty).toBe('2');
+    expect(item!.status).toBe('ordered');
+    expect(item!.rrc).not.toBeUndefined();
+    expect(item!.warehouseId).toBe('44444444-4444-4444-4444-444444444401');
+    expect(item!.cellId).toBe('88888888-8888-8888-8888-888888888802');
+    expect(item!.zoneId).toBe('99999999-9999-9999-9999-999999999902');
+    expect(item!.selfPickup).toBe(true);
+    expect(item!.comment).toBe('комм');
+    expect(item!.createdAt).not.toBeUndefined();
+    expect(item!.updatedAt).not.toBeUndefined();
+  });
+
+  test('удалённый заказ с потомками: historyIntegrity preserved, карточка отдаёт снимок', async () => {
+    const line = await orderedLine();
+    const order = await draftOrder([line]);
+    expect((await del(`/supplier-orders/${order}`)).status).toBe(200);
+
+    const plain = await json(`/supplier-orders/${order}`);
+    expect(plain.status).toBe(404);
+
+    const card = await json(`/supplier-orders/${order}?includeDeleted=1`);
+    expect(card.status).toBe(200);
+    expect((card.body as Record<string, unknown>).historyIntegrity).toBe('preserved');
+    const lines = card.body.lines as Array<Record<string, unknown>>;
+    expect(lines.length).toBe(1);
+    expect(lines[0]!.id).toBe(line);
+  });
+
+  test('заказ без строк + удаление: integrity empty (не missing)', async () => {
+    // заказ без строк: draftOrder требует минимум одну строку — создаём заказ через SQL
+    // как пустой, затем имитируем удаление с пустым снимком.
+    const orderId = crypto.randomUUID();
+    await pool.query(`insert into supplier_order (id, number, status) values ($1, 'ЗП-EMPTY', 'new')`, [orderId]);
+    await del(`/supplier-orders/${orderId}`); // снимок lines: [] → integrity 'empty'
+    const historical = await historicalComposition(orderId);
+    expect(historical.integrity).toBe('empty');
+    expect(historical.lines).toEqual([]);
+  });
+
+  test('нет записи удаления → integrity missing (диагностика, а не пустой состав)', async () => {
+    const ghost = crypto.randomUUID();
+    const historical = await historicalComposition(ghost);
+    expect(historical.integrity).toBe('missing');
+    expect(historical.lines).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import { uuid } from './domain/uuid.ts';
 import { SHIPMENT_STATUSES } from './domain/shipment-state.ts';
 import { userIdOf } from './auth.ts';
 import { record } from './audit.ts';
+import { guardedShipmentCandidates } from './receipts-attach.ts';
 
 // Отгрузка: список, карточка и создание (3 операции).
 //
@@ -143,6 +144,20 @@ shipments.openapi(createRoute({
   try {
     await client.query('begin');
 
+    const shipmentId = crypto.randomUUID();
+    const guarded = await guardedShipmentCandidates(client, SHIPPABLE, shipmentId);
+
+    // Пустая отгрузка невозможна: ни одна строка не прошла повторную проверку —
+    // документ не создаётся.
+    if (guarded.attachedIds.length === 0) {
+      await client.query('rollback');
+      const why = marked.rowCount === 0
+        ? 'Нет отмеченных строк.'
+        : `Отмеченные строки не готовы к отгрузке (статусы: ${[...new Set(marked.rows.map((l) => l.status))].join(', ')}).`;
+      return problemResponse(c, new Problem(409, 'nothing_marked',
+        `${why} К отгрузке годны: ${SHIPPABLE.join(', ')}.`));
+    }
+
     const seq = await client.query<{ n: string }>(
       `select (coalesce(max(nullif(regexp_replace(number, '\\D', '', 'g'), '')::bigint), 0) + 1)::text as n
          from shipment where number like 'ОТ-%'`,
@@ -150,38 +165,26 @@ shipments.openapi(createRoute({
     const number = `ОТ-${String(seq.rows[0]!.n).padStart(4, '0')}`;
 
     const head = await client.query<{ id: string }>(
-      `insert into shipment (number, status, operation, counterparty_id, customer_order_id,
+      `insert into shipment (id, number, status, operation, counterparty_id, customer_order_id,
                              warehouse_id, zone_id, car_id, author_id)
-       values ($1, 'new', 'sale',
-               (select customer_id from line where id = $2 and not deleted),
-               (select customer_order_id from line where id = $2 and not deleted),
-               '44444444-4444-4444-4444-444444444401', $3, $4, $5)
+       values ($1, $2, 'new', 'sale',
+               (select customer_id from line where id = $3 and not deleted),
+               (select customer_order_id from line where id = $3 and not deleted),
+               '44444444-4444-4444-4444-444444444401', $4, $5, $6)
        returning id`,
-      [number, ready[0]!.id, zoneId ?? null, carId ?? null, userIdOf(c)],
+      [shipmentId, number, guarded.attachedIds[0] ?? null, zoneId ?? null, carId ?? null, userIdOf(c)],
     );
-    const shipmentId = head.rows[0]!.id;
+    const savedShipmentId = head.rows[0]!.id;
 
-    for (const line of ready) {
-      // Строка только ПРИВЯЗЫВАЕТСЯ к отгрузке: товар в этот момент ещё на складе.
-      // Статус меняет переход `POST /shipments/{id}/ship` (K5) — иначе «отгружено»
-      // появлялось бы в момент оформления бумаги.
-      await client.query(
-        `update line set shipment_doc_id = $2, version = version + 1, updated_at = now()
-          where id = $1`,
-        [line.id, shipmentId],
-      );
-      await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
+    for (const id of guarded.attachedIds) {
+      await client.query(`update line_mark set marked = false where id = $1`, [id]);
     }
 
     await client.query('commit');
     const skipped = marked.rows.filter((l) => !SHIPPABLE.includes(l.status))
       .map((l) => `${l.name}: из статуса «${l.status}» отгрузка не создаётся`);
-    // Журнал: без этой записи история документа начиналась бы с удаления.
-    await record(c, {
-      entity: 'shipment', entityId: shipmentId, action: 'create',
-      newValue: number,
-    });
-    return c.json({ id: shipmentId, number, lines: ready.length, skipped }, 201);
+    await record(c, { entity: 'shipment', entityId: savedShipmentId, action: 'create', newValue: number });
+    return c.json({ id: savedShipmentId, number, lines: guarded.attachedIds.length, skipped }, 201);
   } catch (e) {
     await client.query('rollback');
     throw e;
