@@ -1,0 +1,2860 @@
+{
+  "meta": {
+    "shape": "role × column → rights (15-char status mask) + writable",
+    "symbol_semantics": {
+      "+": "EXPLICIT: role-editable in that status",
+      "c": "EXPLICIT symbol=creator-only; mode-name `creator` DERIVED",
+      ".": "EXPLICIT: not editable",
+      "mode_names": "DERIVED: matrix.json не задаёт имена none/role/creator/admin"
+    },
+    "census_control": {
+      "roles": 7,
+      "columns": 58,
+      "statuses": 15
+    }
+  },
+  "rows": [
+    {
+      "role": "manager",
+      "column": "cell_select",
+      "rights_mask": "ccccccc..c...cc",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "row_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "doc_signed_original",
+      "rights_mask": "............cc.",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "shipment_date",
+      "rights_mask": "...........+...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "shipment_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "order_date",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "order_internal_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "order_client_number",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "customer",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "contract",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "service_type",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "assembly_sent_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "brand_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "model_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "aggregate_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "gosnomer_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "grz_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "vin_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "engine_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "urgency_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "vehicle_plate_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "territory_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "name_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "article_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "qty_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "unit_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "name",
+      "rights_mask": "+++++++..+.+...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "article",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "code_aa",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "unit",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "qty",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "qty_norm_hours_client",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "stock_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "reserve_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "ordered_in_transit_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "batch_fifo",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "line_status",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "stock_cell",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "price",
+      "rights_mask": "++++...++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "sum",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "payment_form",
+      "rights_mask": "++++...........",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "rrc",
+      "rights_mask": "+++++++++++....",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "paid_status",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "invoice_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "invoice_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "coefficient",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "extra_field_1",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "extra_field_2",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "manager",
+      "column": "supplier",
+      "rights_mask": "+++++++++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "receipt_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "upd_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "upd_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "supplier_ship_territory",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "supplier_order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "delivery_term",
+      "rights_mask": "+++++++++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "comment",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "comment_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "manager",
+      "column": "extra_flag",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "cell_select",
+      "rights_mask": "cc.....cccccccc",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "row_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "doc_signed_original",
+      "rights_mask": "............cc.",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "shipment_date",
+      "rights_mask": "...........+...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "shipment_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "order_internal_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "order_client_number",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "customer",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "contract",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "service_type",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "assembly_sent_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "brand_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "model_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "aggregate_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "gosnomer_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "grz_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "vin_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "engine_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "urgency_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "vehicle_plate_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "territory_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "name_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "article_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "qty_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "unit_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "name",
+      "rights_mask": ".......++++....",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "article",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "code_aa",
+      "rights_mask": "+..............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "unit",
+      "rights_mask": "+..............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "qty",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "qty_norm_hours_client",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "stock_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "reserve_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "ordered_in_transit_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "batch_fifo",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "line_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "stock_cell",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "price",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "sum",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "payment_form",
+      "rights_mask": "++++...++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "rrc",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "paid_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "invoice_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "invoice_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "coefficient",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "extra_field_1",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "extra_field_2",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "storekeeper",
+      "column": "supplier",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "receipt_date",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "upd_date",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "upd_number",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "supplier_ship_territory",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "supplier_order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "delivery_term",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "comment",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "comment_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "storekeeper",
+      "column": "extra_flag",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "cell_select",
+      "rights_mask": "ccccccc..c...cc",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "row_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "doc_signed_original",
+      "rights_mask": "............cc.",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "shipment_date",
+      "rights_mask": "...........+...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "shipment_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "order_date",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "order_internal_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "order_client_number",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "customer",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "contract",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "service_type",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "assembly_sent_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "brand_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "model_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "aggregate_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "gosnomer_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "grz_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "vin_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "engine_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "urgency_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "vehicle_plate_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "territory_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "name_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "article_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "qty_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "unit_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "name",
+      "rights_mask": "+++++++..+.+...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "article",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "code_aa",
+      "rights_mask": "+..............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "unit",
+      "rights_mask": "+..............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "qty",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "qty_norm_hours_client",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "stock_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "reserve_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "ordered_in_transit_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "batch_fifo",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "line_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "stock_cell",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "price",
+      "rights_mask": "++++...........",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "sum",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "payment_form",
+      "rights_mask": "++++...........",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "rrc",
+      "rights_mask": "+++++++++++....",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "paid_status",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "invoice_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "invoice_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "coefficient",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "extra_field_1",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "extra_field_2",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "supplier",
+      "rights_mask": "+++++++........",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "receipt_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "upd_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "upd_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "supplier_ship_territory",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "supplier_order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "delivery_term",
+      "rights_mask": "+++++++........",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "comment",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "comment_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "chief_mechanic",
+      "column": "extra_flag",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "cell_select",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "row_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "doc_signed_original",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "shipment_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "shipment_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "order_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "order_internal_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "order_client_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "customer",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "contract",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "service_type",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "assembly_sent_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "brand_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "model_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "aggregate_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "gosnomer_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "grz_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "vin_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "engine_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "urgency_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "vehicle_plate_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "territory_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "name_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "article_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "qty_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "unit_fact",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "name",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "article",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "code_aa",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "unit",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "qty",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "qty_norm_hours_client",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "stock_qty",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "reserve_qty",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "ordered_in_transit_qty",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "batch_fifo",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "line_status",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "stock_cell",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "price",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "sum",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "payment_form",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "rrc",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "paid_status",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "invoice_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "invoice_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "coefficient",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "extra_field_1",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "extra_field_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "admin",
+      "column": "supplier",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "receipt_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "upd_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "upd_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "supplier_ship_territory",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "supplier_order_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "delivery_term",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "comment",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "comment_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "admin",
+      "column": "extra_flag",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "cell_select",
+      "rights_mask": "cc..cc.........",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "row_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "doc_signed_original",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "shipment_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "shipment_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "order_internal_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "order_client_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "customer",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "contract",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "service_type",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "assembly_sent_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "brand_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "model_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "aggregate_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "gosnomer_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "grz_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "vin_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "engine_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "urgency_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "vehicle_plate_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "territory_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "name_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "article_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "qty_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "unit_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "name",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "article",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "code_aa",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "unit",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "qty_norm_hours_client",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "stock_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "reserve_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "ordered_in_transit_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "batch_fifo",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "line_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "stock_cell",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "price",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "sum",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "payment_form",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "rrc",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "paid_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "invoice_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "invoice_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "coefficient",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "extra_field_1",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "extra_field_2",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supplier",
+      "column": "supplier",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "receipt_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "upd_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "upd_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "supplier_ship_territory",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "supplier_order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "delivery_term",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "comment",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "comment_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supplier",
+      "column": "extra_flag",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "cell_select",
+      "rights_mask": "cc.............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "row_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "doc_signed_original",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "shipment_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "shipment_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "order_internal_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "order_client_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "customer",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "contract",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "service_type",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "assembly_sent_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "brand_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "model_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "aggregate_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "gosnomer_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "grz_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "vin_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "engine_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "urgency_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "vehicle_plate_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "territory_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "name_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "article_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "qty_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "unit_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "name",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "article",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "code_aa",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "unit",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "qty_norm_hours_client",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "stock_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "reserve_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "ordered_in_transit_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "batch_fifo",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "line_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "stock_cell",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "price",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "sum",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "payment_form",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "rrc",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "paid_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "invoice_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "invoice_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "coefficient",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "extra_field_1",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "extra_field_2",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "client",
+      "column": "supplier",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "receipt_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "upd_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "upd_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "supplier_ship_territory",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "supplier_order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "delivery_term",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "comment",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "comment_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "client",
+      "column": "extra_flag",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "cell_select",
+      "rights_mask": "cc.....cccccccc",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "row_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "doc_signed_original",
+      "rights_mask": "............cc.",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "shipment_date",
+      "rights_mask": "...........+...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "shipment_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "order_internal_number",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "order_client_number",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "customer",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "contract",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "service_type",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "assembly_sent_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "brand_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "model_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "aggregate_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "gosnomer_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "grz_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "vin_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "engine_fact",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "urgency_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "vehicle_plate_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "territory_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "name_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "article_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "qty_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "unit_fact",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "name",
+      "rights_mask": ".......++++....",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "article",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "code_aa",
+      "rights_mask": "+..............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "unit",
+      "rights_mask": "+..............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "qty",
+      "rights_mask": "++.............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "qty_norm_hours_client",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "stock_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "reserve_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "ordered_in_transit_qty",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "batch_fifo",
+      "rights_mask": "++++++++++++...",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "line_status",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "stock_cell",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "price",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "sum",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "payment_form",
+      "rights_mask": "++++...++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "rrc",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "paid_status",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "invoice_number",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "invoice_date",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "coefficient",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "extra_field_1",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "extra_field_2",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": false
+    },
+    {
+      "role": "supply",
+      "column": "supplier",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "receipt_date",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "upd_date",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "upd_number",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "supplier_ship_territory",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "supplier_order_date",
+      "rights_mask": "...............",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "delivery_term",
+      "rights_mask": ".......++......",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "comment",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "comment_2",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    },
+    {
+      "role": "supply",
+      "column": "extra_flag",
+      "rights_mask": "+++++++++++++++",
+      "status_count": 15,
+      "writable_col": true
+    }
+  ]
+}

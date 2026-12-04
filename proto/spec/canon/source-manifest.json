@@ -1,0 +1,61 @@
+{
+  "task": "10.16-A",
+  "base_sha": "19b9a6010d9fbb500221ca8a89c1d45dd192ea50",
+  "generated_at": "FROZEN-2026-12-04T17:09:36+03:00",
+  "tool": "proto/spec/canon/tools/produce-canon.mjs (read-only inputs; no phone/fetch; deterministic emit)",
+  "sources": [
+    {
+      "path": "index.html",
+      "role": "CANON_SOURCE",
+      "lines": "292 ROLES, 302 STATUSES, 321 COLUMNS, 425 DIRECTORIES"
+    },
+    {
+      "path": "process.html",
+      "role": "CANON_SOURCE",
+      "lines": "NODES/SCENARIOS/ZONES/COV blocks"
+    },
+    {
+      "path": "pwa/src/odata/matrix.json",
+      "role": "CANON_SOURCE",
+      "lines": "keys source/statuses/statusEnum/roles; roles 7; statuses 15"
+    },
+    {
+      "path": "backend/internal/arm/matrix.json",
+      "role": "DERIVED_SOURCE"
+    },
+    {
+      "path": "backend/internal/domain/matrix.json",
+      "role": "DERIVED_SOURCE"
+    },
+    {
+      "path": "docs/migration/ddd/domain-model.json",
+      "role": "GENERATED"
+    },
+    {
+      "path": "docs/migration/ddd/generated/*.md",
+      "role": "GENERATED"
+    }
+  ],
+  "extraction_control": {
+    "roles": 7,
+    "statuses": 15,
+    "columns": 58,
+    "nodes": 46,
+    "zones": 13,
+    "scenarios": 0,
+    "domain_model_10_15": {
+      "roles": 7,
+      "statuses": 15,
+      "columns": 58,
+      "nodes": 46
+    }
+  },
+  "extra_flag": {
+    "id": "extra_flag",
+    "definition": "index.html:380",
+    "group": "comment",
+    "type": "bool",
+    "matrix_occurrences": 7,
+    "verdict": "полноценная колонка реестра источников (CANON_SOURCE); 57/58 — исторический счёт до появления поля"
+  }
+}

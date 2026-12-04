@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "census_control": {},
+    "note": "имена документов из process.html; жизненный цикл UNKNOWN (CANON-004)"
+  },
+  "documents": [
+    {
+      "id": "doc-1",
+      "title": "отгрузка",
+      "process_mentions": 5,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-2",
+      "title": "Возврат",
+      "process_mentions": 15,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-3",
+      "title": "возврат",
+      "process_mentions": 33,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-4",
+      "title": "резерв",
+      "process_mentions": 10,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-5",
+      "title": "Резерв",
+      "process_mentions": 10,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-6",
+      "title": "Заказ поставщику",
+      "process_mentions": 6,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-7",
+      "title": "прихода",
+      "process_mentions": 3,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-8",
+      "title": "отгрузочн",
+      "process_mentions": 7,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-9",
+      "title": "Отгрузочн",
+      "process_mentions": 6,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-10",
+      "title": "УПД",
+      "process_mentions": 12,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-11",
+      "title": "Отгрузка",
+      "process_mentions": 11,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-12",
+      "title": "сборочный лист",
+      "process_mentions": 4,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-13",
+      "title": "заказ покупател",
+      "process_mentions": 1,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-14",
+      "title": "заказ поставщику",
+      "process_mentions": 1,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-15",
+      "title": "Поступление",
+      "process_mentions": 1,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    },
+    {
+      "id": "doc-16",
+      "title": "поступление",
+      "process_mentions": 1,
+      "confidence": "EXPLICIT",
+      "lifecycle": "UNKNOWN",
+      "source": "process.html"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "roles": 7,
+  "statuses": 15,
+  "columns": 58,
+  "nodes": 46,
+  "zones": 13,
+  "scenarios": 0,
+  "groups": 15,
+  "matrix_roles": [
+    "manager",
+    "storekeeper",
+    "chief_mechanic",
+    "admin",
+    "supplier",
+    "client",
+    "supply"
+  ]
+}

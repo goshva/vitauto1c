@@ -14,7 +14,7 @@ export default defineConfig({
     // место разделения: ранее дефолтный include `**/*.{test,spec}.*` подхватывал
     // Playwright-спеки с `test()` из @playwright/test → «Playwright Test did not
     // expect test() to be called here» при `npx vitest run`.
-    include: ['src/**/*.{test,spec}.{js,ts,tsx,jsx,mjs,cjs}', 'tests/**/*.{test,spec}.{js,ts,tsx,jsx,mjs,cjs}'],
+    include: ['src/**/*.{test,spec}.{js,ts,tsx,jsx,mjs,cjs}', 'test/**/*.{test,spec}.{js,ts,tsx,jsx,mjs,cjs}', 'tests/**/*.{test,spec}.{js,ts,tsx,jsx,mjs,cjs}'],
     exclude: ['**/e2e/**', '**/node_modules/**', '**/dist/**', '**/e2e-report/**', '**/*.d.ts'],
     environment: 'happy-dom',
     environmentOptions: { happyDOM: { url: target.origin + '/' } },

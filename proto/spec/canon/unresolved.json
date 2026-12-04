@@ -1,0 +1,54 @@
+{
+  "records": [
+    {
+      "id": "CANON-001",
+      "category": "SOURCE_PROVENANCE",
+      "status": "RESOLVED",
+      "sources": [
+        "pwa/src/odata/matrix.json",
+        "backend/internal/arm/matrix.json",
+        "backend/internal/domain/matrix.json"
+      ],
+      "detail": "три файла с одинаковыми top-level keys (source/statuses/statusEnum/roles); sizes ~95321/95321/95321 → arm/domain — развёрнутые копии DERIVED, pwa — контракт, который читает extract-domain.mjs",
+      "resolution": "единственный CANON_SOURCE = pwa/src/odata/matrix.json"
+    },
+    {
+      "id": "CANON-002",
+      "category": "COLUMN_COUNT",
+      "status": "RESOLVED",
+      "sources": [
+        "index.html:379",
+        "pwa/src/odata/matrix.json:roles/*/extra_flag"
+      ],
+      "detail": "58 колонок incl. extra_flag (index.html COLUMNS literal 58); 57/58 — исторический счёт до введения поля",
+      "evidence": "7 вхождений extra_flag в pwa matrix.json; COLUMNS literal содержит id 'extra_flag' на строке 380"
+    },
+    {
+      "id": "CANON-003",
+      "category": "ACL_MODE_NAMES",
+      "status": "DERIVED",
+      "sources": [
+        "pwa/src/odata/matrix.json#/roles/*/rights"
+      ],
+      "detail": "матрица: маски 15 символов +/c/. и writable; имена none/role/creator/admin в matrix.json отсутствуют → mapping DERIVED (c → creator, . → none/readonly, + → role); экранные режимы конфигуратора index.html — источник вида, не правил"
+    },
+    {
+      "id": "CANON-004",
+      "category": "DOCUMENT_LIFECYCLE",
+      "status": "UNKNOWN",
+      "sources": [
+        "process.html"
+      ],
+      "detail": "жизненные циклы документов (создание/подтверждение/отмена/удаление) построчно источниками не перечислены; реестр содержит имена/упоминания; статусы/владельцы не выдуманы"
+    },
+    {
+      "id": "CANON-005",
+      "category": "GENERATOR_FALLBACK",
+      "status": "RESOLVED",
+      "sources": [
+        "tools/migration/ddd-gen.mjs:207,224"
+      ],
+      "detail": "10.15 fallback не превращает отсутствие mapping в бизнес-факт (guard, пустые массивы); канон говорит: узлы без mapping остаются с пустыми полями confidence EXPLICIT_ONLY_ID"
+    }
+  ]
+}

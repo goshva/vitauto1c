@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "census_control": {
+      "roles": 7
+    }
+  },
+  "roles": [
+    {
+      "id": "manager",
+      "source": "pwa/src/odata/matrix.json",
+      "source_path": "pwa/src/odata/matrix.json",
+      "confidence": "EXPLICIT",
+      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+    },
+    {
+      "id": "storekeeper",
+      "source": "pwa/src/odata/matrix.json",
+      "source_path": "pwa/src/odata/matrix.json",
+      "confidence": "EXPLICIT",
+      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+    },
+    {
+      "id": "chief_mechanic",
+      "source": "pwa/src/odata/matrix.json",
+      "source_path": "pwa/src/odata/matrix.json",
+      "confidence": "EXPLICIT",
+      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+    },
+    {
+      "id": "admin",
+      "source": "pwa/src/odata/matrix.json",
+      "source_path": "pwa/src/odata/matrix.json",
+      "confidence": "EXPLICIT",
+      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+    },
+    {
+      "id": "supplier",
+      "source": "pwa/src/odata/matrix.json",
+      "source_path": "pwa/src/odata/matrix.json",
+      "confidence": "EXPLICIT",
+      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+    },
+    {
+      "id": "client",
+      "source": "pwa/src/odata/matrix.json",
+      "source_path": "pwa/src/odata/matrix.json",
+      "confidence": "EXPLICIT",
+      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+    },
+    {
+      "id": "supply",
+      "source": "pwa/src/odata/matrix.json",
+      "source_path": "pwa/src/odata/matrix.json",
+      "confidence": "EXPLICIT",
+      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+    }
+  ]
+}

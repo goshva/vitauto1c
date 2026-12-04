@@ -1,0 +1,613 @@
+{
+  "meta": {
+    "census_control": {
+      "nodes": 46,
+      "zones": 13,
+      "scenarios": 0
+    },
+    "source": "process.html NODES/SCENARIOS/ZONES/COV literal parse (tolerant)"
+  },
+  "nodes": [
+    {
+      "id": "N1",
+      "title": "Заявка: Excel / фото",
+      "type": "",
+      "role": "client",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[0]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "N2a",
+      "title": "Получение товара",
+      "type": "",
+      "role": "client",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[1]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "N3",
+      "title": "Возврат товара",
+      "type": "",
+      "role": "client",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[2]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "N4",
+      "title": "Самовывоз у внешнего поставщика",
+      "type": "",
+      "role": "client",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[3]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M1",
+      "title": "Загрузка заявки в 1С",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[4]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M2",
+      "title": "Поиск + подбор номенклатуры",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[5]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M2a",
+      "title": "Создание номенклатуры",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[6]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M3",
+      "title": "Резервирование на складе",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[7]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M4",
+      "title": "Заказ поставщику",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[8]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M7",
+      "title": "Контроль оплаты",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[9]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M8",
+      "title": "Уведомление о приходе",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[10]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M9",
+      "title": "Задание на комплектацию",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[11]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M10",
+      "title": "Контроль комплектации",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[12]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M11",
+      "title": "Уведомление о готовности",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[13]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M12",
+      "title": "Отгрузочная ведомость",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[14]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M13",
+      "title": "Недостаточно прав, обратись к админу",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[15]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M15",
+      "title": "Контроль документов",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[16]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M16",
+      "title": "Заявка на возврат поставщику",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[17]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M17",
+      "title": "Уведомление о самовывозе",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[18]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M18",
+      "title": "Неопознанная позиция",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[19]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "M19",
+      "title": "Отгрузочная ведомость (корректировка)",
+      "type": "",
+      "role": "manager",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[20]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "A1",
+      "title": "Неопознанные + фото",
+      "type": "",
+      "role": "admin",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[21]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "A2",
+      "title": "Создание номенклатуры/подтверждение/изменение позиции",
+      "type": "",
+      "role": "admin",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[22]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "A3",
+      "title": "Подтверждение чека админом",
+      "type": "",
+      "role": "admin",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[23]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "A5",
+      "title": "Приход с разбора / ЗН",
+      "type": "",
+      "role": "admin",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[24]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "A0",
+      "title": "НСИ: РРЦ / НМЦК / права",
+      "type": "",
+      "role": "admin",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[25]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "P1",
+      "title": "Обработка заказа",
+      "type": "",
+      "role": "supplier",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[26]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "P2",
+      "title": "Отгрузка → В пути",
+      "type": "",
+      "role": "supplier",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[27]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "P3",
+      "title": "Приём возврата",
+      "type": "",
+      "role": "supplier",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[28]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K1",
+      "title": "Приёмка (УПД)",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[29]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K2",
+      "title": "Размещение по складам",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[30]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K3",
+      "title": "Комплектация + сборочный лист",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[31]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K5",
+      "title": "Отгрузка клиенту / ТК",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[32]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K6",
+      "title": "Приёмка / подготовка возврата",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[33]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K7",
+      "title": "Контроль документов",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[34]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K8",
+      "title": "Розыск позиции",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[35]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "K9",
+      "title": "Уведомление о самовывозе",
+      "type": "",
+      "role": "storekeeper",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[36]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G1",
+      "title": "Открытие заказ-наряда",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[37]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G2",
+      "title": "Заказ для ремонта",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[38]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G3",
+      "title": "Выдача в ремонтную зону",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[39]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G4",
+      "title": "Нормо-часы",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[40]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G5",
+      "title": "Зарплатный фонд",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[41]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G7",
+      "title": "Контроль документов",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[42]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G8",
+      "title": "Неопознанная позиция",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[43]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "G9",
+      "title": "Печать комплекта документов и выдача авто",
+      "type": "",
+      "role": "chief_mechanic",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[44]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    },
+    {
+      "id": "MOV",
+      "title": "Колонки движения",
+      "type": "",
+      "role": "admin",
+      "source": "process.html",
+      "source_path": "process.html",
+      "source_locator": "process.html#NODES[45]",
+      "confidence": "EXPLICIT",
+      "edges": []
+    }
+  ],
+  "zones": [
+    {
+      "id": "Z0",
+      "title": "Поставщик (Авто-Альянс)",
+      "desc": "Внешний источник поставки",
+      "cov": "no",
+      "role": "supplier"
+    },
+    {
+      "id": "Z1",
+      "title": "Зона приёмки",
+      "desc": "Кладовщик, УПД, факт прихода",
+      "cov": "part",
+      "role": "storekeeper"
+    },
+    {
+      "id": "Z2",
+      "title": "Позиция опознана?",
+      "desc": "Ветвление на склады / неопознанные",
+      "cov": "no",
+      "role": "storekeeper"
+    },
+    {
+      "id": "Z3",
+      "title": "Малый склад",
+      "desc": "Мелкие детали",
+      "cov": "no",
+      "role": "storekeeper"
+    },
+    {
+      "id": "Z4",
+      "title": "Большой склад",
+      "desc": "Крупногабарит, жидкости",
+      "cov": "no",
+      "role": "storekeeper"
+    },
+    {
+      "id": "Z8",
+      "title": "Резерв / Комплектация",
+      "desc": "Сборка под заказ",
+      "cov": "part",
+      "role": "storekeeper"
+    },
+    {
+      "id": "Z9",
+      "title": "Зона укомплектованных",
+      "desc": "Готово к отгрузке",
+      "cov": "part",
+      "role": "storekeeper"
+    },
+    {
+      "id": "Z10",
+      "title": "Отгрузка клиенту / ТК",
+      "desc": "Физический выход товара",
+      "cov": "part",
+      "role": "manager"
+    },
+    {
+      "id": "Z5",
+      "title": "Неопознанные и возвраты",
+      "desc": "Брак, возврат, неопознание",
+      "cov": "no",
+      "role": "storekeeper"
+    },
+    {
+      "id": "Z6",
+      "title": "Админ: опознание",
+      "desc": "Фото, артикул, кросс",
+      "cov": "no",
+      "role": "admin"
+    },
+    {
+      "id": "Z14",
+      "title": "Возврат поставщику",
+      "desc": "Брак / ошибка заказа",
+      "cov": "no",
+      "role": "supplier"
+    },
+    {
+      "id": "Z7",
+      "title": "Ремонтная зона",
+      "desc": "Заказ-наряды, механик",
+      "cov": "no",
+      "role": "chief_mechanic"
+    },
+    {
+      "id": "Z12",
+      "title": "Списание по ЗН",
+      "desc": "Расход в ремонт",
+      "cov": "no",
+      "role": "chief_mechanic"
+    }
+  ],
+  "scenarios": [],
+  "coverage_sample": []
+}

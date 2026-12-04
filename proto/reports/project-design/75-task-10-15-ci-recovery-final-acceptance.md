@@ -105,8 +105,8 @@ E2 (порядок): **корень** — `db/seed/templates/refs.sql:93 supplie
 | proto seed idempotent | `bun run db/seed.ts --all` ×2 | SEED=0, SEED=0, FK 0/0/0 no dup |
 | proto suite | `bun test tests --parallel=1 --timeout 30000` | **1044 pass / 51 fail / 1095** (без новых семей относительно базы 71/72: резерв/отгрузка/возврат/БТ/отмена/движение/documents — предсуществующие; order-deletion 52/52) |
 | repository entry (order) | `bun test --timeout=120000 tests/integration/order-deletion.test.ts` ×3 | 52/52 × 3 (после Б/Г-правок: 52/52) |
-| pwa vitest | `npx vitest run` (cwd pwa, ODATA_URL default) | **PASS, exit 0** (e2e исключены; тестов-unit в pwa нет — `passWithNoTests`) |
-| backend build/vet/test-compile | `go build ./...`, `go vet ./...`, `go test ./... -run '^$'` | **0 / 0 / 0** |
+| pwa vitest | `npx vitest run` (cwd pwa, ODATA_URL по умолч.) | **4 файла (app/lines-groups/odata-backend/quick-filter) 11 pass / 16 skip (стенд ODATA не поднят локально — env-skip), exit 0**; e2e/spec исключены include/exclude; Playwright discovery pwa/playwright.config не тронут, 16 e2e spec целы; двойного включения нет |
+| backend build/vet/test | `go build ./...`, `go vet ./...`, `go test ./...` | build/vet =0; **полный `go test ./...` против локальной 5434**: все пакеты ok, единственный FAIL `internal/migrate/TestGeneratedSQLFresh` — `open docs/migration/source/meta-vitauto_dev.jsonl: The system cannot find the path` (вход gate.ps1: 1С-мета-захват отсутствует локально, тот же класс, что contracts PENDING) |
 | migration extract | `node tools/migration/extract-domain.mjs` | 0 |
 | migration ddd-gen | `node tools/migration/ddd-gen.mjs` | 0, документы 17:09 |
 | migration tests | `node --test tools/migration/tests/*.test.mjs` | 17 pass / 5 fail (входы gate.ps1: psql+копия 5433 отсутствуют локально) |

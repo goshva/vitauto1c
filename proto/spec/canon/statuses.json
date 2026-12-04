@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "census_control": {
+      "statuses": 15
+    },
+    "status_enum": {
+      "new": [
+        "Черновик"
+      ],
+      "in_work": [
+        "ВРаботе"
+      ],
+      "partially_ordered": [
+        "ЧастичноЗаказано"
+      ],
+      "ordered": [
+        "Заказано"
+      ],
+      "paid": [
+        "Оплачено"
+      ],
+      "in_transit": [
+        "ТоварВПути"
+      ],
+      "awaiting_receipt": [
+        "ОжидаемПоступление"
+      ],
+      "acceptance": [
+        "Приходуется"
+      ],
+      "to_stock": [
+        "НаСкладе"
+      ],
+      "reserve": [
+        "Резервирование"
+      ],
+      "assembly": [
+        "Комплектуется"
+      ],
+      "ready_to_ship": [
+        "Подготовлено",
+        "Собран"
+      ],
+      "shipped": [
+        "Отгружено"
+      ],
+      "return": [
+        "Возврат"
+      ],
+      "closed": [
+        "Выполнено",
+        "Завершено"
+      ]
+    }
+  },
+  "statuses": [
+    {
+      "id": "new",
+      "order": 1,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/0",
+      "confidence": "EXPLICIT",
+      "notes": "new"
+    },
+    {
+      "id": "in_work",
+      "order": 2,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/1",
+      "confidence": "EXPLICIT",
+      "notes": "in_work"
+    },
+    {
+      "id": "partially_ordered",
+      "order": 3,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/2",
+      "confidence": "EXPLICIT",
+      "notes": "partially_ordered"
+    },
+    {
+      "id": "ordered",
+      "order": 4,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/3",
+      "confidence": "EXPLICIT",
+      "notes": "ordered"
+    },
+    {
+      "id": "paid",
+      "order": 5,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/4",
+      "confidence": "EXPLICIT",
+      "notes": "paid"
+    },
+    {
+      "id": "in_transit",
+      "order": 6,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/5",
+      "confidence": "EXPLICIT",
+      "notes": "in_transit"
+    },
+    {
+      "id": "awaiting_receipt",
+      "order": 7,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/6",
+      "confidence": "EXPLICIT",
+      "notes": "awaiting_receipt"
+    },
+    {
+      "id": "acceptance",
+      "order": 8,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/7",
+      "confidence": "EXPLICIT",
+      "notes": "acceptance"
+    },
+    {
+      "id": "to_stock",
+      "order": 9,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/8",
+      "confidence": "EXPLICIT",
+      "notes": "to_stock"
+    },
+    {
+      "id": "reserve",
+      "order": 10,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/9",
+      "confidence": "EXPLICIT",
+      "notes": "reserve"
+    },
+    {
+      "id": "assembly",
+      "order": 11,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/10",
+      "confidence": "EXPLICIT",
+      "notes": "assembly"
+    },
+    {
+      "id": "ready_to_ship",
+      "order": 12,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/11",
+      "confidence": "EXPLICIT",
+      "notes": "ready_to_ship"
+    },
+    {
+      "id": "shipped",
+      "order": 13,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/12",
+      "confidence": "EXPLICIT",
+      "notes": "shipped"
+    },
+    {
+      "id": "return",
+      "order": 14,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/13",
+      "confidence": "EXPLICIT",
+      "notes": "return"
+    },
+    {
+      "id": "closed",
+      "order": 15,
+      "source": "pwa/src/odata/matrix.json#/statuses",
+      "source_locator": "matrix.json#/statuses/14",
+      "confidence": "EXPLICIT",
+      "notes": "closed"
+    }
+  ]
+}
