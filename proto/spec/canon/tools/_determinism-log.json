@@ -3,7 +3,7 @@
     "run1_code":  0,
     "run2_code":  0,
     "hash_diff":  0,
-    "before":  "_census-control.json=f6b5e15c9fee|acl-matrix.json=3e54cf565c78|columns.json=fb32cf97f504|documents.json=1a000ca6993d|processes.json=f6ecda783335|roles.json=a3a3fe3b2c3f|source-manifest.json=4a5072d6c9e7|statuses.json=20f3e3949a5e|unresolved.json=44404eb4bb22",
-    "after":  "_census-control.json=f6b5e15c9fee|acl-matrix.json=3e54cf565c78|columns.json=fb32cf97f504|documents.json=1a000ca6993d|processes.json=f6ecda783335|roles.json=a3a3fe3b2c3f|source-manifest.json=4a5072d6c9e7|statuses.json=20f3e3949a5e|unresolved.json=44404eb4bb22",
+    "before":  "_census-control.json=e8029a1c1033|acl-matrix.json=3e54cf565c78|columns.json=ea38cd2d2dfd|documents.json=1a000ca6993d|processes.json=f6ecda783335|roles.json=a3a3fe3b2c3f|source-manifest.json=b17771d702aa|statuses.json=20f3e3949a5e|unresolved.json=6ad884abe385",
+    "after":  "_census-control.json=e8029a1c1033|acl-matrix.json=3e54cf565c78|columns.json=ea38cd2d2dfd|documents.json=1a000ca6993d|processes.json=f6ecda783335|roles.json=a3a3fe3b2c3f|source-manifest.json=b17771d702aa|statuses.json=20f3e3949a5e|unresolved.json=6ad884abe385",
     "note":  "determinism proven by two CLI producer runs in pwsh (node spawn permitted); hash-diff 0 across all canon JSON"
 }

@@ -323,25 +323,25 @@ func (e LineStatus) Valid() bool {
 
 // Defines values for MatrixColumnDataType.
 const (
-	Checkbox MatrixColumnDataType = "checkbox"
-	Date     MatrixColumnDataType = "date"
-	Number   MatrixColumnDataType = "number"
-	Select   MatrixColumnDataType = "select"
-	Text     MatrixColumnDataType = "text"
+	MatrixColumnDataTypeCheckbox MatrixColumnDataType = "checkbox"
+	MatrixColumnDataTypeDate     MatrixColumnDataType = "date"
+	MatrixColumnDataTypeNumber   MatrixColumnDataType = "number"
+	MatrixColumnDataTypeSelect   MatrixColumnDataType = "select"
+	MatrixColumnDataTypeText     MatrixColumnDataType = "text"
 )
 
 // Valid indicates whether the value is a known member of the MatrixColumnDataType enum.
 func (e MatrixColumnDataType) Valid() bool {
 	switch e {
-	case Checkbox:
+	case MatrixColumnDataTypeCheckbox:
 		return true
-	case Date:
+	case MatrixColumnDataTypeDate:
 		return true
-	case Number:
+	case MatrixColumnDataTypeNumber:
 		return true
-	case Select:
+	case MatrixColumnDataTypeSelect:
 		return true
-	case Text:
+	case MatrixColumnDataTypeText:
 		return true
 	default:
 		return false
@@ -570,6 +570,54 @@ func (e UnidentifiedItemSource) Valid() bool {
 	}
 }
 
+// Defines values for UserGroupCRUDEntity.
+const (
+	Brands      UserGroupCRUDEntity = "brands"
+	Catalog     UserGroupCRUDEntity = "catalog"
+	Directories UserGroupCRUDEntity = "directories"
+)
+
+// Valid indicates whether the value is a known member of the UserGroupCRUDEntity enum.
+func (e UserGroupCRUDEntity) Valid() bool {
+	switch e {
+	case Brands:
+		return true
+	case Catalog:
+		return true
+	case Directories:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserGroupCRUDOperations.
+const (
+	Create  UserGroupCRUDOperations = "create"
+	Delete  UserGroupCRUDOperations = "delete"
+	Read    UserGroupCRUDOperations = "read"
+	Restore UserGroupCRUDOperations = "restore"
+	Update  UserGroupCRUDOperations = "update"
+)
+
+// Valid indicates whether the value is a known member of the UserGroupCRUDOperations enum.
+func (e UserGroupCRUDOperations) Valid() bool {
+	switch e {
+	case Create:
+		return true
+	case Delete:
+		return true
+	case Read:
+		return true
+	case Restore:
+		return true
+	case Update:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkOrderStatus.
 const (
 	WorkOrderStatusOpen     WorkOrderStatus = "open"
@@ -720,6 +768,30 @@ func (e ListLinesParamsView) Valid() bool {
 	case ListLinesParamsViewSales:
 		return true
 	case ListLinesParamsViewSupply:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListLinesParamsQuickKind.
+const (
+	ListLinesParamsQuickKindBool   ListLinesParamsQuickKind = "bool"
+	ListLinesParamsQuickKindDate   ListLinesParamsQuickKind = "date"
+	ListLinesParamsQuickKindNumber ListLinesParamsQuickKind = "number"
+	ListLinesParamsQuickKindText   ListLinesParamsQuickKind = "text"
+)
+
+// Valid indicates whether the value is a known member of the ListLinesParamsQuickKind enum.
+func (e ListLinesParamsQuickKind) Valid() bool {
+	switch e {
+	case ListLinesParamsQuickKindBool:
+		return true
+	case ListLinesParamsQuickKindDate:
+		return true
+	case ListLinesParamsQuickKindNumber:
+		return true
+	case ListLinesParamsQuickKindText:
 		return true
 	default:
 		return false
@@ -948,14 +1020,17 @@ type BrandInput struct {
 
 // CatalogItem defines model for CatalogItem.
 type CatalogItem struct {
-	Analog      *NamedRef          `json:"analog,omitempty"`
-	Article     *string            `json:"article,omitempty"`
-	Brand       *NamedRef          `json:"brand,omitempty"`
-	Chassis     *string            `json:"chassis,omitempty"`
-	Code        *string            `json:"code,omitempty"`
-	Comment     *string            `json:"comment,omitempty"`
-	Deleted     *bool              `json:"deleted,omitempty"`
-	Engine      *string            `json:"engine,omitempty"`
+	Analog  *NamedRef `json:"analog,omitempty"`
+	Article *string   `json:"article,omitempty"`
+	Brand   *NamedRef `json:"brand,omitempty"`
+	Chassis *string   `json:"chassis,omitempty"`
+	Code    *string   `json:"code,omitempty"`
+	Comment *string   `json:"comment,omitempty"`
+	Deleted *bool     `json:"deleted,omitempty"`
+	Engine  *string   `json:"engine,omitempty"`
+
+	// ExtCode Код поставщика (ext_code)
+	ExtCode     *string            `json:"extCode,omitempty"`
 	FullName    *string            `json:"fullName,omitempty"`
 	Id          openapi_types.UUID `json:"id"`
 	Model       *NamedRef          `json:"model,omitempty"`
@@ -982,10 +1057,13 @@ type CatalogItemInput struct {
 	Article  *string             `json:"article,omitempty"`
 
 	// BrandId Бренд (ТЗ 2.1/2.2)
-	BrandId      *openapi_types.UUID           `json:"brandId,omitempty"`
-	Chassis      *string                       `json:"chassis,omitempty"`
-	Comment      *string                       `json:"comment,omitempty"`
-	Engine       *string                       `json:"engine,omitempty"`
+	BrandId *openapi_types.UUID `json:"brandId,omitempty"`
+	Chassis *string             `json:"chassis,omitempty"`
+	Comment *string             `json:"comment,omitempty"`
+	Engine  *string             `json:"engine,omitempty"`
+
+	// ExtCode Код поставщика (ext_code)
+	ExtCode      *string                       `json:"extCode,omitempty"`
 	FullName     *string                       `json:"fullName,omitempty"`
 	GroupId      *string                       `json:"groupId,omitempty"`
 	ModelId      *string                       `json:"modelId,omitempty"`
@@ -1487,6 +1565,53 @@ type UnidentifiedItem struct {
 // UnidentifiedItemSource defines model for UnidentifiedItem.Source.
 type UnidentifiedItemSource string
 
+// UserGroup defines model for UserGroup.
+type UserGroup struct {
+	Crud      []UserGroupCRUD    `json:"crud"`
+	Matrix    []MatrixColumn     `json:"matrix"`
+	Processes []UserGroupProcess `json:"processes"`
+	Role      Role               `json:"role"`
+	Title     string             `json:"title"`
+}
+
+// UserGroupCRUD defines model for UserGroupCRUD.
+type UserGroupCRUD struct {
+	Entity     UserGroupCRUDEntity       `json:"entity"`
+	Name       string                    `json:"name"`
+	Operations []UserGroupCRUDOperations `json:"operations"`
+	Title      string                    `json:"title"`
+}
+
+// UserGroupCRUDEntity defines model for UserGroupCRUD.Entity.
+type UserGroupCRUDEntity string
+
+// UserGroupCRUDOperations defines model for UserGroupCRUD.Operations.
+type UserGroupCRUDOperations string
+
+// UserGroupProcess defines model for UserGroupProcess.
+type UserGroupProcess struct {
+	// Columns id колонок матрицы, которые видит и правит группа на этом узле
+	Columns []string `json:"columns"`
+
+	// Id Узел process.html (N1, M1, A0 …)
+	Id        string   `json:"id"`
+	Role      Role     `json:"role"`
+	RoleTitle string   `json:"roleTitle"`
+	Statuses  []string `json:"statuses"`
+	Title     string   `json:"title"`
+}
+
+// UserGroups defines model for UserGroups.
+type UserGroups struct {
+	Columns   []MatrixColumn     `json:"columns"`
+	Crud      []UserGroupCRUD    `json:"crud"`
+	GroupIds  []string           `json:"groupIds"`
+	Groups    []UserGroup        `json:"groups"`
+	Processes []UserGroupProcess `json:"processes"`
+	Source    string             `json:"source"`
+	Statuses  []string           `json:"statuses"`
+}
+
 // WorkOrder defines model for WorkOrder.
 type WorkOrder struct {
 	Comment        *string            `json:"comment,omitempty"`
@@ -1711,10 +1836,25 @@ type ListLinesParams struct {
 	GroupByCustomerOrder *bool   `form:"groupByCustomerOrder,omitempty" json:"groupByCustomerOrder,omitempty"`
 	Cursor               *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Limit                *int    `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// QuickPath Путь к значению в JSON строки (`a.api`) для быстрого фильтра по ячейке, например `customer.name`.
+	// До 4 сегментов, только `[A-Za-z0-9_]`. Используется вместе с `quickValue`.
+	QuickPath *string `form:"quickPath,omitempty" json:"quickPath,omitempty"`
+
+	// QuickKind Тип значения для сравнения: `text` — строка, `date` — дата (`12.03.2026`),
+	// `number` — число (пробелы и запятая допускаются), `bool` — `✓` или пусто.
+	QuickKind *ListLinesParamsQuickKind `form:"quickKind,omitempty" json:"quickKind,omitempty"`
+
+	// QuickValue Значение быстрого фильтра. Сервер отбирает только совпадающие строки до пагинации,
+	// поэтому для просмотра всего набора не нужно листать страницы. Пустая строка — без фильтра.
+	QuickValue *string `form:"quickValue,omitempty" json:"quickValue,omitempty"`
 }
 
 // ListLinesParamsView defines parameters for ListLines.
 type ListLinesParamsView string
+
+// ListLinesParamsQuickKind defines parameters for ListLines.
+type ListLinesParamsQuickKind string
 
 // RejectAssemblyJSONBody defines parameters for RejectAssembly.
 type RejectAssemblyJSONBody struct {
@@ -1809,6 +1949,11 @@ type MarkOrderLinesJSONBody struct {
 // MarkOrderLinesJSONBodyView defines parameters for MarkOrderLines.
 type MarkOrderLinesJSONBodyView string
 
+// PutUserGroupMatrixJSONBody defines parameters for PutUserGroupMatrix.
+type PutUserGroupMatrixJSONBody struct {
+	Columns []MatrixColumn `json:"columns"`
+}
+
 // LinkUnidentifiedJSONBody defines parameters for LinkUnidentified.
 type LinkUnidentifiedJSONBody struct {
 	NomenclatureId openapi_types.UUID `json:"nomenclatureId"`
@@ -1894,6 +2039,9 @@ type MarkOrderLinesJSONRequestBody MarkOrderLinesJSONBody
 
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
+
+// PutUserGroupMatrixJSONRequestBody defines body for PutUserGroupMatrix for application/json ContentType.
+type PutUserGroupMatrixJSONRequestBody PutUserGroupMatrixJSONBody
 
 // SetSupplyStatusJSONRequestBody defines body for SetSupplyStatus for application/json ContentType.
 type SetSupplyStatusJSONRequestBody = SupplyStatusRequest

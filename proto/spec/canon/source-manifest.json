@@ -10,8 +10,8 @@
       "role": "CANON_SOURCE",
       "git_commit_sha": "HISTORY_UNKNOWN",
       "git_blob_sha": "HISTORY_UNKNOWN",
-      "sha256": "e6831793a29017c4ad0a2865d15d345d7541cfaa2e9210e91f4d86ef5fcd3cac",
-      "size": 102794,
+      "sha256": "43b886b3739eafeb95167926409dc7b30a07ac22fd7308c23022c51e1d9cd12a",
+      "size": 101052,
       "kind": "file",
       "status": "CANON_SOURCE",
       "verified_at": "2026-12-05T09:30+03:00"
@@ -21,8 +21,8 @@
       "role": "CANON_SOURCE",
       "git_commit_sha": "HISTORY_UNKNOWN",
       "git_blob_sha": "HISTORY_UNKNOWN",
-      "sha256": "0242457be6a812dbca7f016025fcdae7798d3049e484eccd85eecb04eecb98e2",
-      "size": 104755,
+      "sha256": "17081d9386e2aef175b6e05e150e7cafec2fd414919ded9c0bdf7b5cc1efadbf",
+      "size": 103396,
       "kind": "file",
       "status": "CANON_SOURCE",
       "verified_at": "2026-12-05T09:30+03:00"
@@ -32,8 +32,8 @@
       "role": "CANON_SOURCE",
       "git_commit_sha": "HISTORY_UNKNOWN",
       "git_blob_sha": "HISTORY_UNKNOWN",
-      "sha256": "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
-      "size": 95321,
+      "sha256": "46d3d4ca493cbf618a592593095536265f5c6d5628f6dbf03d16b6d2cd8b00b4",
+      "size": 91582,
       "kind": "file",
       "status": "CANON_SOURCE",
       "verified_at": "2026-12-05T09:30+03:00"
@@ -43,8 +43,8 @@
       "role": "DERIVED_SOURCE",
       "git_commit_sha": "HISTORY_UNKNOWN",
       "git_blob_sha": "HISTORY_UNKNOWN",
-      "sha256": "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
-      "size": 95321,
+      "sha256": "46d3d4ca493cbf618a592593095536265f5c6d5628f6dbf03d16b6d2cd8b00b4",
+      "size": 91582,
       "kind": "file",
       "status": "DERIVED_SOURCE",
       "verified_at": "2026-12-05T09:30+03:00"
@@ -54,8 +54,8 @@
       "role": "DERIVED_SOURCE",
       "git_commit_sha": "HISTORY_UNKNOWN",
       "git_blob_sha": "HISTORY_UNKNOWN",
-      "sha256": "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
-      "size": 95321,
+      "sha256": "46d3d4ca493cbf618a592593095536265f5c6d5628f6dbf03d16b6d2cd8b00b4",
+      "size": 91582,
       "kind": "file",
       "status": "DERIVED_SOURCE",
       "verified_at": "2026-12-05T09:30+03:00"
@@ -65,14 +65,14 @@
       "role": "GENERATED",
       "git_commit_sha": "HISTORY_UNKNOWN",
       "git_blob_sha": "HISTORY_UNKNOWN",
-      "sha256": "ed5f38a282d9d1ebeb1c0d027f661c389cf5b1159c90733f28c445d348700803",
+      "sha256": "f2c93bb1fe2e83701120cb7d613a738c45cfc1e1984f9bec583a2ec6d00e8ea3",
       "size": 109954,
       "kind": "file",
       "status": "GENERATED",
       "verified_at": "2026-12-05T09:30+03:00"
     }
   ],
-  "matrix_identity_sha256_16": "166d562d843cb62b",
+  "matrix_identity_sha256_16": "46d3d4ca493cbf61",
   "matrix_files_identical": true,
   "mov_reality": "MOV — реальный узел process.html#NODES (id MOV, role admin, title «Колонки движения»); включён в processes.json; НЕ выдуман",
   "node_map": {

@@ -9,7 +9,7 @@
         "backend/internal/arm/matrix.json",
         "backend/internal/domain/matrix.json"
       ],
-      "detail": "три матричных файла побайтово идентичны SHA-256 (166d562d843cb62b…); arm/domain — копии DERIVED_SOURCE; pwa/src/odata/matrix.json — единственный CANON_SOURCE"
+      "detail": "три матричных файла побайтово идентичны SHA-256 (46d3d4ca493cbf61…); arm/domain — копии DERIVED_SOURCE; pwa/src/odata/matrix.json — единственный CANON_SOURCE"
     },
     {
       "id": "CANON-A2-002",

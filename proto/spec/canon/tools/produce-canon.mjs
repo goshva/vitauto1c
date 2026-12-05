@@ -10,10 +10,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { canonShaFile, canonShaText, canonSize } from './_canon-sha.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '../../../..');
 const RD = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const shaOf = (p) => { const h = crypto.createHash('sha256'); h.update(fs.readFileSync(path.join(ROOT, p))); return h.digest('hex'); };
+const shaOf = (p) => canonShaFile(p);
 const OUT = (rel, value) => { const fp = path.join(ROOT, 'proto', 'spec', 'canon', rel); fs.mkdirSync(path.dirname(fp), { recursive: true }); fs.writeFileSync(fp, JSON.stringify(value, null, 2) + '\n', 'utf8'); return fp; };
 const FL = (t, n) => { const i = t.indexOf(n); return i < 0 ? -1 : t.slice(0, i).split('\n').length + 1; };
 
@@ -233,7 +234,7 @@ const docNounFirst = (t) => { const m = t.match(new RegExp(docNounPattern, 'i'))
   const verifiedAt = provenanceInput?.verified_at ?? '2026-12-05T09:30+03:00';
   const sources = ['index.html', 'process.html', 'pwa/src/odata/matrix.json', 'backend/internal/arm/matrix.json', 'backend/internal/domain/matrix.json', 'docs/migration/ddd/domain-model.json'].map((f) => {
     let sha = '', size = -1, kind = 'file';
-    try { sha = shaOf(f); size = fs.statSync(path.join(ROOT, f)).size; } catch { kind = 'MISSING'; }
+    try { sha = shaOf(f); size = canonSize(f); } catch { kind = 'MISSING'; }
     const role = (f === 'index.html' || f === 'process.html' || f === 'pwa/src/odata/matrix.json') ? 'CANON_SOURCE' : (f.startsWith('backend/') ? 'DERIVED_SOURCE' : 'GENERATED');
     return { path: f, role, git_commit_sha: gitSha(f), git_blob_sha: gitBlob(f), sha256: sha, size, kind, status: role, verified_at: provenanceInput?.verified_at ?? verifiedAt };
   });

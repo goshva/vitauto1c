@@ -2,6 +2,7 @@ import { test, expect } from 'bun:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { canonShaFile } from '../../spec/canon/tools/_canon-sha.js';
 
 interface Attr { value: unknown; confidence: string; evidence: unknown[] }
 interface CCol { id: string; group?: string; type?: string | Attr; data_type?: string | Attr; order?: number; source_locator?: string; confidence?: string; role_rules?: Record<string, { rights_mask?: string; status_count?: number }>; [k: string]: unknown }
@@ -17,7 +18,7 @@ interface Unrec { id?: string; status?: string; [k: string]: unknown }
 const ROOT = path.resolve(import.meta.dir, '../../..');
 const RD = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const JR = <T,>(p: string): T => JSON.parse(RD(path.join('proto', 'spec', 'canon', p))) as T;
-const shaFile = (p: string): string => { const h = crypto.createHash('sha256'); h.update(fs.readFileSync(path.join(ROOT, p))); return h.digest('hex'); };
+const shaFile = (p: string): string => canonShaFile(p);
 
 const regionIdList = (src: string, name: string): string[] => {
   const lit = new RegExp(`var ${name} = \\[([\\s\\S]*?)\\]\\s*;`).exec(src);

@@ -1,13 +1,13 @@
 {
  "schema": 1,
  "sources": {
-  "index.html": "e6831793a29017c4",
-  "process.html": "0242457be6a812db",
-  "pwa/src/odata/matrix.json": "166d562d843cb62b",
-  "pwa/src/odata/backend.js": "3a0b13c6b9afe1da",
-  "pwa/src/views/LinesView.vue": "d1c0172ee3eacda6",
+  "index.html": "43b886b3739eafeb",
+  "process.html": "17081d9386e2aef1",
+  "pwa/src/odata/matrix.json": "46d3d4ca493cbf61",
+  "pwa/src/odata/backend.js": "cd45b35a96d8fb9e",
+  "pwa/src/views/LinesView.vue": "9a2214f339f84518",
   "column-codes.js": "74b6724c47f392fc",
-  "pwa/src/odata/mapping.js": "cf5d7413afc19131"
+  "pwa/src/odata/mapping.js": "b89c050289743430"
  },
  "roles": [
   {

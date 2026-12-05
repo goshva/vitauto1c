@@ -38,7 +38,9 @@ jobs:
           go-version-file: backend/go.mod
       - name: Сгенерированный код актуален (task gen)
         run: |
-          go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@latest
+          go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.1
+          # v2.8.1 закреплён (A3 §3): закоммиченный internal/api/types.gen.go сгенерирован v2.8.1 (заголовок DO NOT EDIT).
+          # @latest тянул v2.9.0 → менял импорты/enum/операции и ломал «Сгенерированный код актуален» (git diff --exit-code).
           cp ../api/openapi.yaml ../api/asyncapi.yaml internal/api/
           oapi-codegen -config internal/api/oapi-codegen.yaml ../api/openapi.yaml
           git diff --exit-code
@@ -83,7 +85,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: '1.4.4'
       - name: База прототипа
         run: psql "postgres://postgres:postgres@127.0.0.1:5434/postgres" -c 'create database vitauto_proto'
       - run: bun install --frozen-lockfile

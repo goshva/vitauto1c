@@ -51,7 +51,8 @@ function evaluate(src, names, decl = 'var', seed = {}) {
  * Пустой файл-костыль не создаём (§F). Когда файл вернётся в корень — подхватится. */
 const codesFile = path.join(ROOT, 'column-codes.js');
 const codesSrc = fs.existsSync(codesFile) ? fs.readFileSync(codesFile, 'utf8') : '(() => ({}))();';
-const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
+const canonText = (raw) => { let s = raw; if (s.charCodeAt(0) === 0xfeff) s = s.slice(1); return s.replace(/\r\n/g, '\n').replace(/\r/g, '\n'); };
+const sha = (s) => crypto.createHash('sha256').update(Buffer.from(canonText(s), 'utf8')).digest('hex').slice(0, 16);
 
 export function build() {
   const files = {
