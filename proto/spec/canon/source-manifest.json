@@ -1,61 +1,113 @@
 {
-  "task": "10.16-A",
-  "base_sha": "19b9a6010d9fbb500221ca8a89c1d45dd192ea50",
-  "generated_at": "FROZEN-2026-12-04T17:09:36+03:00",
-  "tool": "proto/spec/canon/tools/produce-canon.mjs (read-only inputs; no phone/fetch; deterministic emit)",
+  "task": "10.16-A2",
+  "base_sha": "e8eaf393cd8ce87a9534b9bcb7a81e825f3b0288",
+  "head_sha": "e8eaf393cd8ce87a9534b9bcb7a81e825f3b0288",
+  "branch": "master",
+  "tree_state": "HEAD = BASE_SHA задания (e8eaf393…); рабочее дерево содержало незакоммиченные артефакты 10.16-A/A2 в proto/spec/canon + proto/tests/canon (коммит/отправка не выполнялись; reset/clean запрещены)",
   "sources": [
     {
       "path": "index.html",
       "role": "CANON_SOURCE",
-      "lines": "292 ROLES, 302 STATUSES, 321 COLUMNS, 425 DIRECTORIES"
+      "git_commit_sha": "HISTORY_UNKNOWN",
+      "git_blob_sha": "HISTORY_UNKNOWN",
+      "sha256": "e6831793a29017c4ad0a2865d15d345d7541cfaa2e9210e91f4d86ef5fcd3cac",
+      "size": 102794,
+      "kind": "file",
+      "status": "CANON_SOURCE",
+      "verified_at": "2026-12-05T09:30+03:00"
     },
     {
       "path": "process.html",
       "role": "CANON_SOURCE",
-      "lines": "NODES/SCENARIOS/ZONES/COV blocks"
+      "git_commit_sha": "HISTORY_UNKNOWN",
+      "git_blob_sha": "HISTORY_UNKNOWN",
+      "sha256": "0242457be6a812dbca7f016025fcdae7798d3049e484eccd85eecb04eecb98e2",
+      "size": 104755,
+      "kind": "file",
+      "status": "CANON_SOURCE",
+      "verified_at": "2026-12-05T09:30+03:00"
     },
     {
       "path": "pwa/src/odata/matrix.json",
       "role": "CANON_SOURCE",
-      "lines": "keys source/statuses/statusEnum/roles; roles 7; statuses 15"
+      "git_commit_sha": "HISTORY_UNKNOWN",
+      "git_blob_sha": "HISTORY_UNKNOWN",
+      "sha256": "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
+      "size": 95321,
+      "kind": "file",
+      "status": "CANON_SOURCE",
+      "verified_at": "2026-12-05T09:30+03:00"
     },
     {
       "path": "backend/internal/arm/matrix.json",
-      "role": "DERIVED_SOURCE"
+      "role": "DERIVED_SOURCE",
+      "git_commit_sha": "HISTORY_UNKNOWN",
+      "git_blob_sha": "HISTORY_UNKNOWN",
+      "sha256": "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
+      "size": 95321,
+      "kind": "file",
+      "status": "DERIVED_SOURCE",
+      "verified_at": "2026-12-05T09:30+03:00"
     },
     {
       "path": "backend/internal/domain/matrix.json",
-      "role": "DERIVED_SOURCE"
+      "role": "DERIVED_SOURCE",
+      "git_commit_sha": "HISTORY_UNKNOWN",
+      "git_blob_sha": "HISTORY_UNKNOWN",
+      "sha256": "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
+      "size": 95321,
+      "kind": "file",
+      "status": "DERIVED_SOURCE",
+      "verified_at": "2026-12-05T09:30+03:00"
     },
     {
       "path": "docs/migration/ddd/domain-model.json",
-      "role": "GENERATED"
-    },
-    {
-      "path": "docs/migration/ddd/generated/*.md",
-      "role": "GENERATED"
+      "role": "GENERATED",
+      "git_commit_sha": "HISTORY_UNKNOWN",
+      "git_blob_sha": "HISTORY_UNKNOWN",
+      "sha256": "ed5f38a282d9d1ebeb1c0d027f661c389cf5b1159c90733f28c445d348700803",
+      "size": 109954,
+      "kind": "file",
+      "status": "GENERATED",
+      "verified_at": "2026-12-05T09:30+03:00"
     }
   ],
+  "matrix_identity_sha256_16": "166d562d843cb62b",
+  "matrix_files_identical": true,
+  "mov_reality": "MOV — реальный узел process.html#NODES (id MOV, role admin, title «Колонки движения»); включён в processes.json; НЕ выдуман",
+  "node_map": {
+    "path": "docs/migration/ddd/node-map.json",
+    "exists": true,
+    "keys": 46,
+    "has_mov": true,
+    "note": "tools/migration/node-map.json не существует; реальная карта — docs/migration/ddd/node-map.json (45 ключей без MOV — дефект контракта миграции, CANON-A2-008)"
+  },
+  "domain_model_nodes": 46,
   "extraction_control": {
     "roles": 7,
     "statuses": 15,
     "columns": 58,
     "nodes": 46,
     "zones": 13,
-    "scenarios": 0,
-    "domain_model_10_15": {
-      "roles": 7,
-      "statuses": 15,
-      "columns": 58,
-      "nodes": 46
-    }
+    "scenarios": 11,
+    "acl_rows": 406,
+    "documents": 14,
+    "column_refs": 120,
+    "source_edges_total": 66,
+    "empty_step_objects_dropped": 0
   },
   "extra_flag": {
     "id": "extra_flag",
-    "definition": "index.html:380",
+    "position": 58,
     "group": "comment",
     "type": "bool",
-    "matrix_occurrences": 7,
-    "verdict": "полноценная колонка реестра источников (CANON_SOURCE); 57/58 — исторический счёт до появления поля"
+    "verdict": "полноценная колонка реестра (позиция 58), group=comment, type=bool; подтверждена литералом index.html COLUMNS (type присутствует) + 58-й элемент matrix.json"
+  },
+  "two_c23c05": {
+    "reachable_as_head_ancestor": true,
+    "parent_sha": "5ef125d947bd5b5d1e8ec1645bda736be4d7e6c7",
+    "message": "matrix: канон 57×7×15 и ограничение «только автор» (creator)",
+    "git_show_stat_in_window": true,
+    "note": "содержимое коммита раскрыто (git show --stat + --format=fuller в окне); соответствие канона коммиту не заявлено — канон сверяется с текущими источниками HEAD"
   }
 }

@@ -4,6 +4,8 @@
 
 Узел process.html → ограниченный контекст → агрегат → команда → API → события → уведомления → этап плана → тесты. Покрытие 1С — как на схеме (cov).
 
+Правило: узел без DDD-сопоставления в node-map.json (unmapped:true) НЕ удаляется и не получает выдуманного контекста — он рендерится в таблице как UNMAPPED (отдельный класс производных сущностей DDD, класс сохранён по §9 TASK 10.16-A2) и дублируется в списке ниже.
+
 | Узел | Роль | Контекст | Агрегат | Команда | API | События | Уведомляет | 1С | Этап | Тесты |
 |---|---|---|---|---|---|---|---|---|---|---|
 | N1 Заявка: Excel / фото | client | intake | ClientRequest | SubmitClientRequest | POST /imports (kind=customer_sheet); сейчас POST /sales/imports | ClientRequestReceived |  | частично | 8 | T-N1, S-happy |
@@ -51,4 +53,10 @@
 | G7 Контроль документов | chief_mechanic | shipping | Line | ControlDocuments | PATCH /lines/{id} {field: ДокументПодписанОригинал} | DocumentsControlled |  | нет | 12 | T-G7 |
 | G8 Неопознанная позиция | chief_mechanic | notifications | Notice | NotifyUnidentified | policy: ItemUnidentified → Notice | NoticeCreated | chief_mechanic | нет | 7 | T-G8 |
 | G9 Печать комплекта документов и выдача авто | chief_mechanic | workshop | WorkOrder | PrintWorkOrderAndRelease | POST /print {kind: work_order_set}; POST /lines/transition {to: closed} | CarReleased, PrintFormRendered, LineStatusChanged |  | нет | 12 | T-G9, S-car_repair_in |
-| MOV Колонки движения | admin |  |  |  |  |  |  | частично |  |  |
+| MOV Колонки движения | admin | UNMAPPED | UNMAPPED | UNMAPPED | UNMAPPED | | | | | T-MOV |
+
+## UNMAPPED — узлы process.html без DDD-сопоставления (класс сохранён, не удалён; сопоставление НЕ выдумано)
+
+| Узел | Роль | Заголовок | manual (evidence) | Этап |
+|---|---|---|---|---|
+| MOV | admin | Колонки движения | Узел process.html#NODES[id:MOV] «Колонки движения» (роль admin, next:[]) подтверждён литералом NODES; DDD-сопоставление (контекст/агрегат/команда/API/события) источниками не задано и не выводится из названия — класс UNMAPPED (отдельный класс производных сущностей DDD: сохранён, не удалён, не придуман) | 0 |

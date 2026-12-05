@@ -77,12 +77,17 @@ export function build() {
     Номенклатура: 'nomenclature', НоменклатураАртикул: 'nomenclature.article', НоменклатураАС_КодАвтоАльянс: 'nomenclature.code',
     НоменклатураЕдиницаИзмерения: 'nomenclature.unit', Сумма: 'saleSum' });
 
-  const matrixCols = new Map(matrix.roles.manager.map(c => [c.id, c]));
+  const matrixColsById = new Map();
+  for (const role of Object.keys(matrix.roles)) for (const col of matrix.roles[role] || []) {
+    if (!col || typeof col.id !== 'string') continue;
+    const prev = matrixColsById.get(col.id) || {};
+    matrixColsById.set(col.id, { code: prev.code || col.code || null, field: prev.field || col.field || null, dataType: prev.dataType || col.dataType || null, writable: typeof col.writable === 'boolean' ? col.writable : prev.writable });
+  }
   const columns = idx.COLUMNS.map(c => {
-    const mc = matrixCols.get(c.id) || {};
+    const mc = matrixColsById.get(c.id) || {};
     const code = win.VITAUTO_COLUMN_CODES && win.VITAUTO_COLUMN_CODES[c.id];
-    return { id: c.id, title: c.title, group: c.group, code: mc.code || (code && code.code) || null, field: mc.field || null,
-      api: mc.field ? apiByField[mc.field] || null : null, dataType: mc.dataType || c.type || null, writable: mc.writable ?? null };
+    return { id: c.id, title: c.title, group: c.group, code: (mc && mc.code) || (code && code.code) || null, field: (mc && mc.field) || null,
+      api: mc && mc.field ? apiByField[mc.field] || null : null, dataType: (mc && mc.dataType) || c.type || null, writable: (mc && typeof mc.writable === 'boolean') ? mc.writable : null };
   });
   const roleTitles = Object.fromEntries([...proc.ROLES, ...idx.ROLES].map(r => [r.id, r.title.replace(/\s*\n\s*/g, ' ')]));
   roleTitles.supply = roleTitles.supply || 'Снабжение';

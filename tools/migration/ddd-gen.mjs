@@ -75,7 +75,7 @@ function glossary({ model, map, storage }) {
   for (const c of map.contexts) md.push(`| \`${c.id}\` | ${c.title} | ${c.type} | ${c.owns.join(', ')} | ${esc(c.description)} |`);
   md.push('', '## Доменные события', '', '| Событие | Смысл | Кто порождает (узлы) |', '|---|---|---|');
   for (const [e, d] of Object.entries(map.events)) {
-    const nodes = Object.entries(map.nodes).filter(([, n]) => n.emits.includes(e)).map(([id]) => id);
+    const nodes = Object.entries(map.nodes).filter(([, n]) => Array.isArray(n?.emits) && n.emits.includes(e)).map(([id]) => id);
     md.push(`| \`${e}\` | ${d} | ${nodes.join(', ') || '—'} |`);
   }
   return md.join('\n') + '\n';
@@ -201,13 +201,25 @@ function processes({ model, map }) {
 function nodes({ model, map }) {
   const md = [HEADER('domain-model.json, node-map.json'), '# Трассировка узлов процесса', '',
     'Узел process.html → ограниченный контекст → агрегат → команда → API → события → уведомления → этап плана → тесты. Покрытие 1С — как на схеме (cov).', '',
+    'Правило: узел без DDD-сопоставления в node-map.json (unmapped:true) НЕ удаляется и не получает выдуманного контекста — он рендерится в таблице как UNMAPPED (отдельный класс производных сущностей DDD, класс сохранён по §9 TASK 10.16-A2) и дублируется в списке ниже.', '',
     '| Узел | Роль | Контекст | Агрегат | Команда | API | События | Уведомляет | 1С | Этап | Тесты |', '|---|---|---|---|---|---|---|---|---|---|---|'];
+  const unmapped = [];
   for (const n of model.nodes) {
     const m = (map && map.nodes && map.nodes[n.id]) || {};
     const emits = Array.isArray(m.emits) ? m.emits : [];
     const notifies = Array.isArray(m.notifies) ? m.notifies : [];
     const tests = Array.isArray(m.tests) ? m.tests : [];
-    md.push(`| ${n.id} ${esc(n.title)} | ${n.role} | ${m.context || ''} | ${m.aggregate || ''} | ${m.command || ''} | ${esc(m.api || m.manual || '')} | ${emits.join(', ')} | ${notifies.join(', ')} | ${(model.coverage && (model.coverage[n.cov] || model.coverage[n.id])) || n.cov || ''} | ${m.stage || ''} | ${tests.join(', ')} |`);
+    if (m.unmapped) {
+      unmapped.push(n);
+      md.push(`| ${n.id} ${esc(n.title)} | ${n.role} | UNMAPPED | UNMAPPED | UNMAPPED | UNMAPPED | | | | | ${tests.join(', ')} |`);
+    } else {
+      md.push(`| ${n.id} ${esc(n.title)} | ${n.role} | ${m.context || ''} | ${m.aggregate || ''} | ${m.command || ''} | ${esc(m.api || m.manual || '')} | ${emits.join(', ')} | ${notifies.join(', ')} | ${(model.coverage && (model.coverage[n.cov] || model.coverage[n.id])) || n.cov || ''} | ${m.stage || ''} | ${tests.join(', ')} |`);
+    }
+  }
+  md.push('', '## UNMAPPED — узлы process.html без DDD-сопоставления (класс сохранён, не удалён; сопоставление НЕ выдумано)', '', '| Узел | Роль | Заголовок | manual (evidence) | Этап |', '|---|---|---|---|---|');
+  for (const n of unmapped) {
+    const m = (map && map.nodes && map.nodes[n.id]) || {};
+    md.push(`| ${n.id} | ${n.role} | ${esc(n.title)} | ${esc(m.manual || '')} | ${m.stage ?? ''} |`);
   }
   return md.join('\n') + '\n';
 }

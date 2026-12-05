@@ -1,136 +1,264 @@
 {
   "meta": {
-    "census_control": {},
-    "note": "имена документов из process.html; жизненный цикл UNKNOWN (CANON-004)"
+    "census_control": {
+      "documents": 14,
+      "column_refs": 120,
+      "empty_step_objects_dropped": 0
+    },
+    "note": "documents — структурные записи: document-entity из process.html#NODES[id].title (документное существительное); scenario-mention / scenario-mention-name из process.html#SCENARIOS[id].steps.note (имя артефакта извлечено из структурного поля note — не regex по всему HTML); нормализация дублей только по точному совпадению имени; «Отгрузочная ведомость» (M12) и «Отгрузочная ведомость (корректировка)» (M19) — разные записи; lifecycle UNKNOWN у всех (CANON-A2-004)"
   },
   "documents": [
     {
       "id": "doc-1",
-      "title": "отгрузка",
-      "process_mentions": 5,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Отгрузочная ведомость",
+      "kind": "document-entity",
+      "referenced_by_nodes": [
+        "M12"
+      ],
+      "referenced_by_scenarios": [
+        "delivery_split",
+        "defect",
+        "return_internal"
+      ],
+      "source_locator": "process.html#NODES[id:M12].title",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "EXPLICIT"
     },
     {
       "id": "doc-2",
-      "title": "Возврат",
-      "process_mentions": 15,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Отгрузочная ведомость (корректировка)",
+      "kind": "document-entity",
+      "referenced_by_nodes": [
+        "M19"
+      ],
+      "referenced_by_scenarios": [],
+      "source_locator": "process.html#NODES[id:M19].title",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "EXPLICIT"
     },
     {
       "id": "doc-3",
-      "title": "возврат",
-      "process_mentions": 33,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Подтверждение чека админом",
+      "kind": "document-entity",
+      "referenced_by_nodes": [
+        "A3"
+      ],
+      "referenced_by_scenarios": [],
+      "source_locator": "process.html#NODES[id:A3].title",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "EXPLICIT"
     },
     {
       "id": "doc-4",
-      "title": "резерв",
-      "process_mentions": 10,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Приёмка (УПД)",
+      "kind": "document-entity",
+      "referenced_by_nodes": [
+        "K1"
+      ],
+      "referenced_by_scenarios": [
+        "car_repair_in"
+      ],
+      "source_locator": "process.html#NODES[id:K1].title",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "EXPLICIT"
     },
     {
       "id": "doc-5",
-      "title": "Резерв",
-      "process_mentions": 10,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Комплектация + сборочный лист",
+      "kind": "document-entity",
+      "referenced_by_nodes": [
+        "K3"
+      ],
+      "referenced_by_scenarios": [
+        "return_internal",
+        "car_repair_in"
+      ],
+      "source_locator": "process.html#NODES[id:K3].title",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "EXPLICIT"
     },
     {
       "id": "doc-6",
-      "title": "Заказ поставщику",
-      "process_mentions": 6,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Открытие заказ-наряда",
+      "kind": "document-entity",
+      "referenced_by_nodes": [
+        "G1"
+      ],
+      "referenced_by_scenarios": [
+        "car_repair_in"
+      ],
+      "source_locator": "process.html#NODES[id:G1].title",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "EXPLICIT"
     },
     {
       "id": "doc-7",
-      "title": "прихода",
-      "process_mentions": 3,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Печать комплекта документов и выдача авто",
+      "kind": "document-entity",
+      "referenced_by_nodes": [
+        "G9"
+      ],
+      "referenced_by_scenarios": [
+        "car_repair_in"
+      ],
+      "source_locator": "process.html#NODES[id:G9].title",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "EXPLICIT"
     },
     {
       "id": "doc-8",
-      "title": "отгрузочн",
-      "process_mentions": 7,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Приёмка по УПД.",
+      "kind": "scenario-mention",
+      "referenced_by_nodes": [
+        "K1"
+      ],
+      "referenced_by_scenarios": [
+        "happy"
+      ],
+      "source_locator": "process.html#SCENARIOS[id:happy].steps (упоминание документа в структурном поле note; текст note как есть, не обрезан)",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "DERIVED"
     },
     {
       "id": "doc-9",
-      "title": "Отгрузочн",
-      "process_mentions": 6,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Менеджер: отгрузочная ведомость.",
+      "kind": "scenario-mention",
+      "referenced_by_nodes": [
+        "M12"
+      ],
+      "referenced_by_scenarios": [
+        "happy"
+      ],
+      "source_locator": "process.html#SCENARIOS[id:happy].steps (упоминание документа в структурном поле note; текст note как есть, не обрезан)",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "DERIVED"
     },
     {
       "id": "doc-10",
-      "title": "УПД",
-      "process_mentions": 12,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Менеджер: ведомость.",
+      "kind": "scenario-mention",
+      "referenced_by_nodes": [
+        "M12"
+      ],
+      "referenced_by_scenarios": [
+        "stock",
+        "mixed_order"
+      ],
+      "source_locator": "process.html#SCENARIOS[id:stock].steps (упоминание документа в структурном поле note; текст note как есть, не обрезан)",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "DERIVED"
     },
     {
       "id": "doc-11",
-      "title": "Отгрузка",
-      "process_mentions": 11,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Приёмка по УПД (продолжение A4 после M17).",
+      "kind": "scenario-mention",
+      "referenced_by_nodes": [
+        "K1"
+      ],
+      "referenced_by_scenarios": [
+        "delivery_split"
+      ],
+      "source_locator": "process.html#SCENARIOS[id:delivery_split].steps (упоминание документа в структурном поле note; текст note как есть, не обрезан)",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "DERIVED"
     },
     {
       "id": "doc-12",
-      "title": "сборочный лист",
-      "process_mentions": 4,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Админ: подтверждение чека — конец сценария B1.",
+      "kind": "scenario-mention",
+      "referenced_by_nodes": [
+        "A3"
+      ],
+      "referenced_by_scenarios": [
+        "virtual_buy"
+      ],
+      "source_locator": "process.html#SCENARIOS[id:virtual_buy].steps (упоминание документа в структурном поле note; текст note как есть, не обрезан)",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "DERIVED"
     },
     {
       "id": "doc-13",
-      "title": "заказ покупател",
-      "process_mentions": 1,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Продолжение A1/A2/A3: комплектация + сборочный лист.",
+      "kind": "scenario-mention",
+      "referenced_by_nodes": [
+        "K3"
+      ],
+      "referenced_by_scenarios": [
+        "defect"
+      ],
+      "source_locator": "process.html#SCENARIOS[id:defect].steps (упоминание документа в структурном поле note; текст note как есть, не обрезан)",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "DERIVED"
     },
     {
       "id": "doc-14",
-      "title": "заказ поставщику",
-      "process_mentions": 1,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
-    },
-    {
-      "id": "doc-15",
-      "title": "Поступление",
-      "process_mentions": 1,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
-    },
-    {
-      "id": "doc-16",
-      "title": "поступление",
-      "process_mentions": 1,
-      "confidence": "EXPLICIT",
-      "lifecycle": "UNKNOWN",
-      "source": "process.html"
+      "title": "Отгрузочная ведомость (корректировка) — вместо M15.",
+      "kind": "scenario-mention",
+      "referenced_by_nodes": [
+        "M19"
+      ],
+      "referenced_by_scenarios": [
+        "return"
+      ],
+      "source_locator": "process.html#SCENARIOS[id:return].steps (упоминание документа в структурном поле note; текст note как есть, не обрезан)",
+      "lifecycle": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "confidence": "DERIVED"
     }
   ]
 }

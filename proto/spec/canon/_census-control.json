@@ -4,15 +4,17 @@
   "columns": 58,
   "nodes": 46,
   "zones": 13,
-  "scenarios": 0,
-  "groups": 15,
-  "matrix_roles": [
-    "manager",
-    "storekeeper",
-    "chief_mechanic",
-    "admin",
-    "supplier",
-    "client",
-    "supply"
-  ]
+  "scenarios": 11,
+  "acl_rows": 406,
+  "documents": 14,
+  "column_refs": 120,
+  "matrix_sha256_16": "166d562d843cb62b",
+  "matrix_identical": true,
+  "mov_is_process_node": true,
+  "node_map_path": "docs/migration/ddd/node-map.json",
+  "node_map_exists": true,
+  "node_map_keys": 46,
+  "node_map_has_mov": true,
+  "source_edges_total": 66,
+  "empty_step_objects_dropped": 0
 }

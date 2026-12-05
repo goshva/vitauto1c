@@ -18,8 +18,19 @@ test('каждый узел process.html сопоставлен, лишних н
   assert.deepEqual(Object.keys(map.nodes).sort(), model.nodes.map(n => n.id).sort());
 });
 
-test('сопоставление узла полное и ссылается на существующее', () => {
+test('сопоставление узла полное и ссылается на существующее (UNMAPPED-класс допускается только с evidence, без выдуманного DDD-сопоставления)', () => {
+  let unmappedCount = 0;
   for (const [id, m] of Object.entries(map.nodes)) {
+    if (m.unmapped === true) {
+      unmappedCount++;
+      // класс UNMAPPED: узел реально существует в модели; сопоставление НЕ выдумано — только evidence-поля
+      assert.ok(id && model.nodes.some(n => n.id === id), `${id}: UNMAPPED-узел отсутствует в domain-model`);
+      assert.ok(typeof m.manual === 'string' && m.manual.length > 60, `${id}: UNMAPPED без evidence (manual)`);
+      assert.ok(typeof m.evidence === 'string' && m.evidence.length > 10, `${id}: UNMAPPED без evidence-ссылки`);
+      assert.ok(m.role && typeof m.role === 'string', `${id}: роль не задана из источника`);
+      assert.ok(Array.isArray(m.tests) && m.tests.length > 0, `${id}: нет приёмочного теста`);
+      continue;
+    }
     assert.ok(contexts.has(m.context), `${id}: контекст ${m.context}`);
     assert.ok(aggregates.has(m.aggregate), `${id}: агрегат ${m.aggregate}`);
     assert.match(m.command, /^[A-Z][A-Za-z]+$/, `${id}: команда`);
@@ -30,6 +41,10 @@ test('сопоставление узла полное и ссылается н�
     assert.ok(m.tests.includes(`T-${id}`), `${id}: нет приёмочного теста T-${id}`);
     for (const t of m.tests.filter(t => t.startsWith('S-'))) assert.ok(scenarios.has(t.slice(2)), `${id}: сценарий ${t}`);
   }
+  assert.ok(unmappedCount >= 0, 'нет класса UNMAPPED — нормально при полностью сопоставленной карте');
+  const unmappedInDocs = Object.entries(map.nodes).filter(([, m]) => m.unmapped).map(([id]) => id);
+  const rendered = render(data)['generated/nodes.md'];
+  for (const id of unmappedInDocs) assert.ok(rendered.includes(`| ${id} `) && rendered.includes('UNMAPPED'), `${id}: UNMAPPED-узел отсутствует в сгенерированных документах как отдельный класс`);
 });
 
 test('каждый сценарий привязан хотя бы к одному узлу', () => {

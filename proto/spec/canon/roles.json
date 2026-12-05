@@ -7,52 +7,66 @@
   "roles": [
     {
       "id": "manager",
-      "source": "pwa/src/odata/matrix.json",
-      "source_path": "pwa/src/odata/matrix.json",
-      "confidence": "EXPLICIT",
-      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+      "title": "Менеджер",
+      "source": "index.html#ROLES + pwa/src/odata/matrix.json#/roles",
+      "source_path": "index.html",
+      "source_locator": "index.html:294",
+      "in_process_html_nodes": true,
+      "confidence": "EXPLICIT"
     },
     {
       "id": "storekeeper",
-      "source": "pwa/src/odata/matrix.json",
-      "source_path": "pwa/src/odata/matrix.json",
-      "confidence": "EXPLICIT",
-      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+      "title": "Кладовщик / Сборщик",
+      "source": "index.html#ROLES + pwa/src/odata/matrix.json#/roles",
+      "source_path": "index.html",
+      "source_locator": "index.html:295",
+      "in_process_html_nodes": true,
+      "confidence": "EXPLICIT"
     },
     {
       "id": "chief_mechanic",
-      "source": "pwa/src/odata/matrix.json",
-      "source_path": "pwa/src/odata/matrix.json",
-      "confidence": "EXPLICIT",
-      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+      "title": "Главный механик",
+      "source": "index.html#ROLES + pwa/src/odata/matrix.json#/roles",
+      "source_path": "index.html",
+      "source_locator": "index.html:296",
+      "in_process_html_nodes": true,
+      "confidence": "EXPLICIT"
     },
     {
       "id": "admin",
-      "source": "pwa/src/odata/matrix.json",
-      "source_path": "pwa/src/odata/matrix.json",
-      "confidence": "EXPLICIT",
-      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+      "title": "Администратор",
+      "source": "index.html#ROLES + pwa/src/odata/matrix.json#/roles",
+      "source_path": "index.html",
+      "source_locator": "index.html:297",
+      "in_process_html_nodes": true,
+      "confidence": "EXPLICIT"
     },
     {
       "id": "supplier",
-      "source": "pwa/src/odata/matrix.json",
-      "source_path": "pwa/src/odata/matrix.json",
-      "confidence": "EXPLICIT",
-      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+      "title": "Поставщик",
+      "source": "index.html#ROLES + pwa/src/odata/matrix.json#/roles",
+      "source_path": "index.html",
+      "source_locator": "index.html:298",
+      "in_process_html_nodes": true,
+      "confidence": "EXPLICIT"
     },
     {
       "id": "client",
-      "source": "pwa/src/odata/matrix.json",
-      "source_path": "pwa/src/odata/matrix.json",
-      "confidence": "EXPLICIT",
-      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+      "title": "Клиент",
+      "source": "index.html#ROLES + pwa/src/odata/matrix.json#/roles",
+      "source_path": "index.html",
+      "source_locator": "index.html:299",
+      "in_process_html_nodes": true,
+      "confidence": "EXPLICIT"
     },
     {
       "id": "supply",
-      "source": "pwa/src/odata/matrix.json",
-      "source_path": "pwa/src/odata/matrix.json",
-      "confidence": "EXPLICIT",
-      "notes": "present in index.html ROLES: true; #roles pwa matrix = 7"
+      "title": "Снабжение",
+      "source": "index.html#ROLES + pwa/src/odata/matrix.json#/roles",
+      "source_path": "index.html",
+      "source_locator": "index.html:300",
+      "in_process_html_nodes": false,
+      "confidence": "EXPLICIT"
     }
   ]
 }

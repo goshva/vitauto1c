@@ -1,0 +1,79 @@
+﻿{
+    "generated_at":  "2026-12-05T10:05+03:00",
+    "sources":  [
+                    {
+                        "path":  "index.html",
+                        "role":  "CANON_SOURCE",
+                        "git_commit_sha":  "a1fd5f9c5f5113fd9fecf5f22d3dd678ea6e62c2",
+                        "git_blob_sha":  "84e77215037488fe21933f502c5f7b6a2edabf84",
+                        "sha256":  "e6831793a29017c4ad0a2865d15d345d7541cfaa2e9210e91f4d86ef5fcd3cac",
+                        "size":  102794,
+                        "kind":  "file",
+                        "status":  "CANON_SOURCE",
+                        "verified_at":  "2026-12-05T10:05+03:00"
+                    },
+                    {
+                        "path":  "process.html",
+                        "role":  "CANON_SOURCE",
+                        "git_commit_sha":  "HISTORY_UNKNOWN",
+                        "git_blob_sha":  "7e5285ba9b3e28d2a566b160619c64fd9ab98edf",
+                        "sha256":  "0242457be6a812dbca7f016025fcdae7798d3049e484eccd85eecb04eecb98e2",
+                        "size":  104755,
+                        "kind":  "file",
+                        "status":  "CANON_SOURCE",
+                        "verified_at":  "2026-12-05T10:05+03:00"
+                    },
+                    {
+                        "path":  "pwa/src/odata/matrix.json",
+                        "role":  "CANON_SOURCE",
+                        "git_commit_sha":  "HISTORY_UNKNOWN",
+                        "git_blob_sha":  "b8dd132a36360a462590344abb6223d98fb8a243",
+                        "sha256":  "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
+                        "size":  95321,
+                        "kind":  "file",
+                        "status":  "CANON_SOURCE",
+                        "verified_at":  "2026-12-05T10:05+03:00"
+                    },
+                    {
+                        "path":  "backend/internal/arm/matrix.json",
+                        "role":  "DERIVED_SOURCE",
+                        "git_commit_sha":  "HISTORY_UNKNOWN",
+                        "git_blob_sha":  "b8dd132a36360a462590344abb6223d98fb8a243",
+                        "sha256":  "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
+                        "size":  95321,
+                        "kind":  "file",
+                        "status":  "DERIVED_SOURCE",
+                        "verified_at":  "2026-12-05T10:05+03:00"
+                    },
+                    {
+                        "path":  "backend/internal/domain/matrix.json",
+                        "role":  "DERIVED_SOURCE",
+                        "git_commit_sha":  "HISTORY_UNKNOWN",
+                        "git_blob_sha":  "b8dd132a36360a462590344abb6223d98fb8a243",
+                        "sha256":  "166d562d843cb62b17fc699e746b189338e983963e140dec8ce347b03a748d74",
+                        "size":  95321,
+                        "kind":  "file",
+                        "status":  "DERIVED_SOURCE",
+                        "verified_at":  "2026-12-05T10:05+03:00"
+                    },
+                    {
+                        "path":  "docs/migration/ddd/domain-model.json",
+                        "role":  "GENERATED",
+                        "git_commit_sha":  "HISTORY_UNKNOWN",
+                        "git_blob_sha":  "75923e998d5702788a398541e0538e89edd6246a",
+                        "sha256":  "ed5f38a282d9d1ebeb1c0d027f661c389cf5b1159c90733f28c445d348700803",
+                        "size":  109954,
+                        "kind":  "file",
+                        "status":  "GENERATED",
+                        "verified_at":  "2026-12-05T10:05+03:00"
+                    }
+                ],
+    "verified_at":  "2026-12-05T10:05+03:00",
+    "two_c23c05":  {
+                       "message":  "matrix: канон 57×7×15 и ограничение «только автор» (creator)",
+                       "parent_sha":  "5ef125d947bd5b5d1e8ec1645bda736be4d7e6c7",
+                       "reachable_as_head_ancestor":  true,
+                       "note":  "содержимое коммита раскрыто git show --stat + --format=fuller в окне; соответствие канона коммиту не заявлено",
+                       "git_show_stat_in_window":  true
+                   }
+}

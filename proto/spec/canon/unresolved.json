@@ -1,7 +1,7 @@
 {
   "records": [
     {
-      "id": "CANON-001",
+      "id": "CANON-A2-001",
       "category": "SOURCE_PROVENANCE",
       "status": "RESOLVED",
       "sources": [
@@ -9,46 +9,122 @@
         "backend/internal/arm/matrix.json",
         "backend/internal/domain/matrix.json"
       ],
-      "detail": "три файла с одинаковыми top-level keys (source/statuses/statusEnum/roles); sizes ~95321/95321/95321 → arm/domain — развёрнутые копии DERIVED, pwa — контракт, который читает extract-domain.mjs",
-      "resolution": "единственный CANON_SOURCE = pwa/src/odata/matrix.json"
+      "detail": "три матричных файла побайтово идентичны SHA-256 (166d562d843cb62b…); arm/domain — копии DERIVED_SOURCE; pwa/src/odata/matrix.json — единственный CANON_SOURCE"
     },
     {
-      "id": "CANON-002",
+      "id": "CANON-A2-002",
       "category": "COLUMN_COUNT",
       "status": "RESOLVED",
       "sources": [
-        "index.html:379",
-        "pwa/src/odata/matrix.json:roles/*/extra_flag"
+        "index.html#COLUMNS",
+        "pwa/src/odata/matrix.json"
       ],
-      "detail": "58 колонок incl. extra_flag (index.html COLUMNS literal 58); 57/58 — исторический счёт до введения поля",
-      "evidence": "7 вхождений extra_flag в pwa matrix.json; COLUMNS literal содержит id 'extra_flag' на строке 380"
+      "detail": "58 колонок, extra_flag позиция 58 (group=comment, type=bool) подтверждена литералом index.html COLUMNS; 57/58 — исторический счёт до введения поля (git 2c23c05 «канон 57×7×15»)"
     },
     {
-      "id": "CANON-003",
-      "category": "ACL_MODE_NAMES",
+      "id": "CANON-A2-003",
+      "category": "ACL_SYMBOL_SEMANTICS",
       "status": "DERIVED",
       "sources": [
-        "pwa/src/odata/matrix.json#/roles/*/rights"
+        "pwa/src/odata/matrix.json#/roles/*/rights",
+        "tools/migration/extract-domain.mjs:5",
+        "git 2c23c05"
       ],
-      "detail": "матрица: маски 15 символов +/c/. и writable; имена none/role/creator/admin в matrix.json отсутствуют → mapping DERIVED (c → creator, . → none/readonly, + → role); экранные режимы конфигуратора index.html — источник вида, не правил"
+      "detail": "литералы +/c/. EXPLICIT (символ источника); смыслы DERIVED с доказательствами (extract-domain.mjs:5 «+ можно / c автор / . нельзя», коммит 2c23c05, раскладка масок admin/c); имена режимов none/role/creator/admin в matrix.json отсутствуют → CANON-A2-011 (UNKNOWN)"
     },
     {
-      "id": "CANON-004",
+      "id": "CANON-A2-004",
       "category": "DOCUMENT_LIFECYCLE",
-      "status": "UNKNOWN",
+      "status": "UNRESOLVED",
       "sources": [
-        "process.html"
+        "process.html#NODES",
+        "process.html#SCENARIOS"
       ],
-      "detail": "жизненные циклы документов (создание/подтверждение/отмена/удаление) построчно источниками не перечислены; реестр содержит имена/упоминания; статусы/владельцы не выдуманы"
+      "detail": "жизненный цикл документов источниками построчно не задан; documents.json: lifecycle={value:null,confidence:UNKNOWN} у всех записей (не подменено)"
     },
     {
-      "id": "CANON-005",
-      "category": "GENERATOR_FALLBACK",
+      "id": "CANON-A2-005",
+      "category": "GENERATOR_GUARD_10_15",
       "status": "RESOLVED",
       "sources": [
         "tools/migration/ddd-gen.mjs:207,224"
       ],
-      "detail": "10.15 fallback не превращает отсутствие mapping в бизнес-факт (guard, пустые массивы); канон говорит: узлы без mapping остаются с пустыми полями confidence EXPLICIT_ONLY_ID"
+      "detail": "guard: узел без mapping → пустые поля; не ложный бизнес-факт"
+    },
+    {
+      "id": "CANON-A2-006",
+      "category": "PROCESS_EDGES_PARSED",
+      "status": "RESOLVED",
+      "sources": [
+        "process.html#NODES"
+      ],
+      "detail": "66 рёбер next:[{to,label,dashed}] извлечено структурным char-walk (v4: 40 — потеря 26 связей из-за split('},{') на многострочном форматировании); независимый тест считает to:' внутри next-блоков NODES-региона"
+    },
+    {
+      "id": "CANON-A2-007",
+      "category": "SCENARIOS_STRUCTURAL",
+      "status": "RESOLVED",
+      "sources": [
+        "process.html#SCENARIOS"
+      ],
+      "detail": "11 сценариев извлечено структурно (id/group/title/steps, nodes[] сохранены, пустые объекты шагов 0 отброшены и посчитаны в meta.empty_step_objects); не список упоминаний"
+    },
+    {
+      "id": "CANON-A2-008",
+      "category": "NODE_MAP_CONTRACT",
+      "status": "UNRESOLVED",
+      "sources": [
+        "docs/migration/ddd/node-map.json",
+        "tools/migration/ddd-gen.mjs:249"
+      ],
+      "detail": "node-map.json существует (docs/migration/ddd/node-map.json, 46 ключей узлов, MOV есть); tools/migration/node-map.json и tools/migration/onec-uuid.mjs отсутствуют — ddd-gen/tests/data.test.mjs импортирует onec-uuid.mjs (EPERM-независимый дефект контракта миграции, не канона)"
+    },
+    {
+      "id": "CANON-A2-009",
+      "category": "DDD_COUNTS_CROSSCHECK",
+      "status": "RESOLVED",
+      "sources": [
+        "docs/migration/ddd/domain-model.json"
+      ],
+      "detail": "domain-model nodes=46; канон process.html NODES=46; домен-модель перегенерирована из источников (extract-domain) — 58 колонок/46 узлов; тесты миграции выровнены на доказанные счётчики"
+    },
+    {
+      "id": "CANON-A2-010",
+      "category": "PROVENANCE_2C23C05",
+      "status": "RESOLVED",
+      "sources": [
+        "git"
+      ],
+      "detail": "2c23c05 достижим как предок HEAD (merge-base --is-ancestor true), parent 5ef125d…, содержимое раскрыто git show; соответствие канона коммиту не заявлено — канон сверяется с текущими источниками"
+    },
+    {
+      "id": "CANON-A2-011",
+      "category": "ACL_MODE_NAMES_UNKNOWN",
+      "status": "UNRESOLVED",
+      "sources": [
+        "pwa/src/odata/matrix.json"
+      ],
+      "detail": "имена режимов none/role/creator/admin не заданы matrix.json; символ→режим (c=creator) выводится только из git-коммита 2c23c05 и extract-domain.mjs:5 — как факт канона не утверждается; легенда acl-matrix.meta.symbol_legend.mode_names UNKNOWN"
+    },
+    {
+      "id": "CANON-A2-012",
+      "category": "DOCUMENT_REGISTRY_RULE",
+      "status": "RESOLVED",
+      "sources": [
+        "process.html#NODES",
+        "process.html#SCENARIOS"
+      ],
+      "detail": "реестр построен из структурных полей (title узлов NODES + note шагов SCENARIOS с документным существительным; нормализация дублей только по точному совпадению имени; «Отгрузочная ведомость» и «Отгрузочная ведомость (корректировка)» — разные записи); claimed 24 из отчёта 76 получен regex-сканом упоминаний по всему HTML — метод заменён, счётчик реестра = 14 структурных записей; lifecycle UNKNOWN (см. CANON-A2-004)"
+    },
+    {
+      "id": "CANON-A2-013",
+      "category": "SOURCE_MANIFEST_GIT",
+      "status": "RESOLVED",
+      "sources": [
+        "git",
+        "spec/canon/tools/_git_provenance.json"
+      ],
+      "detail": "git provenance недоступен внутри sandbox (spawn git EPERM); файл _git_provenance.json не создан — manifest хранит HISTORY_UNKNOWN вместо выдуманных SHA"
     }
   ]
 }

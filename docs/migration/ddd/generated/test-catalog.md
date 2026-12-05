@@ -53,7 +53,7 @@
 | T-G7 | роль `chief_mechanic`, строка в статусе closed / shipped | `PATCH /lines/{id} {field: ДокументПодписанОригинал}` | события DocumentsControlled; запрещено ролям без права (403 matrix_denied) |
 | T-G8 | роль `chief_mechanic`, строка в статусе new / acceptance | `policy: ItemUnidentified → Notice` | события NoticeCreated; уведомление: chief_mechanic; запрещено ролям без права (403 matrix_denied) |
 | T-G9 | роль `chief_mechanic`, строка в статусе closed / shipped | `POST /print {kind: work_order_set}; POST /lines/transition {to: closed}` | события CarReleased, PrintFormRendered, LineStatusChanged; запрещено ролям без права (403 matrix_denied) |
-| T-MOV | роль `admin`, строка в статусе paid / acceptance / shipped / return |  | запрещено ролям без права (403 matrix_denied) |
+| T-MOV | роль `admin`, строка в статусе paid / acceptance / shipped / return | Узел process.html#NODES[id:MOV] «Колонки движения» (роль admin, next:[]) подтверждён литералом NODES; DDD-сопоставление (контекст/агрегат/команда/API/события) источниками не задано и не выводится из названия — класс UNMAPPED (отдельный класс производных сущностей DDD: сохранён, не удалён, не придуман) | запрещено ролям без права (403 matrix_denied) |
 
 ## S — сквозные сценарии (e2e, две и более сессии)
 

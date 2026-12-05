@@ -3,611 +3,3897 @@
     "census_control": {
       "nodes": 46,
       "zones": 13,
-      "scenarios": 0
+      "scenarios": 11,
+      "source_edges_total": 66,
+      "empty_step_objects_dropped": 0,
+      "mov_is_process_node": true,
+      "node_map_path": "docs/migration/ddd/node-map.json",
+      "node_map_exists": true,
+      "node_map_keys": 46,
+      "node_map_has_mov": true
     },
-    "source": "process.html NODES/SCENARIOS/ZONES/COV literal parse (tolerant)"
+    "source": "process.html#NODES (structural char-walk object parse) + ZONES + SCENARIOS",
+    "domain_model_nodes_control": 46
   },
   "nodes": [
     {
       "id": "N1",
       "title": "Заявка: Excel / фото",
-      "type": "",
+      "full": "Заявка от клиента: Excel по шаблону или фото — артикул, наименование, кол-во, гос.номер авто. При разном способе вывоза (такси / наша машина) — две отдельные заявки, способ в комментарии. Также вход в ремонт (G1).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[0] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "client",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[0] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new"
+      ],
+      "source_cols": [
+        "article_fact",
+        "name_fact",
+        "qty_fact",
+        "vehicle_plate_fact",
+        "comment"
+      ],
+      "tz": "Входные данные заявки (§3.1). OCR 09.2026: разъезд → две заявки.",
+      "code": "Контрагент заказа; отдельного клиентского UI нет.",
+      "edges": [
+        {
+          "to": "M1",
+          "label": "заявка в 1С",
+          "dashed": false,
+          "source_locator": "process.html#NODES[0].next"
+        },
+        {
+          "to": "G1",
+          "label": "машина в ремонт",
+          "dashed": true,
+          "source_locator": "process.html#NODES[0].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[0]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[0]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "N2a",
       "title": "Получение товара",
-      "type": "",
+      "full": "Физическая отгрузка / выдача товара клиенту. Контроль документов — у менеджера (M15), не на клиенте.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[1] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "client",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[1] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "shipped"
+      ],
+      "source_cols": [
+        "shipment_date",
+        "shipment_number"
+      ],
+      "tz": "OCR: N2 режется — сначала товар.",
+      "code": "Дата/номер отгрузки и РН; клиентского кабинета нет.",
+      "edges": [
+        {
+          "to": "M15",
+          "label": "контроль документов (менеджер)",
+          "dashed": false,
+          "source_locator": "process.html#NODES[1].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[1]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[1]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "N3",
       "title": "Возврат товара",
-      "type": "",
+      "full": "Возврат товара (при необходимости)",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[2] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "client",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[2] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "return"
+      ],
+      "source_cols": [
+        "line_status",
+        "comment"
+      ],
+      "tz": "Возврат после отгрузки (§5, процессы возврата).",
+      "code": "Статус «Возврат» в Арм_СтатусыАРМ есть (v2.10+): ставится менеджером/админом кнопкой «Статус: возврат» (v2.11, ACL). Инициации клиентом, форм возврата, приёмки и документов возврата нет.",
+      "edges": [
+        {
+          "to": "K6",
+          "label": "инициирован возврат",
+          "dashed": false,
+          "source_locator": "process.html#NODES[2].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[2]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[2]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "N4",
       "title": "Самовывоз у внешнего поставщика",
-      "type": "",
+      "full": "Клиент забирает товар у внешнего поставщика. Дальше уведомление о самовывозе — менеджер M17 и кладовщик K9 одновременно.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[3] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "client",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[3] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "shipped"
+      ],
+      "source_cols": [
+        "comment",
+        "shipment_date"
+      ],
+      "tz": "Клиентский блок + сценарий.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "M17",
+          "label": "уведомление о самовывозе ∥ K9",
+          "dashed": false,
+          "source_locator": "process.html#NODES[3].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[3]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[3]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M1",
       "title": "Загрузка заявки в 1С",
-      "type": "",
+      "full": "Загрузка заявки в 1С: Excel-парсер / ручной ввод по фото",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[4] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[4] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new"
+      ],
+      "source_cols": [
+        "order_header",
+        "fact"
+      ],
+      "tz": "Excel-парсер или ручной ввод (§3.1).",
+      "code": "ФормаЗагрузкиДанных — табличный ввод, не парсер Excel; номенклатура не матчится.",
+      "edges": [
+        {
+          "to": "M2",
+          "label": "поиск / решение",
+          "dashed": false,
+          "source_locator": "process.html#NODES[4].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[4]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[4]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M2",
       "title": "Поиск + подбор номенклатуры",
-      "type": "",
+      "full": "Один блок (M2+D1): поиск и аналог по кроссу; подбор номенклатуры — если есть в справочнике, менеджер сопоставил/выбрал; если нет — создание номенклатуры (M2a) → админ A2. Также: неопознанные A1, резерв / закуп / вирт. права.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[5] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[5] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new"
+      ],
+      "source_cols": [
+        "article",
+        "name",
+        "code_aa",
+        "nomenclature",
+        "comment"
+      ],
+      "tz": "Слиты M2+D1 (+ранее M6).",
+      "code": "Подбор номенклатуры в строке АРМ с пересчётом остатка и авто-закупкой (v2.22, F-2/F-4); поиск по наименованию/артикулу — каталог PWA. Автосопоставления и справочника аналогов (кроссов) нет.",
+      "edges": [
+        {
+          "to": "M3",
+          "label": "есть → резерв",
+          "dashed": false,
+          "source_locator": "process.html#NODES[5].next"
+        },
+        {
+          "to": "M4",
+          "label": "есть, остатка нет → закуп",
+          "dashed": false,
+          "source_locator": "process.html#NODES[5].next"
+        },
+        {
+          "to": "M2a",
+          "label": "нет → создание номенклатуры",
+          "dashed": false,
+          "source_locator": "process.html#NODES[5].next"
+        },
+        {
+          "to": "A1",
+          "label": "неопознанные (модерация админ)",
+          "dashed": true,
+          "source_locator": "process.html#NODES[5].next"
+        },
+        {
+          "to": "M13",
+          "label": "вирт. / нехватка прав",
+          "dashed": false,
+          "source_locator": "process.html#NODES[5].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[5]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[5]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M2a",
       "title": "Создание номенклатуры",
-      "type": "",
+      "full": "Менеджер создаёт карточку номенклатуры (черновик). Дальше админ: создание / подтверждение / изменение позиции (A2).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[6] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[6] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new"
+      ],
+      "source_cols": [
+        "article",
+        "name",
+        "code_aa",
+        "nomenclature",
+        "comment"
+      ],
+      "tz": "D: M2→M2a→A2.",
+      "code": "Создание товара — каталог PWA (Товары, OData). Статуса «черновик» и передачи админу нет.",
+      "edges": [
+        {
+          "to": "A2",
+          "label": "к админу",
+          "dashed": false,
+          "source_locator": "process.html#NODES[6].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[6]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[6]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M3",
       "title": "Резервирование на складе",
-      "type": "",
+      "full": "Резервирование товара под заказ (остаток есть на складе)",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[7] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[7] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "reserve"
+      ],
+      "source_cols": [
+        "stock_qty",
+        "reserve_qty",
+        "batch_fifo"
+      ],
+      "tz": "Резерв при наличии (§3.1).",
+      "code": "Статус «Резервирование» есть (v2.10; кнопка «Статус: резервирование» — менеджер/админ, v2.11 по ACL). Остатки в РС (ОстатокДляСтроки); «Кол-во в резерве» — поле регистра, ручной ввод по ACL (v2.11, T05); реального резерва остатка УНФ нет.",
+      "edges": [
+        {
+          "to": "M9",
+          "label": "задание на комплектацию",
+          "dashed": false,
+          "source_locator": "process.html#NODES[7].next"
+        },
+        {
+          "to": "M4",
+          "label": "часть без остатка → закуп",
+          "dashed": true,
+          "source_locator": "process.html#NODES[7].next"
+        },
+        {
+          "to": "K3",
+          "label": "сразу в сборку",
+          "dashed": false,
+          "source_locator": "process.html#NODES[7].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[7]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[7]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M4",
       "title": "Заказ поставщику",
-      "type": "",
+      "full": "Оформление «Заказ поставщику». Дальше всегда обработка у поставщика (P1), затем контроль оплаты (M7).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[8] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "ok",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[8] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "ordered"
+      ],
+      "source_cols": [
+        "supplier",
+        "price",
+        "qty",
+        "line_status",
+        "comment"
+      ],
+      "tz": "Сценарий А закупки. Порядок: M4→P1→M7.",
+      "code": "АС_АРМ2: создание ЗаказПоставщику.",
+      "edges": [
+        {
+          "to": "P1",
+          "label": "к поставщику",
+          "dashed": false,
+          "source_locator": "process.html#NODES[8].next"
+        },
+        {
+          "to": "M13",
+          "label": "вирт. контур → права",
+          "dashed": true,
+          "source_locator": "process.html#NODES[8].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[8]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[8]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M7",
       "title": "Контроль оплаты",
-      "type": "",
+      "full": "После обработки заказа поставщиком (P1): контроль оплаты → «Оплачено».",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[9] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "ok",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[9] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "paid"
+      ],
+      "source_cols": [
+        "paid_status",
+        "payment_form",
+        "price"
+      ],
+      "tz": "Статус Оплачено. Порядок: после P1.",
+      "code": "Статус Оплачено в Арм_СтатусыАРМ / снабжение.",
+      "edges": [
+        {
+          "to": "P2",
+          "label": "в путь",
+          "dashed": false,
+          "source_locator": "process.html#NODES[9].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[9]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[9]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M8",
       "title": "Уведомление о приходе",
-      "type": "",
+      "full": "Всегда сразу после размещения (K2). Приехавшее повторно не заказываем.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[10] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[10] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "acceptance"
+      ],
+      "source_cols": [
+        "line_status"
+      ],
+      "tz": "K2→M8 всегда.",
+      "code": "Статусы прихода видны; отдельного notify нет.",
+      "edges": [
+        {
+          "to": "M9",
+          "label": "создать комплектацию",
+          "dashed": false,
+          "source_locator": "process.html#NODES[10].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[10]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[10]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M9",
       "title": "Задание на комплектацию",
-      "type": "",
+      "full": "Менеджер выбирает позиции «на складе» и создаёт задание на комплектацию. В вирт. закупе здесь развилка на сценарий дефекта (B3).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[11] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[11] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "assembly"
+      ],
+      "source_cols": [
+        "line_status",
+        "stock"
+      ],
+      "tz": "Связка склад → комплектация.",
+      "code": "Статусы Комплектуется/Собран; отдельного «задания» нет.",
+      "edges": [
+        {
+          "to": "K3",
+          "label": "в сборку",
+          "dashed": false,
+          "source_locator": "process.html#NODES[11].next"
+        },
+        {
+          "to": "K3",
+          "label": "вирт. → ветка дефекта (B3)",
+          "dashed": true,
+          "source_locator": "process.html#NODES[11].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[11]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[11]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M10",
       "title": "Контроль комплектации",
-      "type": "",
+      "full": "Только ветка отклонения (B2 / defect): подтверждение или отклонение комплектации. В A1/A2/A3 (happy/stock/mixed) шага нет — после K3 сразу M11. Ок → M11. Отклонение: менеджер → M9 (задание), кладовщик одновременно → K8 (розыск позиции).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[12] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[12] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "assembly",
+        "ready_to_ship"
+      ],
+      "source_cols": [
+        "line_status",
+        "comment"
+      ],
+      "tz": "Happy-путь без M10. Отклонение: M10→M9∥K8 (B2).",
+      "code": "Частично через статусы.",
+      "edges": [
+        {
+          "to": "M11",
+          "label": "ок → готовность",
+          "dashed": false,
+          "source_locator": "process.html#NODES[12].next"
+        },
+        {
+          "to": "M9",
+          "label": "отклонение → M9 ∥ K8",
+          "dashed": true,
+          "source_locator": "process.html#NODES[12].next"
+        },
+        {
+          "to": "K8",
+          "label": "кладовщик: розыск",
+          "dashed": true,
+          "source_locator": "process.html#NODES[12].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[12]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[12]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M11",
       "title": "Уведомление о готовности",
-      "type": "",
+      "full": "После комплектации (K3): заказ укомплектован / готов к отгрузке. Дальше отгрузочная ведомость (M12). При отказе прав — M13. В ремонте — к выдаче в зону (G3). Контроль комплектации (M10) — только ветка отклонения.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[13] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[13] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "ready_to_ship"
+      ],
+      "source_cols": [
+        "line_status",
+        "shipment_number"
+      ],
+      "tz": "K3→M11→M12 (A1–A3); ремонт: M11→G3.",
+      "code": "Отдельного notify нет.",
+      "edges": [
+        {
+          "to": "M12",
+          "label": "ведомость",
+          "dashed": false,
+          "source_locator": "process.html#NODES[13].next"
+        },
+        {
+          "to": "G3",
+          "label": "в ремонт (G3)",
+          "dashed": true,
+          "source_locator": "process.html#NODES[13].next"
+        },
+        {
+          "to": "M13",
+          "label": "менеджер без прав",
+          "dashed": true,
+          "source_locator": "process.html#NODES[13].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[13]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[13]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M12",
       "title": "Отгрузочная ведомость",
-      "type": "",
+      "full": "Формирование отгрузочной ведомости — менеджер. Перед этим M11 (готовность); если прав нет — через M13.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[14] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[14] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "ready_to_ship"
+      ],
+      "source_cols": [
+        "shipment_date",
+        "shipment_number"
+      ],
+      "tz": "ПФ отгрузочная ведомость. A1–A4: K3→M11→M12 (или M11→M13→M12).",
+      "code": "Печатных форм в расширении нет.",
+      "edges": [
+        {
+          "to": "K5",
+          "label": "документы готовы",
+          "dashed": false,
+          "source_locator": "process.html#NODES[14].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[14]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[14]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M13",
       "title": "Недостаточно прав, обратись к админу",
-      "type": "",
+      "full": "Единый блок отказа прав: вирт. закуп / подтверждение чека и попытка сформировать отгрузочную ведомость. Текст менеджеру — обратиться к админу.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[15] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[15] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "ordered",
+        "new",
+        "ready_to_ship"
+      ],
+      "source_cols": [
+        "comment"
+      ],
+      "tz": "Слиты бывшие M14+M15.",
+      "code": "Отказ по матрице роль×статус×поле с текстом (форма; OData — 403 matrix_denied), запись АРМ.Отказ в журнал (v2.13). Единого текста «обратитесь к админу» и запроса админу нет.",
+      "edges": [
+        {
+          "to": "A3",
+          "label": "админ: подтверждение чека",
+          "dashed": false,
+          "source_locator": "process.html#NODES[15].next"
+        },
+        {
+          "to": "M12",
+          "label": "ведомость",
+          "dashed": false,
+          "source_locator": "process.html#NODES[15].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[15]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[15]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M15",
       "title": "Контроль документов",
-      "type": "",
+      "full": "Перенесено с клиента (бывш. N2b): физ. подпись на отгрузочном и отметка, что оригинал получен (колонка doc_signed_original: галка true → строка не защищена). Видно одновременно с K7 (кладовщик) — не последовательный handoff. Перед заявкой на возврат поставщику (M16). Зеркало у механика — G7.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[16] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[16] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "closed",
+        "shipped",
+        "return"
+      ],
+      "source_cols": [
+        "doc_signed_original",
+        "shipment_date",
+        "shipment_number",
+        "comment"
+      ],
+      "tz": "Бывш. N2b → менеджер M15; параллельно K7.",
+      "code": "Поле «Документ подписан оригинал» (А3) есть: правка по ACL в «Отгружено»/«Возврат» (v2.11, в т.ч. не-админ); Истина сбрасывает автора и отметку строки. Отдельного шага контроля/уведомления нет.",
+      "edges": [
+        {
+          "to": "M16",
+          "label": "если возврат поставщику",
+          "dashed": true,
+          "source_locator": "process.html#NODES[16].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[16]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[16]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M16",
       "title": "Заявка на возврат поставщику",
-      "type": "",
+      "full": "Оформление заявки на возврат поставщику (ошибочный заказ / брак). Перед отправкой товар передаётся кладовщику (K6) → поставщик (P3). В C2 после P3 — контроль документов M15∥K7.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[17] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[17] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "return"
+      ],
+      "source_cols": [
+        "supplier",
+        "comment"
+      ],
+      "tz": "C2: M16→K6→P3→M15∥K7.",
+      "code": "Статус «Возврат» у закупки вместе с продажей, комментарий (e2e return_mgr). Заявки и документа возврата поставщику нет.",
+      "edges": [
+        {
+          "to": "K6",
+          "label": "передать кладовщику",
+          "dashed": false,
+          "source_locator": "process.html#NODES[17].next"
+        },
+        {
+          "to": "P3",
+          "label": "уже со склада → поставщик",
+          "dashed": false,
+          "source_locator": "process.html#NODES[17].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[17]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[17]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M17",
       "title": "Уведомление о самовывозе",
-      "type": "",
+      "full": "После самовывоза у внешнего поставщика (N4): менеджер фиксирует уведомление. Видно одновременно с K9 (кладовщик). Дальше складской контур A4: K1→K2→M8→M9→K3→M11→M12→M15∥K7.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[18] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[18] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "shipped"
+      ],
+      "source_cols": [
+        "comment",
+        "shipment_date",
+        "shipment_number"
+      ],
+      "tz": "N4→M17∥K9 → K1…",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "K1",
+          "label": "A4: приёмка по УПД",
+          "dashed": false,
+          "source_locator": "process.html#NODES[18].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[18]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[18]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M18",
       "title": "Неопознанная позиция",
-      "type": "",
+      "full": "Уведомление: позиция не опознана. Видно одновременно с главным механиком (G8). В D1 — после розыска (K8) и размещения (K2).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[19] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[19] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new",
+        "acceptance"
+      ],
+      "source_cols": [
+        "name_fact",
+        "article_fact",
+        "comment"
+      ],
+      "tz": "D1: K8→K2→M18∥G8.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "A1",
+          "label": "к админу: неопознанные",
+          "dashed": true,
+          "source_locator": "process.html#NODES[19].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[19]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[19]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "M19",
       "title": "Отгрузочная ведомость (корректировка)",
-      "type": "",
+      "full": "Корректировка отгрузочной ведомости при возврате от клиента (C1). После приёмки возврата на складе (K6), вместо обычного контроля документов M15 на этом шаге.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[20] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "manager",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[20] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "return"
+      ],
+      "source_cols": [
+        "shipment_number",
+        "shipment_date",
+        "comment"
+      ],
+      "tz": "C1: N3→K6→M19→…",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "M16",
+          "label": "заявка на возврат поставщику",
+          "dashed": false,
+          "source_locator": "process.html#NODES[20].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[20]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[20]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "A1",
       "title": "Неопознанные + фото",
-      "type": "",
+      "full": "Создание позиции в папке «Не опознанные», фотофиксация",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[21] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "admin",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[21] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new"
+      ],
+      "source_cols": [
+        "name",
+        "article",
+        "comment"
+      ],
+      "tz": "НСИ: неопознанные (§2.1).",
+      "code": "Папки/фотофиксации в АРМ нет.",
+      "edges": [
+        {
+          "to": "A2",
+          "label": "карточка заполнена",
+          "dashed": false,
+          "source_locator": "process.html#NODES[21].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[21]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[21]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "A2",
       "title": "Создание номенклатуры/подтверждение/изменение позиции",
-      "type": "",
+      "full": "Админ: создание номенклатуры, подтверждение или изменение позиции (артикул, кроссы, перенос в основную номенклатуру). Вход из M2a или после A1.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[22] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "admin",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[22] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new"
+      ],
+      "source_cols": [
+        "article",
+        "code_aa",
+        "name",
+        "nomenclature"
+      ],
+      "tz": "Доводка НСИ админом; D: M2→M2a→A2.",
+      "code": "Карточка товара с правкой — каталог PWA; администратор правит любые поля строки в любом статусе (v2.13). Подтверждения позиции и кроссов нет.",
+      "edges": [
+        {
+          "to": "M2",
+          "label": "обратно в поиск",
+          "dashed": true,
+          "source_locator": "process.html#NODES[22].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[22]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[22]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "A3",
       "title": "Подтверждение чека админом",
-      "type": "",
+      "full": "Новый блок вирт. закупа: админ подтверждает чек / проводит. Менеджер доходит сюда через «Обратись к админу».",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[23] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "admin",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[23] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "ordered",
+        "paid"
+      ],
+      "source_cols": [
+        "comment",
+        "price",
+        "supplier"
+      ],
+      "tz": "Вирт. закуп: после M13.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "K1",
+          "label": "к приёмке (как A4 до M9)",
+          "dashed": false,
+          "source_locator": "process.html#NODES[23].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[23]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[23]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "A5",
       "title": "Приход с разбора / ЗН",
-      "type": "",
+      "full": "Приходование деталей с разбора / заказ-наряда: источник, дата, описание агрегата",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[24] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "admin",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[24] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [],
+      "source_cols": [],
+      "tz": "Черновик на схеме (!!!!!!!).",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "K2",
+          "label": "оприходовано",
+          "dashed": false,
+          "source_locator": "process.html#NODES[24].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "conflict": {
+          "value": "Узел на схеме помечен как незавершённый.",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[24].conflict (буквальное значение; смысл не утверждён — CANON-A2-003)"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[24]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "A0",
       "title": "НСИ: РРЦ / НМЦК / права",
-      "type": "",
+      "full": "Вне заявки: РРЦ, расчёт НМЦК = РРЦ × 1,5; настройка прав и статусов",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[25] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "admin",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[25] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [],
+      "source_cols": [
+        "rrc",
+        "coefficient"
+      ],
+      "tz": "§3.3 и note схемы.",
+      "code": "Цена = себестоимость × (1 + наценка, % / 100); права роль×статус×поле — Арм_МатрицаПрав (57 колонок, v2.14), проверяются в форме и OData; матрица — PWA. НМЦК = РРЦ × 1,5 нет.",
+      "edges": [],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "conflict": {
+          "value": "Схема/матрица vs ТЗ §3.3 vs код — три разные модели цены.",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[25].conflict (буквальное значение; смысл не утверждён — CANON-A2-003)"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[25]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "P1",
       "title": "Обработка заказа",
-      "type": "",
+      "full": "Обработка заказа, подтверждение наличия и остатка. После P1 всегда контроль оплаты (M7).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[26] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "supplier",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[26] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "ordered"
+      ],
+      "source_cols": [
+        "supplier",
+        "qty"
+      ],
+      "tz": "Порядок: M4→P1→M7.",
+      "code": "Ручной контур; интеграции нет.",
+      "edges": [
+        {
+          "to": "M7",
+          "label": "к контролю оплаты",
+          "dashed": false,
+          "source_locator": "process.html#NODES[26].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[26]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[26]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "P2",
       "title": "Отгрузка → В пути",
-      "type": "",
+      "full": "Статус «В пути». Способ доставки — только ручной комментарий (ветку своя/чужая машина не делаем).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[27] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "supplier",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[27] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "in_transit"
+      ],
+      "source_cols": [
+        "line_status",
+        "ordered_in_transit_qty",
+        "comment"
+      ],
+      "tz": "Комментарий вместо машин.",
+      "code": "Есть ТоварВПути.",
+      "edges": [
+        {
+          "to": "K1",
+          "label": "доставлен",
+          "dashed": false,
+          "source_locator": "process.html#NODES[27].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[27]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[27]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "P3",
       "title": "Приём возврата",
-      "type": "",
+      "full": "Приём возврата товара от Витавто. В C2 после P3 — контроль документов M15∥K7.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[28] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "supplier",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[28] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "return"
+      ],
+      "source_cols": [
+        "supplier"
+      ],
+      "tz": "C2: …→P3→M15∥K7.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "M15",
+          "label": "C2: контроль документов ∥ K7",
+          "dashed": true,
+          "source_locator": "process.html#NODES[28].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[28]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[28]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K1",
       "title": "Приёмка (УПД)",
-      "type": "",
+      "full": "Приёмка по УПД. Дальше обязательно K2.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[29] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[29] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "acceptance"
+      ],
+      "source_cols": [
+        "receipt",
+        "upd_date",
+        "upd_number",
+        "supplier"
+      ],
+      "tz": "K1→K2 обязательно.",
+      "code": "Статусы Приходуется/НаСкладе; «Дата УПД» и «№ УПД» — поля регистра (v2.11, T05): ручной ввод кладовщиком по ACL, из приходной накладной — только если в ней есть реквизиты входящего документа.",
+      "edges": [
+        {
+          "to": "K2",
+          "label": "→ размещение",
+          "dashed": false,
+          "source_locator": "process.html#NODES[29].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "conflict": {
+          "value": "В коде роль «Снабжение», в ТЗ — Кладовщик.",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[29].conflict (буквальное значение; смысл не утверждён — CANON-A2-003)"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[29]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K2",
       "title": "Размещение по складам",
-      "type": "",
+      "full": "После K1 всегда. Сразу затем M8 (уведомление о приходе). В D1 после розыска (K8) — уведомление «Неопознанная позиция» (M18∥G8).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[30] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[30] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "acceptance",
+        "reserve"
+      ],
+      "source_cols": [
+        "stock_qty"
+      ],
+      "tz": "K2→M8 всегда; D1: K2→M18∥G8.",
+      "code": "Зоны АРМ не сделаны.",
+      "edges": [
+        {
+          "to": "M8",
+          "label": "уведомление о приходе",
+          "dashed": false,
+          "source_locator": "process.html#NODES[30].next"
+        },
+        {
+          "to": "M18",
+          "label": "неопознанная позиция ∥ G8",
+          "dashed": true,
+          "source_locator": "process.html#NODES[30].next"
+        },
+        {
+          "to": "G3",
+          "label": "в ремонт",
+          "dashed": true,
+          "source_locator": "process.html#NODES[30].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[30]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[30]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K3",
       "title": "Комплектация + сборочный лист",
-      "type": "",
+      "full": "Комплектация: печать сборочного листа, отметка дефектов/недостач. В A1/A2/A3 сразу уведомление о готовности (M11). Контроль комплектации (M10) — только ветка отклонения (B2).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[31] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[31] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "assembly"
+      ],
+      "source_cols": [
+        "line_status",
+        "name_fact",
+        "article_fact"
+      ],
+      "tz": "A1–A3: K3→M11; отклонение: K3→M10 (B2).",
+      "code": "Статусы Комплектуется/Собран; печати нет.",
+      "edges": [
+        {
+          "to": "M11",
+          "label": "сборка завершена → готовность",
+          "dashed": false,
+          "source_locator": "process.html#NODES[31].next"
+        },
+        {
+          "to": "M10",
+          "label": "отклонение → контроль (B2)",
+          "dashed": true,
+          "source_locator": "process.html#NODES[31].next"
+        },
+        {
+          "to": "M4",
+          "label": "дефект → дозаказ",
+          "dashed": true,
+          "source_locator": "process.html#NODES[31].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[31]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[31]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K5",
       "title": "Отгрузка клиенту / ТК",
-      "type": "",
+      "full": "Формирование отгрузки → «Отгружено». Клиент — N2a (товар); контроль документов — M15 и K7 одновременно.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[32] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "ok",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[32] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "shipped"
+      ],
+      "source_cols": [
+        "shipment_date",
+        "shipment_number"
+      ],
+      "tz": "Отгрузка (§5). OCR: split N2.",
+      "code": "Дата/номер отгрузки + РасходнаяНакладная, заказ покупателя в «Отгружено» (v2.18); полная и частичная отгрузка, повторная — защита (e2e m16–m18 на зеркале).",
+      "edges": [
+        {
+          "to": "N2a",
+          "label": "клиент получил товар",
+          "dashed": false,
+          "source_locator": "process.html#NODES[32].next"
+        },
+        {
+          "to": "K7",
+          "label": "контроль документов ∥ M15",
+          "dashed": false,
+          "source_locator": "process.html#NODES[32].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[32]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[32]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K6",
       "title": "Приёмка / подготовка возврата",
-      "type": "",
+      "full": "Входы: (1) возврат от клиента (C1) → M19 корректировка ведомости; (2) от менеджера (M16) → P3. Также путь к K7.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[33] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[33] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "return"
+      ],
+      "source_cols": [
+        "comment",
+        "line_status",
+        "supplier"
+      ],
+      "tz": "C1: N3→K6→M19; C2: M16→K6→P3.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "M19",
+          "label": "C1: корректировка ведомости",
+          "dashed": false,
+          "source_locator": "process.html#NODES[33].next"
+        },
+        {
+          "to": "P3",
+          "label": "отгрузка возврата поставщику",
+          "dashed": false,
+          "source_locator": "process.html#NODES[33].next"
+        },
+        {
+          "to": "M16",
+          "label": "согласование (от клиента)",
+          "dashed": true,
+          "source_locator": "process.html#NODES[33].next"
+        },
+        {
+          "to": "K7",
+          "label": "контроль документов",
+          "dashed": true,
+          "source_locator": "process.html#NODES[33].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[33]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[33]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K7",
       "title": "Контроль документов",
-      "type": "",
+      "full": "Тот же контроль документов (подпись / оригинал, колонка doc_signed_original), что у менеджера M15 — видно одновременно с M15, не после handoff.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[34] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[34] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "closed",
+        "shipped",
+        "return"
+      ],
+      "source_cols": [
+        "doc_signed_original",
+        "shipment_date",
+        "shipment_number",
+        "comment"
+      ],
+      "tz": "Зеркало M15 для склада; параллельно M15.",
+      "code": "Поле А3 доступно кладовщику по ACL (маска storekeeper, «Отгружено»/«Возврат», v2.11) в основной форме; отдельного экрана контроля нет.",
+      "edges": [],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[34]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[34]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K8",
       "title": "Розыск позиции",
-      "type": "",
+      "full": "Кладовщик ищет позицию (в т.ч. после отклонения M10). В D1 дальше — размещение (K2), затем уведомление «Неопознанная позиция» менеджеру и механику.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[35] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[35] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "assembly",
+        "acceptance",
+        "new"
+      ],
+      "source_cols": [
+        "line_status",
+        "name_fact",
+        "article_fact",
+        "comment"
+      ],
+      "tz": "M10→K8∥M9 (B2); D1: K8→K2.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "K2",
+          "label": "к размещению (D1)",
+          "dashed": true,
+          "source_locator": "process.html#NODES[35].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[35]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[35]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "K9",
       "title": "Уведомление о самовывозе",
-      "type": "",
+      "full": "Зеркало M17: уведомление о самовывозе у внешнего поставщика — видно одновременно с менеджером. Дальше складской контур A4 ведёт менеджер (M17→K1…).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[36] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "storekeeper",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[36] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "shipped"
+      ],
+      "source_cols": [
+        "comment",
+        "shipment_date",
+        "shipment_number"
+      ],
+      "tz": "Зеркало M17; параллельно M17.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "K1",
+          "label": "A4: приёмка (зеркало M17)",
+          "dashed": true,
+          "source_locator": "process.html#NODES[36].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[36]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[36]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G1",
       "title": "Открытие заказ-наряда",
-      "type": "",
+      "full": "Открытие заказ-наряда (аналогично заявке менеджера). В сценарии поступления машины — дальше поиск номенклатуры (M2).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[37] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[37] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new"
+      ],
+      "source_cols": [
+        "order_header",
+        "fact"
+      ],
+      "tz": "§4.3 Главный механик; E: N1→G1→M2.",
+      "code": "Нет объектов заказ-наряда.",
+      "edges": [
+        {
+          "to": "G2",
+          "label": "заказ запчастей",
+          "dashed": false,
+          "source_locator": "process.html#NODES[37].next"
+        },
+        {
+          "to": "M2",
+          "label": "поиск номенклатуры",
+          "dashed": true,
+          "source_locator": "process.html#NODES[37].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[37]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[37]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G2",
       "title": "Заказ для ремонта",
-      "type": "",
+      "full": "Заказ товаров/услуг для ремонта (интерфейс как у менеджера)",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[38] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[38] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "ordered"
+      ],
+      "source_cols": [
+        "nomenclature"
+      ],
+      "tz": "Механик ≈ менеджер в матрице.",
+      "code": "Нет. В матрице chief_mechanic = manager.",
+      "edges": [
+        {
+          "to": "M2",
+          "label": "в общий поиск",
+          "dashed": true,
+          "source_locator": "process.html#NODES[38].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[38]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[38]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G3",
       "title": "Выдача в ремонтную зону",
-      "type": "",
+      "full": "Выдача запчастей в Ремонтную зону, списание по заказ-наряду. Дальше нормо-часы и ЗФ (G4∥G5).",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[39] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[39] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "assembly"
+      ],
+      "source_cols": [
+        "stock"
+      ],
+      "tz": "Ремонтная зона (§2.4).",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "G4",
+          "label": "нормо-часы ∥ ЗФ",
+          "dashed": false,
+          "source_locator": "process.html#NODES[39].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[39]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[39]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G4",
       "title": "Нормо-часы",
-      "type": "",
+      "full": "Расчёт нормо-часов (стоимость часа — по типу техники). В ремонте светится одновременно с G5.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[40] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[40] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [],
+      "source_cols": [],
+      "tz": "Нормо-часы по типу техники; ∥ G5.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "G5",
+          "label": "часы рассчитаны",
+          "dashed": false,
+          "source_locator": "process.html#NODES[40].next"
+        },
+        {
+          "to": "G9",
+          "label": "печать и выдача авто",
+          "dashed": true,
+          "source_locator": "process.html#NODES[40].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[40]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[40]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G5",
       "title": "Зарплатный фонд",
-      "type": "",
+      "full": "Формирование зарплатного фонда механиков. В ремонте одновременно с G4, затем G9.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[41] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[41] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [],
+      "source_cols": [],
+      "tz": "ЗФ механиков; ∥ G4.",
+      "code": "Нет.",
+      "edges": [
+        {
+          "to": "G9",
+          "label": "печать и выдача авто",
+          "dashed": false,
+          "source_locator": "process.html#NODES[41].next"
+        },
+        {
+          "to": "G7",
+          "label": "контроль документов",
+          "dashed": true,
+          "source_locator": "process.html#NODES[41].next"
+        }
+      ],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[41]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[41]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G7",
       "title": "Контроль документов",
-      "type": "",
+      "full": "Тот же контроль документов (подпись / оригинал), что у менеджера M15 — в конце дорожки главного механика.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[42] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[42] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "closed",
+        "shipped"
+      ],
+      "source_cols": [
+        "comment",
+        "shipment_date",
+        "shipment_number"
+      ],
+      "tz": "Зеркало M15 для механика.",
+      "code": "Нет.",
+      "edges": [],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[42]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[42]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G8",
       "title": "Неопознанная позиция",
-      "type": "",
+      "full": "Уведомление: позиция не опознана. Зеркало M18 — видно одновременно с менеджером, не после handoff.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[43] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[43] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "new",
+        "acceptance"
+      ],
+      "source_cols": [
+        "name_fact",
+        "article_fact",
+        "comment"
+      ],
+      "tz": "Зеркало M18; параллельно M18 (D1).",
+      "code": "Нет.",
+      "edges": [],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[43]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[43]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "G9",
       "title": "Печать комплекта документов и выдача авто",
-      "type": "",
+      "full": "Печать комплекта документов по заказ-наряду и выдача автомобиля клиенту после ремонта.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[44] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "chief_mechanic",
+      "cov": "no",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[44] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "closed",
+        "shipped"
+      ],
+      "source_cols": [
+        "comment",
+        "shipment_date",
+        "shipment_number",
+        "vehicle_plate_fact"
+      ],
+      "tz": "E: G4∥G5→G9.",
+      "code": "Нет.",
+      "edges": [],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[44]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[44]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     },
     {
       "id": "MOV",
       "title": "Колонки движения",
-      "type": "",
+      "full": "Пять колонок движения строки (Резерв / Оплата / Приёмка / Отгрузка / Возврат) вместо одного общего статуса. Автопростановка при проведении документов: отгрузка — дата отгрузки, приёмка — дата приёмки, возврат — статус «Возврат», оплата и резерв — по факту.",
+      "type": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[45] — ключ type отсутствует в литерале NODES; классификация типа не выводится из названия узла"
+        ]
+      },
+      "shape": "rect",
       "role": "admin",
+      "cov": "part",
+      "zone": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": [
+          "process.html#NODES[45] — ключ zone отсутствует в литерале NODES; ZONES — отдельный реестр (13) без привязки узел→зона в источнике"
+        ]
+      },
+      "source_status": [
+        "paid",
+        "acceptance",
+        "shipped",
+        "return"
+      ],
+      "source_cols": [
+        "reserve_qty",
+        "paid_status",
+        "receipt_date",
+        "shipment_date",
+        "line_status"
+      ],
+      "tz": "ТЗ §4.4: колонки движения «Резерв / Оплата / Приёмка / Отгрузка / Возврат».",
+      "code": "Колонки есть в матрице; автопростановка — при проведении отгрузки, приёмки и возврата.",
+      "edges": [],
+      "doc_signed_original": {
+        "value": null,
+        "confidence": "UNKNOWN",
+        "evidence": []
+      },
+      "source_extras": {
+        "note": {
+          "value": "нет дополнительных буквальных полей в литерале узла",
+          "confidence": "EXPLICIT",
+          "evidence": [
+            "process.html#NODES[45]"
+          ]
+        }
+      },
       "source": "process.html",
       "source_path": "process.html",
       "source_locator": "process.html#NODES[45]",
-      "confidence": "EXPLICIT",
-      "edges": []
+      "confidence": "EXPLICIT"
     }
   ],
   "zones": [
     {
       "id": "Z0",
       "title": "Поставщик (Авто-Альянс)",
-      "desc": "Внешний источник поставки",
+      "description": "Внешний источник поставки",
       "cov": "no",
-      "role": "supplier"
+      "role": "supplier",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z1",
       "title": "Зона приёмки",
-      "desc": "Кладовщик, УПД, факт прихода",
+      "description": "Кладовщик, УПД, факт прихода",
       "cov": "part",
-      "role": "storekeeper"
+      "role": "storekeeper",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z2",
       "title": "Позиция опознана?",
-      "desc": "Ветвление на склады / неопознанные",
+      "description": "Ветвление на склады / неопознанные",
       "cov": "no",
-      "role": "storekeeper"
+      "role": "storekeeper",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z3",
       "title": "Малый склад",
-      "desc": "Мелкие детали",
+      "description": "Мелкие детали",
       "cov": "no",
-      "role": "storekeeper"
+      "role": "storekeeper",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z4",
       "title": "Большой склад",
-      "desc": "Крупногабарит, жидкости",
+      "description": "Крупногабарит, жидкости",
       "cov": "no",
-      "role": "storekeeper"
+      "role": "storekeeper",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z8",
       "title": "Резерв / Комплектация",
-      "desc": "Сборка под заказ",
+      "description": "Сборка под заказ",
       "cov": "part",
-      "role": "storekeeper"
+      "role": "storekeeper",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z9",
       "title": "Зона укомплектованных",
-      "desc": "Готово к отгрузке",
+      "description": "Готово к отгрузке",
       "cov": "part",
-      "role": "storekeeper"
+      "role": "storekeeper",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z10",
       "title": "Отгрузка клиенту / ТК",
-      "desc": "Физический выход товара",
+      "description": "Физический выход товара",
       "cov": "part",
-      "role": "manager"
+      "role": "manager",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z5",
       "title": "Неопознанные и возвраты",
-      "desc": "Брак, возврат, неопознание",
+      "description": "Брак, возврат, неопознание",
       "cov": "no",
-      "role": "storekeeper"
+      "role": "storekeeper",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z6",
       "title": "Админ: опознание",
-      "desc": "Фото, артикул, кросс",
+      "description": "Фото, артикул, кросс",
       "cov": "no",
-      "role": "admin"
+      "role": "admin",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z14",
       "title": "Возврат поставщику",
-      "desc": "Брак / ошибка заказа",
+      "description": "Брак / ошибка заказа",
       "cov": "no",
-      "role": "supplier"
+      "role": "supplier",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z7",
       "title": "Ремонтная зона",
-      "desc": "Заказ-наряды, механик",
+      "description": "Заказ-наряды, механик",
       "cov": "no",
-      "role": "chief_mechanic"
+      "role": "chief_mechanic",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     },
     {
       "id": "Z12",
       "title": "Списание по ЗН",
-      "desc": "Расход в ремонт",
+      "description": "Расход в ремонт",
       "cov": "no",
-      "role": "chief_mechanic"
+      "role": "chief_mechanic",
+      "source_locator": "process.html#ZONES",
+      "confidence": "EXPLICIT"
     }
   ],
-  "scenarios": [],
-  "coverage_sample": []
+  "scenarios": [
+    {
+      "id": "happy",
+      "group": "main",
+      "title": "Основной: закупка → отгрузка",
+      "steps": [
+        {
+          "node": "N1",
+          "nodes": null,
+          "note": "Клиент передаёт заявку (Excel/фото).",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M1",
+          "nodes": null,
+          "note": "Менеджер загружает заявку в 1С.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M2",
+          "nodes": null,
+          "note": "Поиск + подбор номенклатуры: остатка нет → закуп.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M4",
+          "nodes": null,
+          "note": "Заказ поставщику.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "P1",
+          "nodes": null,
+          "note": "Поставщик обработал заказ.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M7",
+          "nodes": null,
+          "note": "Контроль оплаты (после P1).",
+          "status": "paid",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "P2",
+          "nodes": null,
+          "note": "Товар в пути; доставка — в комментарии.",
+          "status": "in_transit",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "K1",
+          "nodes": null,
+          "note": "Приёмка по УПД.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "K2",
+          "nodes": null,
+          "note": "Размещение.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M8",
+          "nodes": null,
+          "note": "Уведомление о приходе (всегда после K2).",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M9",
+          "nodes": null,
+          "note": "Задание на комплектацию.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Сборка (без контроля комплектации M10).",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M11",
+          "nodes": null,
+          "note": "Уведомление о готовности (после K3).",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M12",
+          "nodes": null,
+          "note": "Менеджер: отгрузочная ведомость.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "K5",
+          "nodes": null,
+          "note": "Отгрузка.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "N2a",
+          "nodes": null,
+          "note": "Товар у клиента.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": [
+            "[M15",
+            "K7]"
+          ],
+          "note": "Контроль документов — менеджер и кладовщик одновременно.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[0].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[0]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "stock",
+      "group": "main",
+      "title": "Со склада (резерв)",
+      "steps": [
+        {
+          "node": "N1",
+          "nodes": null,
+          "note": "Заявка клиента.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "M1",
+          "nodes": null,
+          "note": "Загрузка.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "M2",
+          "nodes": null,
+          "note": "Поиск + подбор номенклатуры: остаток есть.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "M3",
+          "nodes": null,
+          "note": "Резерв.",
+          "status": "reserve",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "M9",
+          "nodes": null,
+          "note": "Задание на комплектацию.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Комплектация (без контроля M10).",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "M11",
+          "nodes": null,
+          "note": "Уведомление о готовности.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "M12",
+          "nodes": null,
+          "note": "Менеджер: ведомость.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "K5",
+          "nodes": null,
+          "note": "Отгрузка.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "N2a",
+          "nodes": null,
+          "note": "Товар.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": [
+            "[M15",
+            "K7]"
+          ],
+          "note": "Контроль документов — менеджер и кладовщик одновременно.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[1].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[1]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "mixed_order",
+      "group": "main",
+      "title": "Смешанный заказ (склад + закупка)",
+      "steps": [
+        {
+          "node": "N1",
+          "nodes": null,
+          "note": "Заявка на несколько позиций.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M1",
+          "nodes": null,
+          "note": "Загрузка.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M2",
+          "nodes": null,
+          "note": "Поиск + подбор номенклатуры по строкам.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M3",
+          "nodes": null,
+          "note": "Строки со склада — резерв.",
+          "status": "reserve",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M4",
+          "nodes": null,
+          "note": "Строки без остатка — заказ поставщику.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "P1",
+          "nodes": null,
+          "note": "Поставщик обработал закупочную часть.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M7",
+          "nodes": null,
+          "note": "Оплата после P1.",
+          "status": "paid",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "P2",
+          "nodes": null,
+          "note": "Закупка в пути.",
+          "status": "in_transit",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "K1",
+          "nodes": null,
+          "note": "Приход закупочной части.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "K2",
+          "nodes": null,
+          "note": "Размещение.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M8",
+          "nodes": null,
+          "note": "Уведомление о приходе.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M9",
+          "nodes": null,
+          "note": "Общее задание на комплектацию.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Сборка смешанного заказа (без контроля M10).",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M11",
+          "nodes": null,
+          "note": "Уведомление о готовности.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M12",
+          "nodes": null,
+          "note": "Менеджер: ведомость.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "K5",
+          "nodes": null,
+          "note": "Отгрузка.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "N2a",
+          "nodes": null,
+          "note": "Товар.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": [
+            "[M15",
+            "K7]"
+          ],
+          "note": "Контроль документов — менеджер и кладовщик одновременно.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[2].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[2]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "delivery_split",
+      "group": "main",
+      "title": "Самовывоз у внешнего поставщика клиентом",
+      "steps": [
+        {
+          "node": "N1",
+          "nodes": null,
+          "note": "Заявка: клиент заберёт у внешнего поставщика.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M1",
+          "nodes": null,
+          "note": "Загрузка заявки.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M2",
+          "nodes": null,
+          "note": "Поиск + подбор номенклатуры → закуп.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M4",
+          "nodes": null,
+          "note": "Заказ поставщику.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "P1",
+          "nodes": null,
+          "note": "Поставщик.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M7",
+          "nodes": null,
+          "note": "Оплата.",
+          "status": "paid",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "N4",
+          "nodes": null,
+          "note": "Самовывоз у внешнего поставщика.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M17",
+          "nodes": [
+            "[M17",
+            "K9]"
+          ],
+          "note": "Уведомление о самовывозе — менеджер (M17) и кладовщик (K9).",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "K1",
+          "nodes": null,
+          "note": "Приёмка по УПД (продолжение A4 после M17).",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "K2",
+          "nodes": null,
+          "note": "Размещение.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M8",
+          "nodes": null,
+          "note": "Уведомление о приходе.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M9",
+          "nodes": null,
+          "note": "Задание на комплектацию.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Комплектация (без контроля M10).",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M11",
+          "nodes": null,
+          "note": "Уведомление о готовности.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M12",
+          "nodes": null,
+          "note": "Отгрузочная ведомость.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": [
+            "[M15",
+            "K7]"
+          ],
+          "note": "Контроль документов — менеджер и кладовщик одновременно.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[3].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[3]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "virtual_buy",
+      "group": "purchase",
+      "title": "Виртуальный закуп (менеджер → админ)",
+      "steps": [
+        {
+          "node": "N1",
+          "nodes": null,
+          "note": "Срочная заявка, документов поставщика нет.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[4].steps"
+        },
+        {
+          "node": "M1",
+          "nodes": null,
+          "note": "Менеджер загружает.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[4].steps"
+        },
+        {
+          "node": "M2",
+          "nodes": null,
+          "note": "Поиск + подбор номенклатуры; Развилка: вирт. контур / права.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[4].steps"
+        },
+        {
+          "node": "M13",
+          "nodes": null,
+          "note": "Недостаточно прав, обратись к админу.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[4].steps"
+        },
+        {
+          "node": "A3",
+          "nodes": null,
+          "note": "Админ: подтверждение чека — конец сценария B1.",
+          "status": "paid",
+          "source_locator": "process.html#SCENARIOS[4].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[4]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "defect",
+      "group": "purchase",
+      "title": "Контроль комплектации → снова задание (продолжение A)",
+      "steps": [
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Продолжение A1/A2/A3: комплектация + сборочный лист.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "M10",
+          "nodes": null,
+          "note": "Контроль комплектации — отклонение.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "M9",
+          "nodes": [
+            "[M9",
+            "K8]"
+          ],
+          "note": "Менеджер → M9; кладовщик → розыск (K8) одновременно.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Повторная комплектация.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "M11",
+          "nodes": null,
+          "note": "Уведомление о готовности.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "M12",
+          "nodes": null,
+          "note": "Отгрузочная ведомость.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "K5",
+          "nodes": null,
+          "note": "Отгрузка клиенту / ТК.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "N2a",
+          "nodes": null,
+          "note": "Получение товара клиентом.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": [
+            "[M15",
+            "K7]"
+          ],
+          "note": "Контроль документов — менеджер и кладовщик одновременно.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[5].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[5]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "cancel_supplier",
+      "group": "purchase",
+      "title": "Отмена заказа у поставщика",
+      "steps": [
+        {
+          "node": "N1",
+          "nodes": null,
+          "note": "Заявка клиента.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "M1",
+          "nodes": null,
+          "note": "Загрузка.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "M2",
+          "nodes": null,
+          "note": "Поиск + подбор номенклатуры.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "M4",
+          "nodes": null,
+          "note": "Заказ поставщику.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "P1",
+          "nodes": null,
+          "note": "Поставщик ещё в работе.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "M7",
+          "nodes": null,
+          "note": "Оплачено или нет — после P1.",
+          "status": "paid",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": null,
+          "note": "Контроль документов перед возвратом поставщику.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "M16",
+          "nodes": null,
+          "note": "Отмена / возврат-отказ до прихода.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        },
+        {
+          "node": "P3",
+          "nodes": null,
+          "note": "Поставщик закрыл заказ (без K6).",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[6].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[6]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "return",
+      "group": "returns",
+      "title": "Возврат от клиента",
+      "steps": [
+        {
+          "node": "N3",
+          "nodes": null,
+          "note": "Клиент инициирует возврат.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[7].steps"
+        },
+        {
+          "node": "K6",
+          "nodes": null,
+          "note": "Приёмка возврата на складе.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[7].steps"
+        },
+        {
+          "node": "M19",
+          "nodes": null,
+          "note": "Отгрузочная ведомость (корректировка) — вместо M15.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[7].steps"
+        },
+        {
+          "node": "M16",
+          "nodes": null,
+          "note": "Менеджер: заявка на возврат поставщику.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[7].steps"
+        },
+        {
+          "node": "K6",
+          "nodes": null,
+          "note": "Кладовщик готовит товар к возврату поставщику.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[7].steps"
+        },
+        {
+          "node": "P3",
+          "nodes": null,
+          "note": "Поставщик принимает возврат.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[7].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[7]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "return_mgr",
+      "group": "returns",
+      "title": "Возврат поставщику (от менеджера)",
+      "steps": [
+        {
+          "node": "M16",
+          "nodes": null,
+          "note": "Менеджер: заявка на возврат поставщику.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[8].steps"
+        },
+        {
+          "node": "K6",
+          "nodes": null,
+          "note": "Передача кладовщику.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[8].steps"
+        },
+        {
+          "node": "P3",
+          "nodes": null,
+          "note": "Отгрузка / приём возврата поставщиком.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[8].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": [
+            "[M15",
+            "K7]"
+          ],
+          "note": "Контроль документов — менеджер и кладовщик одновременно.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[8].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[8]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "return_internal",
+      "group": "returns",
+      "title": "Отказ клиента при получении товара",
+      "steps": [
+        {
+          "node": "N2a",
+          "nodes": null,
+          "note": "Продолжение A1/A2/A3: клиент при получении отказывается от товара.",
+          "status": "shipped",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "N3",
+          "nodes": null,
+          "note": "Оформление отказа / возврата.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "K6",
+          "nodes": null,
+          "note": "Приёмка / подготовка возврата на складе.",
+          "status": "return",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "M10",
+          "nodes": null,
+          "note": "Контроль комплектации.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "M9",
+          "nodes": null,
+          "note": "Задание на комплектацию.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Комплектация + сборочный лист.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "M11",
+          "nodes": null,
+          "note": "Уведомление о готовности.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "M12",
+          "nodes": null,
+          "note": "Отгрузочная ведомость.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        },
+        {
+          "node": "M15",
+          "nodes": [
+            "[M15",
+            "K7]"
+          ],
+          "note": "Контроль документов — менеджер и кладовщик одновременно.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[9].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[9]",
+      "confidence": "EXPLICIT"
+    },
+    {
+      "id": "car_repair_in",
+      "group": "mechanic",
+      "title": "Поступление машины в ремонт",
+      "steps": [
+        {
+          "node": "N1",
+          "nodes": null,
+          "note": "Заявка: машина в ремонт.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "G1",
+          "nodes": null,
+          "note": "Открытие заказ-наряда.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "M2",
+          "nodes": null,
+          "note": "Поиск + подбор номенклатуры.",
+          "status": "new",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "M3",
+          "nodes": null,
+          "note": "Резерв на складе.",
+          "status": "reserve",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "M4",
+          "nodes": null,
+          "note": "Заказ поставщику (запчасти).",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "P1",
+          "nodes": null,
+          "note": "Поставщик: обработка заказа.",
+          "status": "ordered",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "M7",
+          "nodes": null,
+          "note": "Контроль оплаты.",
+          "status": "paid",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "P2",
+          "nodes": null,
+          "note": "Поставщик: в пути на склад.",
+          "status": "in_transit",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "K1",
+          "nodes": null,
+          "note": "Приёмка (УПД).",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "K2",
+          "nodes": null,
+          "note": "Размещение.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "M8",
+          "nodes": null,
+          "note": "Уведомление о приходе.",
+          "status": "acceptance",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "M9",
+          "nodes": null,
+          "note": "Задание на комплектацию.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "K3",
+          "nodes": null,
+          "note": "Комплектация + сборочный лист.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "M11",
+          "nodes": null,
+          "note": "Уведомление о готовности.",
+          "status": "ready_to_ship",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "G3",
+          "nodes": null,
+          "note": "Выдача в ремонтную зону.",
+          "status": "assembly",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "G4",
+          "nodes": [
+            "[G4",
+            "G5]"
+          ],
+          "note": "Нормо-часы и зарплатный фонд одновременно.",
+          "status": "",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        },
+        {
+          "node": "G9",
+          "nodes": null,
+          "note": "Печать комплекта документов и выдача авто.",
+          "status": "closed",
+          "source_locator": "process.html#SCENARIOS[10].steps"
+        }
+      ],
+      "source": "process.html",
+      "source_locator": "process.html#SCENARIOS[10]",
+      "confidence": "EXPLICIT"
+    }
+  ]
 }
