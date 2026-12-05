@@ -11,6 +11,7 @@ import { pool } from '../../src/db.ts';
 // для `partially_ordered`, а бэкенд строку молча пропускал (C21).
 
 const HAPPY = 'b0000000-0000-0000-0000-000000000001';
+const STOCK = 'b0000000-0000-0000-0000-000000000002';
 
 const html = (url: string, init: RequestInit = {}) =>
   request(url, { ...init, headers: { accept: 'text/html', ...(init.headers ?? {}) } });

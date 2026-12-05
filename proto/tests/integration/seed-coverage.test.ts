@@ -1,4 +1,4 @@
-﻿import { request } from '../helpers/request.ts';
+import { request } from '../helpers/request.ts';
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { pool } from '../../src/db.ts';

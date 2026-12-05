@@ -1,8 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
+
+import { queryJournal } from './migrate-lib.ts';
+import { verifySchema } from './verify-schema.ts';
 
 // Полный сброс базы прототипа: снести схему → накатить миграции заново → залить справочники.
 //
@@ -42,9 +45,19 @@ const pool = new Pool({ connectionString: url, max: 4 });
 const db = drizzle(pool);
 const dir = resolve(import.meta.dir, 'migrations');
 await migrate(db, { migrationsFolder: dir });
-console.log(`миграции применены: ${readdirSync(dir).filter((f) => f.endsWith('.sql')).length} файлов`);
 
-// 3. Справочники — своим пулом, а не общим из src/db.ts: у общего соединения
+  // Сообщаем честно по журналу БД, а не по количеству файлов в каталоге (ранний
+  // вариант «применено: N файлов» маскировал частично применённую схему).
+  const { rows, error } = await queryJournal(pool);
+  if (error) console.error(`журнал БД после накатки недоступен: ${error}`);
+  else console.log(`миграции применены: ${rows.length} строк журнала drizzle.__drizzle_migrations`);
+  const schemaProblems: string[] = [];
+  const { lineColumns } = await verifySchema(pool, schemaProblems);
+  for (const p of schemaProblems) console.error(`схема: ${p}`);
+  console.log(`line: ${lineColumns.length} столбцов, author_id=${lineColumns.includes('author_id')}`);
+  if (schemaProblems.length > 0) process.exit(1);
+
+  // 3. Справочники — своим пулом, а не общим из src/db.ts: у общего соединения
 //    сохранён старый OID схемы, и он не найдёт только что созданные таблицы.
 const refsSql = readFileSync(resolve(import.meta.dir, 'seed/templates/refs.sql'), 'utf8');
 await pool.query(refsSql);
