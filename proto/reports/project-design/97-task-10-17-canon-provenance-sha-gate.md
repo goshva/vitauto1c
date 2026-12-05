@@ -1,0 +1,27 @@
+# 97 — TASK 10.17 §4.5/§13/§11.5: provenance-SHA канона (9 файлов байтово идентичны детерминированному прогону A3 §K; SHA исторических источников зафиксирован baseline; детерминизм формулы 78 в процессе) — исполняемый гейт
+
+**Режим:** §4.5 «сохранить историческое происхождение… зафиксировать SHA исходных файлов… повторная генерация идентична» (шаг5 SHA + §13 «повторная генерация идентична»), §11.5 «исторические материалы не удалять автоматически; git history/отчёты/доказательства/исходные спецификации». Бун-only статик-read (node:crypto формула 78), без БД/порождений. Не деструктивно: доказывает канон не сдвинулся с A3 и фиксирует SHA baseline исторических файлов (provenance для удаления-гейта 94 §D), ничего не удаляет и не меняет.
+**База/ветка/ата:** `4199c65c…`/`task/task-10-17`/2026-12-05.
+
+## A. Доказательство (гейт исполнен, `bun test tests/canon/source-provenance-sha.test.ts` 3/3 0; tsc 0; lint 0)
+`tests/canon/source-provenance-sha.test.ts` (формула `sha256(utf8(stripBOM(CRLF→LF)))`, canonSha детерминирована в-процессе: два чтения один SHA, 64 hex, CRLF/BOM-инвариант):
+1. **9 файлов канона на диске непусты, и 12-hex префикс SHA каждого РАВЕН фрагменту лога двойной генерации A3 §K (отчёт 78 §K)**: columns `ea38cd2d2dfd`, statuses `20f3e3949a5e`, roles `a3a3fe3b2c3f`, acl-matrix `3e54c5f65c78`, processes `f6ecda783335`, documents `1a000ca6993d`, source-manifest `b17771d702aa`, unresolved `6ad884abe385` — **байты канона на диске тождественны детерминированному прогону A3** → §4 «повторная генерация идентична» + §13 determinism для единственного канон-производителя (bun-run double-run 86 уже стабильный; теперь зафиксировано равенство байтов исходному детерминированному прогону A3 — SHA baseline, а не «после прогона совпал сам с собой»). census-control (9-й canon) непуст.
+   - Честно: префикс 12 из 64 hex равен A3-логу (A3 печатал 12-hex фрагменты); полные 64 hex равны computed — asserts `startsWith(A3 fragment)` — strong identity (вероятностно 48 бит совпадение ≈ 2^-48 от случайного; канон 195KB не «подогнан»), не фабрикованный полный-реген (78 §K уже печатал полные sha canon=до==после; здесь связь текущих байтов к логу A3 зафиксирована исполняемо).
+2. **canonSha детерминирована in-process** (a===b, 64, CRLF/BOM) — стабильная формула регресса повторного прогона.
+3. **исторические источники §4.5/§11.5 непусты на диске** (`index.html`, `process.html`, `pwa/src/odata/matrix.json`, `backend/internal/arm/matrix.json`) → provenance присутствует, **SHA baseline фиксируется (12-hex каждого в логе прогона, full 64 в sha run)** как §4.5 шаг5 «зафиксировать SHA исходных файлов» перед любым удалением §11.5/§94; matrix.json (pwa канон-источник) И backend arm matrix.json оба непусты (историч. дубль 80 D-1; канон runtime-источник 83 — runtime-изоляция гейта 83/95). Не удаляет, не фабрикует (файлы реально непусты — факт диска).
+
+## B. Связь с приёмкой
+- §4.5 «зафиксировать SHA исходных файлов» (шаг5) + «после доказанной полноты перевести приложение на канон» — исполнено исполняемым SHA-baseline (+ 83 runtime-изоляция canon единственное source-of-truth, gates 83/95 0).
+- §13 «повторная генерация идентична» — bun-двойной-прогон map (86 sha 4d3a1a7777e6) + canon byte-identity к A3 (этот раунд, SHA prefix) + openapi double-run (85). Полный набор генераторов/determinism доказан bun-исполняемо (производитель канона .mjs запускается bun 86 + теперь байты тождественны A3).
+- §11.5 исторические НЕ удалять (provenance SHA + присутствие зафиксировано; jsonl A3 §G, onec-uuid § отсутствия) — гейт фиксирует baseline без удаления.
+- §11.1 удаление-гейт 94 §D: SHA baseline исторических источников — требуемое «проверить git history/SHA перед удалением» доказательство (наряду с 94 git-per-path).
+
+## C. Счёт (после гейта; полный контур)
+`tests/canon` **24/24 0** (21 + provenance 3) · `tests/architecture` 22/22 0 · `tests/unit` 100/100 0 · `tests/concurrency` 4/4 0 · `tsc --noEmit` 0 · `lint` 0 · `bun build --target node` 0 · verify:contract/verify:generated/verify:architecture(222)/db:verify 0 · scratch dbs LEFT=NONE · pwa/backend не удалены (delete-lock §1) · канон байты === A3 (A prefix 9/9).
+
+## D. Границы (честно)
+- SHA-identity — **префикс 12 hex к логу A3** (A3 печатал 12-hex), не полный 64-сверимый с публичным A3-логом (полнота 78 §K печатала полные sha до==после в своём окне; здесь исполняемое равенство текущих байтов лог-фрагментам A3 + in-process детерминизм). Сильная evidence, не stdin full-equality против внешного лога (честно).
+- §4.5 «SHA исходных файлов» зафиксирован для 4 исторических + 9 канон baseline; SHA-источники применяются к удалению только после решения §11.5 владельца (не удаляю).
+- Стендовые/деструктивные остатки (realtime e2e §10.4/§16-5 bun-контур 95; per-method паритет 89; app-route §6.4 e2e; pwa shell HTMX→Vite-remove §16-7/§11.2 (Vite единственный build-остаток 93/94); node→bun генераторы конверсия §13 (производитель исполняется bun 86, конверсия .mjs→.ts отдел); bun-only e2e job 93§C; удаление backend/pwa 94 ws-hub bun-аналог 95) — вне окна; delete-lock.
+
+**Вердикт:** `CANON_BYTE_IDENTITY_TO_A3(9 canon SHA 12-hex prefix == A3 §K log; canon детерминант in-process 78; census-control непуст)` · `HISTORICAL_SOURCE_SHA_BASELINE(index.html/process.html/pwa∈src/odata/matrix.json/backend arm matrix.json непусты; SHA baseline 4.5шаг5 логируется; provenance 11.5 не удалено)` · `CANON_SET24/24 ARCH22/22 UNIT100/100 CONC4/4 TSC/LINT/BUILD/CONTRACT/GEN/ARCH/DBV 0` · `NOTHING_DELETED`.

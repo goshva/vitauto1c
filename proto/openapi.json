@@ -6162,6 +6162,14 @@
                           "nullable": true
                         }
                       }
+                    },
+                    "historyIntegrity": {
+                      "type": "string",
+                      "enum": [
+                        "preserved",
+                        "empty",
+                        "missing"
+                      ]
                     }
                   },
                   "required": [

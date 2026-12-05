@@ -1,5 +1,5 @@
 import { createRoute, z } from '@hono/zod-openapi';
-import { guard, userIdOf } from './auth.ts';
+import { guard, userIdOf, actorOf } from './auth.ts';
 import { checkAuthor } from './domain/document-rights.ts';
 import { pool } from './db.ts';
 import { Problem, problemResponse } from './problem.ts';
@@ -137,7 +137,7 @@ stock.openapi(createRoute({
           order by created_at desc limit 1`,
         [body.nomenclatureId, body.warehouseId],
       );
-      const denial = checkAuthor(c, owner.rows[0]?.author_id ?? null);
+      const denial = checkAuthor(actorOf(c), owner.rows[0]?.author_id ?? null);
       if (denial) {
         await client.query('rollback');
         return problemResponse(c, denial);

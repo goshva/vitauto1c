@@ -1,0 +1,27 @@
+# 98 — TASK 10.17 §8.3/§13/§2.5/§11.5: bun-гейт provenance артефактов миграции (jsonl байтово == восстановленному A3 §G; детерминизм domain-model 78; АНТИ-фабрикационный охранник onec-uuid отсутствие; документы миграции присутствуют; CI contracts ← bun шаг)
+
+**Режим:** §8.3 provenance (`docs/migration/source/meta-vitauto_dev.jsonl`), §13 детерминизм генераторов, §2.5 «не фабриковать заглушки/реализации» (A3 §6 onec-uuid отсутствие — охранник **гейт ПАДАЕТ** при появлении placeholder), §11.5 «исторические материалы не удалять автоматически», §12 CI. Bun-only static-read (node:crypto формула 78), без БД/порождений. Не деструктивно (читает; ничего не удаляет/не фабрикует; охранник лишь запрещает создание файла).
+**База/ветка/ата:** `4199c65c…`/`task/task-10-17`/2026-12-05.
+
+## A. Новое: `scripts/verify-migration-artifacts.ts` + `bun run verify:migration` (exit 0) + CI contracts job шаг
+Добавлен исполняемый bun-гейт (самостоятельный, читает repo-root provenance/документы миграции):
+1. **provenance jsonl §8.3/A3 §G**: `docs/migration/source/meta-vitauto_dev.jsonl` → **bytes=5 698 359, lines=7 498, enumerated=2 264, sha 9ee7a414f996…** — **байтовый счёт идентичен восстановлению A3 §G (5 698 359 б / 7 498 строк)** → это тот же git-blob provenance, не фабрикован/не усечён (сильное provenance-доказательство исполнено гейт-байтами).
+2. **документы миграции 82 §E присутствуют непусты** (факт layout): ddd root json `domain-model.json`+`node-map.json` (2, non-empty) + `ddd/generated/*.md` (6: fsm/glossary/nodes/processes/roles-matrix/test-catalog) — provenance DDD цел.
+3. **АНТИ-фабрикационный охранник §2.5/§8.3/A3§6:** `tools/migration/onec-uuid.mjs` **НЕ ДОЛЖЕН существовать** — gate FAIL при появлении placeholder (создание = фабрикация 1С-GUID mapping A3 §6 запретил; git log пуст; отсутствие зафиксировано отсутствием файла, гейт держит его отсутствующим без создания). Честно: гейт запрещает фабриковать, не «реализует uuid».
+4. **детерминизм §13 committed domain-model.json**: двойной in-process SHA по формуле 78 → равен (sha f2c93bb1fe2e…, CRLF/BOM).
+5. **без placeholder-заглушек** TBD/FIXME-КАНОН/TODO-КАНОН/UNKNOWN_VALUE в domain-model/node-map/test-catalog (§4.1).
+CI contracts job получил setup-bun (pin 1.4.4) + `bun install --frozen-lockfile` + `bun run verify:migration` (bun-гейт в CI §12/§13); node spectral и `node --test tools/migration/tests` **сохранены** (node-контур до §13-конверсии — честно; bun-гейт добавлен, не заменил node-тесты фабриковкой).
+
+## B. A3 provenance identity (исполнено численно)
+bytes 5 698 359 == A3 §G restore (A3 назвал точное число 5 698 359 при восстановлении git-blob) — теперь **исполняемый гейт подтверждает**, а не только отчёт 78. enumerated 2 264 строк перечислений (реальные «Перечисление…» пары). jsonl sha baseline 9ee7a414f996. Не фабрикован (файл git-blob; гейт соглашается byte-count=окно A3).
+
+## C. Счёт (после добавления гейта + CI шага)
+`bun run verify:migration` **0** (jsonl 5 698 359/7 498/2 264 + ddd root json2 + generated md6 + onec-uuid отсутствует + domain-model детерминирован + заглушек нет) · `tsc --noEmit` **0** (verify-migration-artifacts.ts компилится строгим; tsc78 TS6133 уже чист) · `lint` **0** (scripts по-прежнему без npm/node/vite/go; canon/runtime-изоляция не сломана) · `tests/canon` **24/24 0** (provenance-SHA 3 включены) · `tests/architecture` **22/22 0** · `tests/unit` 100/100 0 · `tests/concurrency` 4/4 0 · `bun build --target node` 0 · `verify:contract`/`verify:generated`/`verify:architecture`(223 файла)/`db:verify` 0 · **.github/workflows/ci.yml contracts job теперь bun-шаг + frozen-lockfile** (node spectral/migration node-тест сохранён честно) · scratch dbs LEFT=NONE · pwa/backend не удалены.
+
+## D. Границы (честно)
+- Гейт **статически подтверждает присутствие/SHA/детерминизм/анти-фабрикацию** — не исполняет node-тесты миграции (они остаются node до §13 конверсии; bun-гейт добавлен в contracts job поверх node — не «node удалён из CI»).
+- §8.3 provenance jsonl присутствует и байтово == A3 (не удалён; §11.5). onec-uuid = принудительное отсутствие (не реализация — A3 §6 отдельно решение владельца формата; гейт лишь не даёт сфабриковать).
+- Детерминизм domain-model = in-process двойной SHA 78 (read-only; не регенерирует — не запускает node/производитель повторно; регенерация-производитель bun дважды ≥86 байт-идентичность канона, этот гейт читает committed).
+- Стендовые/деструктивные остатки (realtime e2e §10.4/§16-5 bun-контур 95; per-method паритет 89; app-route §6.4; pwa HTMX→Vite-remove §16-7/§11.2 — Vite единственный build-остаток 93/94; node→bun полная конверсия `tools/migration/*.mjs`+`.mjs` канон-производитель — §13 отдельный шаг (производитель уже исполняется bun 86/97, конверсия .mjs→.ts отдел); bun-only e2e job 93§C; удаление backend/pwa 94 с ws-hub bun-аналогом 95 + provenance-SHA baseline 97 + анти-фабрикация 98) — вне окна; delete-lock §1; полная §19 недостижима.
+
+**Вердикт:** `MIGRATION_PROVENANCE_BUN_GATE(jsonl bytes 5 698 359 == A3 §G restored git-blob; lines 7 498; enumerated 2 264; sha 9ee7a414f996…; ddd root json2 + generated md6 present non-empty; determinism domain-model 78; no placeholders)` · `ANTI_FABRICATION_GUARD(onec-uuid.mjs ДОЛЖЕН отсутствовать — gate FAIL при появлении placeholder A3§6/§2.5; НЕ фабрикует отсутствие)` · `CI_CONTRACTS_JOB_BUN_STEP(verify:migration + frozen-lockfile; node spectral/migration не удалены честно)` · `CANON24/24 ARCH22/22 UNIT100/100 CONC4/4 TSC0/LINT0/BUILD0/CONTRACT/GEN/ARCH/DBV0` · `NOTHING_DELETED(standalone read-only gates, provenance live)`.

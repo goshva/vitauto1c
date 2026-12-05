@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import { pool } from './db.ts';
+import { actorOf } from './auth.ts';
 import { checkAuthor } from './domain/document-rights.ts';
 import { Problem } from './problem.ts';
 
@@ -44,5 +45,5 @@ export async function checkDocAuthor(
   );
   if (r.rowCount === 0) return null;
 
-  return checkAuthor(c, r.rows[0]!.author_id);
+  return checkAuthor(actorOf(c), r.rows[0]!.author_id);
 }

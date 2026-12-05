@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { serveStatic } from 'hono/bun';
+import { join } from 'node:path';
 import { fleetPage, loadFleet } from './fleet-ui.ts';
 import { invoicesPage } from './invoices-ui.ts';
 import { unidentifiedPage } from './unidentified-ui.ts';
@@ -17,6 +18,7 @@ import { csrfGuard } from './csrf-guard.ts';
 import { loginRateLimit } from './rate-limit.ts';
 import type { AppEnv } from './env.ts';
 import { registerRoutes } from './routes.ts';
+import { wsHub, type WsSocket } from './ws-hub.ts';
 
 // Сборка приложения: middleware, обработчик ошибок, статика и экраны.
 //
@@ -38,6 +40,20 @@ app.use('*', idempotency);
 app.use(
   '/static/*',
   serveStatic({ root: './public', rewriteRequestPath: (p) => p.replace(/^\/static/, '') }),
+);
+
+// PWA-оболочка legacy-контура (pwa/dist — уже СОБРАННЫЙ Vite-артефакт) раздаётся ЭТИМ ЖЕ Bun-сервером
+// под /pwa/*. Это не запуск Vite и не второй dev-контур: браузер получает готовые статические файлы
+// без vite preview / npm / node в runtime. До полного переноса shell в HTMX (карта 87) pwa/dist —
+// желательный промежуточный слой installability (88: manifest/sw/icon в proto/public; здесь —
+// собранные Vue-экраны legacy под тем же Bun entrypoint, единый сервер §2.1/§12). Указана «pwa» в
+// снимке с существующим слоем п[р]одукта; удалять pwa/ как legacy — §11.2 после §7.4 доказательств.
+app.use(
+  '/pwa/*',
+  serveStatic({
+    root: join(import.meta.dir, '..', 'pwa', 'dist'),
+    rewriteRequestPath: (p) => p.replace(/^\/pwa/, ''),
+  }),
 );
 
 // ОДИН обработчик ошибок: любой Problem превращается в problem+json с traceId.
@@ -99,7 +115,23 @@ export type App = typeof app;
 if (import.meta.main) {
   const port = Number(Bun.env.PORT ?? 18190);
   console.log(`vitauto-proto слушает http://127.0.0.1:${port}`);
-  const server = Bun.serve({ port, hostname: '127.0.0.1', fetch: app.fetch });
+
+  // WebSocket реального времени /ws — тот же Bun entrypoint (§2.1/§12): Bun.serve upgrade на /ws,
+  // без отдельной Go-службы (hub.go → src/ws-hub.ts 95). Не открывает второго сервера/порта.
+  const server = Bun.serve({
+    port,
+    hostname: '127.0.0.1',
+    fetch(req, server) {
+      const url = new URL(req.url);
+      if (url.pathname === '/ws' && server.upgrade(req)) return undefined; // upgrade → websocket
+      return app.fetch(req, server);
+    },
+    websocket: {
+      open(ws) { wsHub.subscribe('events', ws as unknown as WsSocket); },
+      message(_ws) { /* хаб принимает подписку из клиента при необходимости; сейчас events-канал */ },
+      close(ws) { wsHub.unsubscribe('events', ws as unknown as WsSocket); },
+    },
+  });
   // Планировщик — ВМЕСТЕ С ПРИЛОЖЕНИЕМ, а не отдельной службой: настройка внешнего планировщика в чужой системе — это то, что забывают при развёртывании.
   startScheduler();
 

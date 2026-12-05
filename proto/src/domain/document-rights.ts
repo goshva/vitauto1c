@@ -1,12 +1,15 @@
-import type { Context } from 'hono';
-import { actorOf } from '../auth.ts';
 import { Problem } from '../problem.ts';
+
+// Доменный слой НЕ зависит от HTTP: вместо Hono `Context` проверка принимает
+// уже разрешённый актёр (§2.4). Актёра достаёт инфраструктурный слой (`auth.ts`).
 
 // Права ПО АВТОРУ документа (ФТ v2 п. 20).
 //
 // Отдельно от `auth.ts`, и не только потому, что там упёрлись в предел экспортов.
 // Вопросы разные: `auth.ts` отвечает «что можно роли», а здесь — «можно ли трогать
 // ЭТОТ документ». Менеджер менеджеру не указ, но чужой документ он не правит.
+
+export type Actor = { userId: string | null; role: string | null };
 
 /**
  * Права ПО АВТОРУ документа (ФТ v2 п. 20).
@@ -15,10 +18,12 @@ import { Problem } from '../problem.ts';
  * Администратор — полный доступ». Роль здесь ни при чём: менеджер менеджеру не
  * указ, но чужой документ он не правит.
  *
+ * Домен не видит HTTP: актёр приходит уже разрешённым (см. `actorOf` в auth.ts).
+ *
  * Возвращает причину отказа или `null`.
  */
-export function checkAuthor(c: Context, authorId: string | null): Problem | null {
-  const { userId, role } = actorOf(c);
+export function checkAuthor(actor: Actor, authorId: string | null): Problem | null {
+  const { userId, role } = actor;
 
   // Администратор — полный доступ: так требует ФТ, и так работает демо
   // «один админ делает всё за всех».

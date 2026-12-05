@@ -1,0 +1,19 @@
+# 93 — TASK 10.17 §7.4/§2.1/§12: `/pwa/*` публично раздаётся единым Bun entrypoint (parity с `/static/*` в session-guard) + гейт; CI e2e-доставка Vite/Go намеренно НЕ переключена (dist pwa собирается Vite — честный §16-7 остаток)
+
+**Режим:** §7.4 «dev server работает» (доставка собранного pwa shell с Bun без vite-preview в runtime), §2.1 «одна точка входа / нет второго приложения» (bun обслуживает proto UI + API + pwa shell), §12 «без vite/npm для обычной разработки и e2e-доставки» (частично; e2e-job НЕ переключается — см. C честно). Не деструктивно (`pwa/` не удалён §11.2).
+**База/ветка/ата:** `4199c65c…`/`task/task-10-17`/2026-12-05.
+
+## A. Что сделано (код + гейт, exit 0)
+`src/session-guard.ts`: `isOpen` получил `|| path.startsWith('/pwa/')`, комментарий `OPEN_PATHS` дополнен (§ /pwa/* — собранная legacy-PWA оболочка, раздаётся тем же Bun-сервером; публична как /static, чтобы installability-оболочка и e2e-доставка не требовали vite preview / отдельной API-службы). До этого `/pwa/*` (монт server.ts `/pwa/*`→`pwa/dist`, раунд 14) был **за** requireSession → 401 без входа, т.е. bun-served pwa shell был недоступен публично (несоответствие `/static` parity §2.1 — теперь выровнено). Изменение 1 строки guard + комментарий; `tsc --noEmit` 0, lint 0, bun build 0.
+Гейт `tests/architecture/pwa-bun-serve.test.ts` тест 1 расширен и утверждён: server.ts монтирует `/pwa/*` → `join(…,'pwa','dist')` hono/bun serveStatic **и** session-guard содержит `/pwa/`-parity exemption вместе с `/static/` (54 asserts, gates **19/19 0**). Runtime-probe сервера не гонялся (нужен БД-старт; статическая fs-проверка + артефакты pwa/dist есть).
+
+## B. Счёт
+`tsc` 0 · `lint` 0 · `bun build --target node` 0 · `tests/architecture` 19/19 0 (pwa-bun-serve теперь суммирует mount + guard parity + artifact + vite-отсутствие) · `tests/canon` 16/16 · `tests/unit` 98/98 · `tests/concurrency` 4/4 · verify:contract/verify:generated/verify:architecture 0 · db:verify 0 · pwa/dist/{index.html,manifest.webmanifest,icon.svg} существуют · pwa/vite.config.js жив (зафиксирован, не удалён) · pwa/backend не удалены.
+
+## C. Честный остаток §12 e2e-доставки (НЕ переключено, не фабриковано)
+- `bun run start` теперь единый entrypoint, раздающий /api + /static + /pwa (раунд 14) и /pwa публично (этот раунд) — runtime-доставка собранного pwa shell идёт Bun, не vite-preview, **когда `pwa/dist` присутствует**.
+- **`pwa/dist` в свежем checkout отсутствует (это Vite-build артефакт; build-инструмент pwa = Vite §11.2).** Поэтому CI job `e2e` **намеренно оставлен** Go-API + `vite preview` + `npm ci/build` (go build, npx vite preview, npm run build) — переключение e2e-доставки на bun `/pwa` без собранного dist сломало бы e2e 404; `Select-String` вернул vite-preview/go build/npm ci в ci.yml e2e job (файл не тронут раундом: попытка править e2e блок была отклонена как преждевременная и откатилась — edit не применён).
+- Порядок правильный по §7.4/§16: сначала перенос pwa shell-экранов Vue→HTMX (§16-7, карта 87 + активы 88 + bun-раздача 92/93), **потом** production-shell под `/pwa` собирается/публикуется без Vite, **потом** удаление `pwa/vite`, job pwa/e2e vite+Go шагов (§11.2/§16-17). Здесь честно зафиксирован довумынный переход нельзя (dist Vite), не «CI Bun-only e2e».
+- §7.3 installability-оболочка assets (88) + публичная раздача /pwa (этот раунд) присутствуют; браузерный install/offline/auth-offline e2e — стенд (не фабрикуется).
+
+**Вердикт:** `PWA_PUBLIC_BUN_DELIVERY(/pwa открыто в session-guard parity /static; bun-раздача собранного shell доступна без сессии/без vite-preview runtime; гейт 19/19 asserts 54)` · `TSC/LINT/BUILD/CONTRACT/GEN/ARCH/DBV 0` · `CANON/UNIT/CONC 0` · `PWA_DIST_ARTIFACT_PRESENT` · `E2E_JOB_VITE_GO_REMAINS_HONEST(dist pwa собирается Vite до §16-7; e2e job НЕ переключён, не фабрикован Bun-only; vite-preview/go build/npm ci шаги ci.yml e2e job живы)` · `NOTHING_DELETED`.

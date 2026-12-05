@@ -37,11 +37,14 @@ describe('миграция применилась к vitauto_proto', () => {
   test('line в БД — 45 столбца: 36 из карты §4.2 + 9 задокументированных', async () => {
     const cols = await columnsOf('line');
     expect(cols.length).toBe(45);
-    // Сверяем с картой, а не с числом: 36 столбцов из §4.2 плюс ВОСЕМЬ
-    // задокументированных добавлений.
+    // Сверяем с картой, а не с числом: 36 столбцов из §4.2 плюс ДЕВЯТЬ
+    // задокументированных добавлений (реальная колонка БД `parent_line_id` — связь
+    // «строка-родитель»/разузлование; в исходных 82 карты её нет, в Drizzle line.ts:51 есть,
+    // в db/map.json L∪additions 9 (82 §D/round-1 schema.test) — реестр закрыт и канонизирован §8.1).
     //
     //   return_id, work_order_id — связи с документами (в legacy жили в
     //     отдельные таблицы `doc.return_line`, `doc.work_order_labor`);
+    //   parent_line_id — связь «строка-родитель» (дочерняя строка/разузлование; legacy — в line);
     //   executor_id, issued_by_id — кто выполнил работу и кто выдал запчасть
     //     (Q3 заказчика: подпись в акте и сдельная выработка требуют человека,
     //     а не роль);
@@ -54,7 +57,7 @@ describe('миграция применилась к vitauto_proto', () => {
     //     строка могла бы «перейти из нового в новый», перескочив шаг, — и учёт
     //     показал бы, что работа идёт, хотя её не делали.
     expect(cols).toEqual(
-      [...byMark('L'), 'return_id', 'work_order_id', 'executor_id', 'issued_by_id', 'coefficient',
+      [...byMark('L'), 'return_id', 'work_order_id', 'parent_line_id', 'executor_id', 'issued_by_id', 'coefficient',
         'supplier_offer_id', 'process_id', 'process_step']
         .sort(),
     );

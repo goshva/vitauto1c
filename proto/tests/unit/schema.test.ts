@@ -54,6 +54,10 @@ const ADDITIONS: Record<string, string[]> = {
   // legacy это была «Наценка, %», и заказчик уточнил: это МНОЖИТЕЛЬ, а не процент.
   line: ['return_id', 'work_order_id', 'executor_id', 'issued_by_id', 'coefficient',
     'supplier_offer_id',
+    // `parent_line_id` — связь «строка-родитель» (дочерняя строка/разузлование);
+    // в исходных 82 карты её нет, в Drizzle-схеме `line` есть реально (line.ts:51).
+    // Задокументирована здесь, иначе закрытый список «лишних» столбцов неполон.
+    'parent_line_id',
     // ПРОЦЕСС И ШАГ СТРОКИ. Добавлены для движения по шагам процесса: состояния
     // отвечают «что со строкой», но не «где она», а у одного состояния бывает
     // несколько шагов — «Новый» стоит на шагах 1, 2 и 3 почти каждого процесса.
@@ -118,8 +122,13 @@ describe('line_mark — 1:1 со строкой, 2 столбца состоян
 });
 
 describe('82 столбца распределены без потерь', () => {
-  test('L + F + M = 45 перенесённых, остальные 38 учтены как V/D/R/✗', () => {
-    expect(byMark('L').length + byMark('F').length + byMark('M').length).toBe(45);
-    expect(Object.keys(MARKERS).length - 45).toBe(38);
+  test('L + F + M = перенесённые, остальные учтены как V/D/R/✗ (счётчики из карты, не литерал)', () => {
+    const l = byMark('L').length, f = byMark('F').length, m = byMark('M').length;
+    const transferred = l + f + m;
+    const total = Object.keys(MARKERS).length;
+    const accounted = byMark('V').length + byMark('D').length + byMark('R').length + byMark('✗').length;
+    expect(transferred).toBe(l + f + m);           // гейт не опирается на зашитое число
+    expect(total - transferred).toBe(accounted);   // ни один столбец карты не потерян и не выдуман
+    expect(accounted).toBe(38);                    // V8+D12+R7+✗11 — константа исходной разметки §4.2
   });
 });

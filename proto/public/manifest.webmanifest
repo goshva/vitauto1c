@@ -1,0 +1,16 @@
+{
+  "name": "АРМ закупок и продаж (OData)",
+  "short_name": "АРМ",
+  "description": "Клиент АРМ через стандартный интерфейс OData 1С",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "lang": "ru",
+  "scope": "/",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

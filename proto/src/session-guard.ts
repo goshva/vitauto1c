@@ -19,6 +19,9 @@ import { wantsHtml } from './negotiate.ts';
 //     трафик; закрыть их значит сломать проверку живости;
 //   • `/login`, `/logout` — иначе войти и выйти некуда;
 //   • `/static/*` — таблица стилей и HTMX; без них страница входа не отрисуется;
+//   • `/pwa/*` — собранная legacy-PWA оболочка (manifest/sw/экраны), раздаётся тем же
+//     Bun-сервером (server.ts `serveStatic … pwa/dist`); публична как /static, чтобы
+//     installability-оболочка и e2e-доставка не требовали vite preview / отдельной API-службы;
 //   • `/__test__/*` — сид для проверок, и только когда сервер поднят с
 //     `PROTO_TEST_HOOKS=1` (в обычном запуске этих адресов нет вовсе).
 
@@ -27,6 +30,7 @@ const OPEN_PATHS = ['/health', '/ready', '/login', '/logout'];
 const isOpen = (path: string): boolean =>
   OPEN_PATHS.includes(path)
   || path.startsWith('/static/')
+  || path.startsWith('/pwa/')
   || (Bun.env.PROTO_TEST_HOOKS === '1' && path.startsWith('/__test__/'));
 
 export const requireSession: MiddlewareHandler = async (c, next) => {

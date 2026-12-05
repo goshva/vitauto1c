@@ -1,6 +1,6 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { pool } from './db.ts';
-import { guard } from './auth.ts';
+import { guard, actorOf } from './auth.ts';
 import { checkAuthor } from './domain/document-rights.ts';
 import { Problem, problemResponse } from './problem.ts';
 import { createApi } from './api.ts';
@@ -66,7 +66,7 @@ ordersEdit.openapi(createRoute({
   //
   // Проверка стоит ДО правки и ПОСЛЕ поиска документа: отказ на несуществующем
   // заказе был бы 403 вместо 404 и запутал бы разбор.
-  const authorDenial = checkAuthor(c, current.rows[0]!.author_id);
+  const authorDenial = checkAuthor(actorOf(c), current.rows[0]!.author_id);
   if (authorDenial) return problemResponse(c, authorDenial);
 
   const version = Number(current.rows[0]!.version);

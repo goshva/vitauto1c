@@ -14,8 +14,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Spectral (OpenAPI, AsyncAPI)
-        run: npx --yes @stoplight/spectral-cli@6.15.0 lint api/openapi.yaml api/asyncapi.yaml --fail-severity error
+      - name: Spectral (OpenAPI, AsyncAPI) — bun single-entrypoint, npm/npx не обязателен (§11.3/§12; spectral-cli — external пакет реестра, вызывается bunx как браузерный класс инструментов §0)
+        run: bunx --yes @stoplight/spectral-cli@6.15.0 lint api/openapi.yaml api/asyncapi.yaml --fail-severity error
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Документы миграции/канон provenance + детерминизм (bun-гейт §8.3/§13/§2.5; node-тесты миграции остаются до §13 конверсии — честно)
+        working-directory: proto
+        run: |
+          bun install --frozen-lockfile
+          bun run verify:migration
       - name: Документы миграции (модель, DDD, ТЗ, инвентаризация)
         run: node --test "tools/migration/tests/*.test.mjs"
 
@@ -89,7 +97,16 @@ jobs:
       - name: База прототипа
         run: psql "postgres://postgres:postgres@127.0.0.1:5434/postgres" -c 'create database vitauto_proto'
       - run: bun install --frozen-lockfile
+      # Bun-гейты консолидации (TASK 10.17 §10.5/§12/§13/§17): статический lint,
+      # воспроизводимость генератора, архитектурный гейт, изоляция домена/канона.
+      # Не заменяют и не ослабляют «Тесты» ниже; каждый имеет отдельный exit code.
+      - run: bun run lint
+      - run: bun run verify:generated
+      - run: bun run verify:architecture
+      - run: bun run verify:contract
+      - run: bun test tests/architecture --parallel=1
       - run: bun run db:migrate
+      - run: bun run db:verify
       - run: bun run db/seed.ts --all
       - name: Архитектурные гейты
         run: bun run arch

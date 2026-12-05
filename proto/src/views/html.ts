@@ -102,9 +102,13 @@ export function layout({ title, body, testId, active, role }: LayoutProps): stri
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
   <title>${esc(title)}</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <script>${UI_SCRIPT}</script>
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/registerSW.js" defer></script>
   <script src="/static/htmx.min.js" defer></script>
 </head>
 <body data-testid="${esc(testId)}">
