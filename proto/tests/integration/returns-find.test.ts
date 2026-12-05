@@ -88,6 +88,17 @@ async function soldLine(opts: { plate?: string; name?: string; status?: string }
 
   await pool.query(
     `update line set shipment_doc_id = 'eeeeeeee-1111-1111-1111-111111111101' where id = $1`, [id]);
+
+  // N3/инвариант 4: возврат возможен ТОЛЬКО по фактически отгруженной строке —
+  // у строки должно быть расходное движение склада. Тест строит «проданную» строку
+  // сам (сид не обязан), значит и движение он кладёт сам: иначе приложение верно
+  // отказывает 409 not_shipped, и проверять было бы нечего.
+  await pool.query(
+    `insert into stock_move (id, nomenclature_id, warehouse_id, cell_id, kind, quantity, line_id, comment)
+     values (gen_random_uuid(), $2, '44444444-4444-4444-4444-444444444401',
+             '88888888-8888-8888-8888-888888888802', 'expense', 1, $1, 'тест: фактическая отгрузка для возврата')
+     on conflict do nothing`,
+    [id, NOM]);
   return id;
 }
 
@@ -254,6 +265,15 @@ describe('БТ п. 18 · оформление возврата по найден
     await pool.query(
       `insert into line_mark (id, marked) values ($1, false) on conflict (id) do nothing`,
       [second]);
+    // Вторая деталь тоже обязана быть фактически отгруженной (N3), иначе приложение
+    // верно откажет 409 и вторую строку нельзя было бы включить в тот же возврат.
+    await pool.query(
+      `insert into stock_move (id, nomenclature_id, warehouse_id, cell_id, kind, quantity, line_id, comment)
+       values (gen_random_uuid(), $1, '44444444-4444-4444-4444-444444444401',
+               '88888888-8888-8888-8888-888888888802', 'expense', 1, $2,
+               'тест: вторая деталь фактически отгружена')
+       on conflict do nothing`,
+      [NOM, second]);
 
     const before = Number((await pool.query<{ n: string }>(
       `select count(*)::text n from return_order`)).rows[0]!.n);

@@ -21,11 +21,16 @@ interface SupplyRule {
 }
 
 const SUPPLY_RULES: Record<string, SupplyRule> = {
-  paid: { to: 'paid', from: ['ordered'] },
+  // Оплата приходит на заказе у поставщика («ordered») и на строке, уже
+  // сидящей в резерве (счёт оплачен при резерве, до комплектации — рёбра карты
+  // процессов stock/car_repair_in: reserve → paid). «new» здесь НЕ добавлен:
+  // api-operations «оплата из неподходящего статуса даёт конкретную причину»
+  // требует 409 из new. Канбан M7 двигает процесс, а не таблицу переходов.
+  paid: { to: 'paid', from: ['ordered', 'reserve'] },
   in_transit: { to: 'in_transit', from: ['paid'] },
   acceptance: { to: 'acceptance', from: ['in_transit'] },
   to_stock: { to: 'to_stock', from: ['acceptance'] },
-  assembly: { to: 'assembly', from: ['to_stock', 'reserve'] },
+  assembly: { to: 'assembly', from: ['to_stock', 'reserve', 'acceptance'] },
   assembled: { to: 'ready_to_ship', from: ['assembly'] },
 };
 

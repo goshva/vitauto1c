@@ -117,7 +117,10 @@ describe('кнопки строятся из единой таблицы пер�
 
 describe('переход через HTMX', () => {
   test('резерв меняет статус в возвращённой панели', async () => {
-    await form(`/ui/lines/${HAPPY}/toggle`, {});
+    // Строка stock seeded с номенклатурой и остатком (путь со склада); переход
+    // reserve из new сверяется с остатком (D1) — у happy-строки остатка нет
+    // (путь через закупку), поэтому годная к резерву строка берётся из stock.
+    await form(`/ui/lines/${STOCK}/toggle`, {});
     const body = await (await form('/ui/lines/transition', { to: 'reserve' })).text();
 
     expect(body).toContain('data-status="reserve"');
@@ -126,7 +129,7 @@ describe('переход через HTMX', () => {
   });
 
   test('после резерва кнопки пересчитаны: комплектация есть, резерва нет', async () => {
-    await form(`/ui/lines/${HAPPY}/toggle`, {});
+    await form(`/ui/lines/${STOCK}/toggle`, {});
     const body = await (await form('/ui/lines/transition', { to: 'reserve' })).text();
     expect(body).not.toContain('data-testid="action-reserve"');
   });

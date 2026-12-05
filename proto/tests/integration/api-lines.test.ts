@@ -12,7 +12,6 @@ import { pool } from '../../src/db.ts';
 
 const HAPPY = 'b0000000-0000-0000-0000-000000000001';
 const STOCK = 'b0000000-0000-0000-0000-000000000002';
-
 const json = async (r: Response) => (await r.json()) as Record<string, unknown>;
 
 beforeEach(async () => {
@@ -138,7 +137,10 @@ describe('POST /lines/transition', () => {
   });
 
   test('переход reserve из new выполняется: статус меняется, отметка снимается', async () => {
-    await request(`/lines/${HAPPY}/mark`, {
+    // Строка stock seeded с номенклатурой и остатком 10: резерв сверяется с остатком
+    // (D1) — строке без остатка переход верно откажет 409. Фикстура строит годную
+    // к резерву строку из сида stock, а не ослабляет проверку приложения.
+    await request(`/lines/${STOCK}/mark`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ marked: true }),
     });
@@ -152,7 +154,7 @@ describe('POST /lines/transition', () => {
     expect(b.processed).toBe(1);
     expect(b.skipped).toEqual([]);
 
-    const after = await json(await request(`/lines/${HAPPY}`));
+    const after = await json(await request(`/lines/${STOCK}`));
     expect(after.status).toBe('reserve');
     expect(after.marked, 'после перехода отметка снимается').toBe(false);
   });

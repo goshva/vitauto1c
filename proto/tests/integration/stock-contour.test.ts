@@ -45,6 +45,10 @@ async function newLine(quantity: string, nomenclature = NOM): Promise<string> {
 
 /** Поступление на склад напрямую движением: остаток для проверок. */
 async function stock(nomenclature: string, quantity: number): Promise<void> {
+  // Гигиена общего состояния: чужой остаток той же номенклатуры от прошлых
+  // прогонов (общая база, truncate между файлами не гарантирован в подпроцессах)
+  // не должен ронять инварианты — сценарий задаёт остаток заново.
+  await pool.query(`delete from stock_move where nomenclature_id = $1`, [nomenclature]);
   await pool.query(
     `insert into stock_move (nomenclature_id, kind, quantity) values ($1, 'receipt', $2)`,
     [nomenclature, quantity]);
@@ -108,8 +112,12 @@ describe('резерв: инварианты', () => {
       post('/supply/available', { lineId: a }),
       post('/supply/available', { lineId: b }),
     ]);
+    // Сумма резерва считается ПО ЭТИМ ДВУМ строкам (чужой остаток от прошлых
+    // прогонов в общей базе не должен ронять инвариант — счёт по строкам, не по
+    // номенклатуре).
     const reserved = await num(
-      `select coalesce(sum(quantity),0)::int n from stock_move where kind = 'reserve' and nomenclature_id = $1`, [NOM]);
+      `select coalesce(sum(quantity), 0)::int n from stock_move
+        where kind = 'reserve' and line_id = any($1::uuid[])`, [[a, b]]);
     expect(reserved, 'зарезервировано больше остатка').toBeLessThanOrEqual(5);
     expect([ra.status, rb.status]).toContain(200);
   });

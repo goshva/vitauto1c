@@ -56,6 +56,16 @@ async function pricedLine(): Promise<string> {
     `update line set cost_price = 1000, sale_price = 1500, coefficient = null,
             status = 'new', nomenclature_id = '77777777-7777-7777-7777-777777777702'
       where id = $1`, [id]);
+  // Переход reserve из new (аудит смены состояния и перехода) сверяется с остатком
+  // (находка D1): строке без номенклатуры и остатка переход верно откажет 409.
+  // Тест строит годную к резерву строку сам — кладём остаток, а не ослабляем
+  // проверку приложения.
+  await pool.query(
+    `insert into stock_move (id, nomenclature_id, warehouse_id, cell_id, kind, quantity, line_id, comment)
+     values (gen_random_uuid(), '77777777-7777-7777-7777-777777777702',
+             '44444444-4444-4444-4444-444444444401', '88888888-8888-8888-8888-888888888802',
+             'receipt', 5, $1, 'тест: остаток для резерва')
+     on conflict do nothing`, [id]);
   await clearJournal(pool);
   return id;
 }

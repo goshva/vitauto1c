@@ -33,6 +33,23 @@ export async function validateReturnLines(
       `Нельзя оформить возврат по неотгруженным строкам (${unshipped.length} шт): сначала отгрузите заказ.`);
   }
 
+  // 1а. Нельзя вернуть БОЛЬШЕ, чем фактически отгружено (инвариант 13 ФТ v18):
+  // суммарное количество отмеченных строк не превышает расходные движения по ним.
+  const moved = await client.query<{ s: string }>(
+    `select coalesce(sum(m.quantity), 0)::text s from stock_move m
+      where m.kind = 'expense' and m.line_id = any($1::uuid[])`,
+    [lines.map((l) => l.id)],
+  );
+  const wanted = await client.query<{ s: string }>(
+    `select coalesce(sum(l.quantity), 0)::text s from line l
+      where l.id = any($1::uuid[]) and not l.deleted`,
+    [lines.map((l) => l.id)],
+  );
+  if (Number(wanted.rows[0]!.s) > Number(moved.rows[0]!.s)) {
+    return new Problem(409, 'return_over_shipped',
+      `Возврат больше отгруженного: отмеченных ${wanted.rows[0]!.s} шт, фактически отгружено ${moved.rows[0]!.s} шт.`);
+  }
+
   // 2. Все строки — из ОДНОЙ отгрузки. Связь «возврат — несколько отгрузок» моделью
   //    не поддержана (`return_order.shipment_id` один).
   const shipments = [...new Set(lines.map((l) => String(l.shipment_doc_id)))];

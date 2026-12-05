@@ -8,7 +8,7 @@ import { checkTransition, requiresSignedOriginal } from './domain/transition.ts'
 import { uuid } from './domain/uuid.ts';
 import { loadLine } from './lines-fields.ts';
 import { record } from './audit.ts';
-import { userIdOf } from './auth.ts';
+import { userIdOf, roleOf } from './auth.ts';
 import { addMove, reservedOf } from './stock-moves.ts';
 import { reserveManual } from './reserve.ts';
 
@@ -106,7 +106,7 @@ transitions.openapi(transitionRoute, async (c) => {
         await record(c, { entity: 'line', entityId: line.id, action: 'transition',
           field: 'status', oldValue: line.status, newValue: to }, client);
         await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
-        await notifyStatus(line.id, to, line.customer_order_id, client);
+        await notifyStatus(line.id, to, line.customer_order_id, client, roleOf(c));
         processed++;
         continue;
       }

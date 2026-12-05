@@ -60,6 +60,25 @@ async function readyLine(status: string): Promise<string> {
     `update line set nomenclature_id = $2, status = $3,
             warehouse_id = $4, cell_id = $5 where id = $1`,
     [id, NOM, status, WH, CELL]);
+  // Возврат (N3) возможен только по фактически отгруженной строке: у строки
+  // должны быть документ отгрузки и расходное движение. Тест строит состояние
+  // «отгружено» сам (сид не обязан), значит и отгрузку он кладёт сам.
+  if (status === 'shipped') {
+    await pool.query(
+      `insert into shipment (id, number, status, operation, date, warehouse_id)
+       values ('eeeeeeee-1111-1111-1111-111111111108', 'ОТ-AВТ-001', 'shipped', 'sale',
+               current_date, '44444444-4444-4444-4444-444444444401')
+       on conflict (id) do update set status = 'shipped'`);
+    await pool.query(
+      `update line set shipment_doc_id = 'eeeeeeee-1111-1111-1111-111111111108' where id = $1`, [id]);
+    await pool.query(
+      `insert into stock_move (id, nomenclature_id, warehouse_id, cell_id, kind, quantity, line_id, comment)
+       values (gen_random_uuid(), $2, '44444444-4444-4444-4444-444444444401',
+               '88888888-8888-8888-8888-888888888802', 'expense', 1, $1,
+               'тест: фактическая отгрузка для возврата')
+       on conflict do nothing`,
+      [id, NOM]);
+  }
   return id;
 }
 

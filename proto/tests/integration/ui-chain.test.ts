@@ -41,6 +41,24 @@ const toggle = (id: string) => form(`/ui/lines/${id}/toggle`);
 const statusInDb = async (id: string) =>
   String((await pool.query<{ s: string }>(`select status s from line where id = $1`, [id])).rows[0]!.s);
 
+/** Цепочка проходит reserve — сверка с остатком (D1): импортированная строка
+ *  обязана получить номенклатуру (по артикулу/названию из сида) и начальный
+ *  остаток, иначе приложение верно откажет 409 и проверять шаги было бы не на чем. */
+const stockFor = async (id: string, qty: number, article: string = '', name: string = ''): Promise<void> => {
+  await pool.query(
+    `update line set nomenclature_id = coalesce(nomenclature_id, (
+       select id from nomenclature where not deleted
+         and (article = $2 or name = $3 or article = $3) limit 1))
+     where id = $1`, [id, article, name]);
+  const nom = await pool.query<{ n: string }>(`select nomenclature_id n from line where id = $1`, [id]);
+  await pool.query(
+    `insert into stock_move (id, nomenclature_id, warehouse_id, cell_id, kind, quantity, line_id, comment)
+     values (gen_random_uuid(), $1, '44444444-4444-4444-4444-444444444401',
+             '88888888-8888-8888-8888-888888888802', 'receipt', $2, $3, 'тест: остаток для цепочки экрана')
+     on conflict do nothing`,
+    [nom.rows[0]?.n ?? null, qty, id]);
+};
+
 beforeEach(async () => {
   await seedRefs();
   await resetTo('happy');
@@ -54,6 +72,7 @@ describe('цепочка happy целиком через экран', () => {
       name: 'Фильтр масляный', qty: '1', article: 'FLT-OIL-001', unit: 'шт', clientNumber: 'ЭКРАН-1',
     })).text();
     const id = firstRowId(imported);
+    await stockFor(id, 5, 'FLT-OIL-001', 'Фильтр масляный');
     expect(statusOf(imported, id)).toBe('new');
     expect(imported).toContain('ЭКРАН-1');
 
@@ -104,6 +123,7 @@ describe('цепочка happy целиком через экран', () => {
   test('на каждом шаге кнопки пересчитаны под текущий статус', async () => {
     const imported = await (await form('/ui/lines/import', { name: 'Фильтр салонный' })).text();
     const id = firstRowId(imported);
+    await stockFor(id, 5, '', 'Фильтр салонный');
 
     // В new доступен резерв, недоступна комплектация.
     const atNew = await (await toggle(id)).text();

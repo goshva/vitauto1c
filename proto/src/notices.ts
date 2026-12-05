@@ -41,15 +41,23 @@ function rolesFor(status: string): { roles: string[]; node: string } {
  * `client` — соединение транзакции вызывающего: тогда уведомление попадает в ту же
  * транзакцию (не останется уведомления о переходе, которого не случилось), но пишется
  * через точку сохранения, чтобы сбой уведомления не отменил переход.
+ *
+ * `actorRole` — роль, совершившая действие: если у нового состояния в карте процессов
+ * нет адресата (состояние вне шагов карты, например резерв M3), уведомление всё равно
+ * уходит — адресатом становится деятель (ФТ v2 п.17: «уведомление создаётся АРМ при
+ * смене состояния»; молчаливый пропуск при пустой карте ронял бы пункт по всем
+ * переходам, у которых шага с ролями нет).
  */
 export async function notifyStatus(
   lineId: string,
   to: string,
   customerOrderId: string | null,
   client?: PoolClient,
+  actorRole?: string,
 ): Promise<void> {
   try {
-    const { roles, node } = rolesFor(to);
+    let { roles, node } = rolesFor(to);
+    if (roles.length === 0) roles = actorRole ? [actorRole] : [];
     if (roles.length === 0) return;
 
     const db = client ?? pool;

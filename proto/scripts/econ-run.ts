@@ -4,6 +4,7 @@ import { loadRefs } from './econ-refs.ts';
 import { ACTIONS } from './econ-actions.ts';
 import { nodeAction, type Obj } from './econ-nodes.ts';
 import type { MonthPlan, PartPlan } from '../src/domain/econ.ts';
+import { pool } from '../src/db.ts';
 
 // ПРОГОН МЕСЯЦА ПО УЗЛАМ ПРОЦЕССА.
 //
@@ -58,6 +59,37 @@ interface RunCtx {
 
 const ok = (status: number): boolean => status >= 200 && status < 300;
 
+/** Начальный остаток месяца: резерв (M3) сверяется со складом (D1), а план позиций
+ *  без остатка уронил бы шаг резерва 409 и месяц «действиями сотрудников» не
+ *  сошёлся бы. Свободного остатка `qty+2` хватает и на резерв, и на отгрузку
+ *  без дозаказа — месяц проверяет арифметику, а не дефицит. */
+async function seedMonthStock(plan: MonthPlan): Promise<void> {
+  const nomIds = new Map<string, string>();
+  for (const part of plan.parts) {
+    if (!part.article || nomIds.has(part.article)) continue;
+    const row = await pool.query<{ id: string }>(
+      `select id from nomenclature where article = $1 and deleted_at is null`, [part.article]);
+    if (row.rowCount === 0) continue;
+    nomIds.set(part.article, row.rows[0]!.id);
+  }
+  for (const [article, nomId] of nomIds) {
+    const qty = plan.parts.find((p) => p.article === article)!.qty + 2;
+    await pool.query(
+      `insert into stock_move (id, nomenclature_id, warehouse_id, cell_id, kind, quantity, comment)
+       values (gen_random_uuid(), $1, '44444444-4444-4444-4444-444444444401',
+               '88888888-8888-8888-8888-888888888802', 'receipt', $2, 'Начальный остаток месяца')
+       on conflict do nothing`,
+      [nomId, qty],
+    );
+  }
+}
+
+interface RunCtx {
+  client: ReturnType<typeof createClient>;
+  refs: Awaited<ReturnType<typeof loadRefs>>;
+  result: RunResult;
+}
+
 /** Пройти процесс по узлам: один шаг карты — одно действие роли. */
 async function walk(ctx: RunCtx, o: Obj): Promise<void> {
   const process = processById(o.process);
@@ -87,6 +119,7 @@ const isSale = (part: PartPlan): boolean => part.process !== 'car_repair_in';
 
 export async function runMonth(plan: MonthPlan): Promise<RunResult> {
   const refs = await loadRefs();
+  await seedMonthStock(plan);
   const ctx: RunCtx = {
     client: createClient(),
     refs,

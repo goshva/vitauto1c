@@ -3,6 +3,7 @@ import { createApi } from './api.ts';
 import { pool } from './db.ts';
 import { Problem, problemResponse } from './problem.ts';
 import { notifyStatus } from './notices.ts';
+import { roleOf } from './auth.ts';
 import { record } from './audit.ts';
 import { canMove, neighbours } from './domain/step-move.ts';
 
@@ -129,7 +130,7 @@ lineSteps.openapi(stepRoute, async (c) => {
         field: 'process_step', oldValue: String(line.process_step), newValue: String(target.n),
       }, client);
       await client.query(`update line_mark set marked = false where id = $1`, [line.id]);
-      await notifyStatus(line.id, target.status, null, client);
+      await notifyStatus(line.id, target.status, null, client, roleOf(c));
     }
 
     await client.query('commit');

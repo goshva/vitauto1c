@@ -34,10 +34,10 @@ describe('миграция применилась к vitauto_proto', () => {
     expect(r.rows.map((x) => x.table_name)).toEqual(['line', 'line_fact', 'line_mark']);
   });
 
-  test('line в БД — 45 столбца: 36 из карты §4.2 + 9 задокументированных', async () => {
+  test('line в БД — 46 столбцов: 36 из карты §4.2 + 10 задокументированных', async () => {
     const cols = await columnsOf('line');
-    expect(cols.length).toBe(45);
-    // Сверяем с картой, а не с числом: 36 столбцов из §4.2 плюс ДЕВЯТЬ
+    expect(cols.length).toBe(46);
+    // Сверяем с картой, а не с числом: 36 столбцов из §4.2 плюс ДЕСЯТЬ
     // задокументированных добавлений (реальная колонка БД `parent_line_id` — связь
     // «строка-родитель»/разузлование; в исходных 82 карты её нет, в Drizzle line.ts:51 есть,
     // в db/map.json L∪additions 9 (82 §D/round-1 schema.test) — реестр закрыт и канонизирован §8.1).
@@ -56,9 +56,13 @@ describe('миграция применилась к vitauto_proto', () => {
     //     шагов: «Новый» стоит на шагах 1, 2 и 3 почти каждого процесса. Без шага
     //     строка могла бы «перейти из нового в новый», перескочив шаг, — и учёт
     //     показал бы, что работа идёт, хотя её не делали.
+    //   author_id — автор строки (кто создал позицию, БТ п.20). Колонку пишет
+    //     приложение (reserve.ts — строка дозаказа; документы — своих авторов),
+    //     а миграции её не было: БД отставала от кода (42 поваленных теста,
+    //     коллизия «column author_id of relation line does not exist»).
     expect(cols).toEqual(
       [...byMark('L'), 'return_id', 'work_order_id', 'parent_line_id', 'executor_id', 'issued_by_id', 'coefficient',
-        'supplier_offer_id', 'process_id', 'process_step']
+        'supplier_offer_id', 'process_id', 'process_step', 'author_id']
         .sort(),
     );
   });

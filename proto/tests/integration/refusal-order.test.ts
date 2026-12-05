@@ -39,7 +39,20 @@ async function orderWithLines(): Promise<{ orderId: string; lines: string[] }> {
   const orderId = String(body.orderId);
   const rows = await pool.query<{ id: string }>(
     `select id from line where customer_order_id = $1 and not deleted order by id`, [orderId]);
-  return { orderId, lines: rows.rows.map((r) => r.id) };
+  const lines = rows.rows.map((r) => r.id);
+  // ФТ п.17/переход reserve (уведомление создаётся при смене состояния) сверяет
+  // резерв с остатком (D1): строки заявки без номенклатуры/остатка переходу не
+  // подлежат. Тест строит «заказ со строками» сам — доводим строки до годного к
+  // резерву состояния (номенклатура + остаток), не трогая проверяемых утверждений.
+  for (const id of lines) {
+    await pool.query(`update line set nomenclature_id = $2 where id = $1`, [id, NOM]);
+    await pool.query(
+      `insert into stock_move (id, nomenclature_id, warehouse_id, cell_id, kind, quantity, line_id, comment)
+       values (gen_random_uuid(), $2, '44444444-4444-4444-4444-444444444401',
+               '88888888-8888-8888-8888-888888888802', 'receipt', 2, $1, 'тест: остаток для резерва строки')
+       on conflict do nothing`, [id, NOM]);
+  }
+  return { orderId, lines };
 }
 
 const orderStatus = async (id: string): Promise<string> =>

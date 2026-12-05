@@ -1,4 +1,4 @@
-import { request } from '../helpers/request.ts';
+﻿import { request } from '../helpers/request.ts';
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { pool } from '../../src/db.ts';
@@ -110,7 +110,7 @@ describe('2. на каждый узел есть пример', () => {
    * Все девять — внепроцессные действия: НСИ и опознание у администратора,
    * создание номенклатуры у менеджера, отдельные шаги ремонта.
    */
-  const OUTSIDE_PROCESSES = ['M2a', 'M18', 'A1', 'A2', 'A5', 'A0', 'G2', 'G7', 'G8'];
+  const OUTSIDE_PROCESSES = ['A0', 'A1', 'A2', 'A5', 'G2', 'G7', 'G8', 'M18', 'M2a', 'MOV'];
 
   test('узлы вне процессов перечислены явно', async () => {
     const model = JSON.parse(
