@@ -54,8 +54,10 @@ const ADDITIONS: Record<string, string[]> = {
   // legacy это была «Наценка, %», и заказчик уточнил: это МНОЖИТЕЛЬ, а не процент.
   line: ['return_id', 'work_order_id', 'executor_id', 'issued_by_id', 'coefficient',
     'supplier_offer_id',
+    // `author_id` — кто создал строку (БТ п.20; миграция 0036_line_author_id; в исходных 82 нет).
+    'author_id',
     // `parent_line_id` — связь «строка-родитель» (дочерняя строка/разузлование);
-    // в исходных 82 карты её нет, в Drizzle-схеме `line` есть реально (line.ts:51).
+    // в исходных 82 карты её нет, в Drizzle-схеме `line` есть реально (line.ts).
     // Задокументирована здесь, иначе закрытый список «лишних» столбцов неполон.
     'parent_line_id',
     // ПРОЦЕСС И ШАГ СТРОКИ. Добавлены для движения по шагам процесса: состояния
@@ -82,9 +84,9 @@ describe('карта 82 столбцов', () => {
 });
 
 describe('line — столбцы по метке L плюс задокументированные добавления', () => {
-  test('36 из карты + 9 добавленных = 45', () => {
+  test('36 из карты + 9 задокументированных + author_id из миграции 0036 = 46', () => {
     expect(names(line).length).toBe(byMark('L').length + documented('line').length);
-    expect(names(line).length).toBe(45);
+    expect(names(line).length).toBe(46);
   });
 
   test('имена = метка L карты + ровно задокументированные добавления', () => {

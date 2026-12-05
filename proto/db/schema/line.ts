@@ -9,6 +9,8 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import { appUser } from './user.ts';
+
 // Ядро прототипа: `arm.line` (82 столбца) разрезан по карте prototype-spec.md §4.2.
 //   L (35) → line        — собственно строка
 //   F  (6) → line_fact   — данные заявки «как написал клиент»
@@ -43,6 +45,11 @@ export const line = pgTable(
     // у неё уже есть `service_type_id` (вид услуги) и `norm_hours` (нормо-часы)
     // из карты §4.2. Работа отличается от товара значениями этих полей, а не формой.
     workOrderId: uuid('work_order_id'),
+    // Кто создал строку (БТ п.20; колонка из миграции 0036_line_author_id, nullable,
+    // FK public.line.author_id -> public.app_user.id ON DELETE SET NULL; резерв.ts
+    // пишет author_id в строку дозаказа, документы — в свои таблицы). Объявлено в
+    // Drizzle-модели, чтобы строка контракта и ORM не расходились с фактическим DDL.
+    authorId: uuid('author_id').references(() => appUser.id, { onDelete: 'set null' }),
   /**
    * Строка-источник для строки дозаказа (ФТ v11): «недостающее количество система сама
    * выносит новой строкой заказа со статусом к дозаказу». Без этой ссылки связь с исходной

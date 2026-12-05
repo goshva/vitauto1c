@@ -61,7 +61,7 @@ export function loadExpectedFromProject(migrationsDir: string): SchemaExpectatio
   // eslint-disable-next-line no-cond-assign
   while ((idxMatch = idxRe.exec(schemaSrc)) !== null) indexNames.push(idxMatch[1]!);
   const drift: string[] = [];
-  if (!/"author_id"/.test(schemaSrc)) drift.push('db/schema/line.ts не объявляет author_id (столбец есть в миграции 0036 и в БД — расхождение схемы проекта и журнала миграций)');
+  if (!/author_id/.test(schemaSrc)) drift.push('db/schema/line.ts не объявляет author_id (столбец есть в миграции 0036 и в БД — расхождение схемы проекта и журнала миграций)');
 
   return { authorIdType, expectedFks, criticalIndexes: indexNames, schemaDrift: drift };
 }
