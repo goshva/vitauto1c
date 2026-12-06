@@ -64,4 +64,40 @@ describe('verify-schema: парсер каталога миграций (ON DELE
     // author_id тип из DDL 0036 остаётся источником ожидаемого типа (§2.2) — не из парсера
     expect(exp.authorIdType).toBe('uuid');
   });
+
+  // ── 49-51: TASK 10.17-E §2.6 (парсер каталога миграций; без БД — детерминированно) ───────
+  test('49. ложный ON DELETE внутри комментария (внутри среза оператора и после ";" ) не наследуется ограничению', () => {
+    const dir = copyMigrations(49);
+    appendSql(dir, [
+      '-- строка-комментарий с on delete cascade до оператора: вне среза, не подмешивается',
+      'alter table line add constraint "neg_fk_cmt" foreign key (author_id) references "app_user"(id); -- on delete cascade ПОСЛЕ ";" — вне среза',
+      'alter table line add constraint "neg_fk_block" foreign key (author_id) references "app_user"(id) /* on delete set default ВНУТРИ среза */;',
+    ].join('\n'));
+    const exp = loadExpectedFromProject(dir);
+    const cmt = exp.expectedFks.find((f) => f.constraint === 'neg_fk_cmt')!;
+    expect(cmt.onDelete).toBe('NO ACTION'); // правило РЕАЛЬНО отсутствует; комментарий не читается ни до, ни после ";" (§2.6)
+    const block = exp.expectedFks.find((f) => f.constraint === 'neg_fk_block')!;
+    expect(block.onDelete).toBe('NO ACTION'); // «on delete set default» в block-комментарии внутри среза вычищен (§2.6)
+    expect(exp.expectedFks.filter((f) => f.constraint.startsWith('neg_fk_')).length).toBe(2); // комментарии не плодят ложные кортежи
+  });
+
+  test('50. ON DELETE SET DEFAULT распознаётся из среза оператора (не сводится к NO ACTION/CASCADE/RESTRICT)', () => {
+    const dir = copyMigrations(50);
+    appendSql(dir, 'alter table line add constraint "neg_fk_def" foreign key (author_id) references "app_user"(id) on delete set default;\n');
+    const exp = loadExpectedFromProject(dir);
+    const def = exp.expectedFks.find((f) => f.constraint === 'neg_fk_def')!;
+    expect(def.onDelete).toBe('SET DEFAULT'); // §2.6: правило по умолчанию поддерживается и точно транспортируется
+  });
+
+  test('51. составной FK: порядок колонок локального конца сохранён как в DDL; отсутствие ON DELETE → NO ACTION', () => {
+    const dir = copyMigrations(51);
+    appendSql(dir, 'alter table line add constraint "neg_fk_ord" foreign key (id, author_id) references "app_user"(id, login) on delete restrict;\n');
+    const exp = loadExpectedFromProject(dir);
+    const ord = exp.expectedFks.find((f) => f.constraint === 'neg_fk_ord')!;
+    expect(ord.columns).toEqual(['id', 'author_id']); // порядок колонок кортежа как в DDL (§2.6), не «отсортированный набор»
+    expect(ord.refColumns).toEqual(['id', 'login']);
+    expect(ord.onDelete).toBe('RESTRICT');
+    const noRule = exp.expectedFks.find((f) => f.constraint === 'neg_fk_node');
+    expect(noRule?.onDelete ?? 'NO ACTION').toBe('NO ACTION'); // отсутствие правила удаления — NO ACTION, не наследуется от соседа
+  });
 });

@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Pool } from 'pg';
 import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
@@ -6,7 +6,15 @@ import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
 import { runMigrations, type MigrationRunResult } from '../../db/migrate.ts';
 import { runDbVerify, type DbVerifyResult } from '../../scripts/db-verify.ts';
 import { runReset } from '../../db/reset.ts';
-import { sha256Migration } from '../../db/migrate-lib.ts';
+
+// TASK 10.17-C §3 + 10.17-D §6 (сценарии 1-31). Scratch-утилиты вынесены в общий модуль (§2.4: переиспользование
+// вместо дублирования; правила изоляции — тесты/helpers/scratch.ts). Поведение тестов не менялось.
+import {
+  MAINTENANCE_URL, SKIP_NO_DB, RUN_ID, SCRATCH_PREFIX, REFUSED_PREFIX,
+  REAL_DIR, createdByThisRun, manualCleanup,
+  endPool, registeredDrop, claimScratchDb, createUnmarkedDb, dbExists,
+  copyCase, tamperJournal, tamperFile, hashOf, sql, lineStillPresent, setupCase,
+} from '../helpers/scratch.ts';
 
 // Negative tests of migration-contract integrity: 19 scenarios TASK 10.17-C §3 + 12 scenarios TASK 10.17-D §6 (20-31).
 // Scratch-DB isolation (TASK 10.17-D §3):
@@ -19,150 +27,9 @@ import { sha256Migration } from '../../db/migrate-lib.ts';
 //    prefixes (§3.4/§3.7-3.8: vitauto_proto / vitauto_app / postgres / template* always protected);
 //  • db:reset uses an EXACT allowlist on current_database() (never a URL substring): unknown / near-miss names refused (§1).
 
-const MAINTENANCE_URL = process.env.MAINTENANCE_DATABASE_URL ?? process.env.DATABASE_URL ?? '';
-const SKIP_NO_DB = !MAINTENANCE_URL;
-const RUN_ID = `${process.pid.toString(36)}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-const SCRATCH_PREFIX = 'vitauto_proto_round25c_mig_neg_';
-const REFUSED_PREFIX = 'vitauto_m25c_refused_'; // NOT in db:reset allowlist — "unknown DB" test (21)
-
-let scratchSeq = 0;
-const createdByThisRun: string[] = []; // provenance marker: created by this run (§3.3/3.6)
-const manualCleanup: string[] = []; // test artefacts created WITHOUT the marker (scenario 26) — prefix-guarded drop
-
-async function endPool(pool: Pool): Promise<void> {
-  try { await pool.end(); } catch { /* teardown of a pool with an unreachable DB must not kill the run */ }
-}
-
-/** Drop ONLY registered scratch DBs bearing the task prefix (guard against dropping foreign/production DBs). */
-async function registeredDrop(name: string): Promise<void> {
-  if (!createdByThisRun.includes(name)) return;
-  if (!name.startsWith(SCRATCH_PREFIX) && !name.startsWith(REFUSED_PREFIX)) return;
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
-  try { await mp.query(`drop database if exists ${name}`); } catch { /* cannot drop → artefact (§3.7) */ }
-  finally { try { await mp.end(); } catch { /* best-effort */ } }
-}
-
-function scratchName(): string { scratchSeq++; return `${SCRATCH_PREFIX}${RUN_ID}_${scratchSeq}`; }
-
-function isProtectedDb(name: string): boolean {
-  const lower = name.toLowerCase();
-  return lower === 'vitauto_proto' || lower === 'vitauto_app' || lower === 'postgres' || lower.startsWith('vitauto_app_') || lower.startsWith('template');
-}
-
-async function claimScratchDb(desired?: string): Promise<string> {
-  if (SKIP_NO_DB) throw new Error('SKIP: no connection config (MAINTENANCE_DATABASE_URL/DATABASE_URL) — scratch DBs are not created');
-  if (desired && isProtectedDb(desired)) throw new Error(`refuse: protected DB name ${desired} (§3.7-3.8)`);
-  if (desired && !desired.startsWith(SCRATCH_PREFIX) && !desired.startsWith(REFUSED_PREFIX)) throw new Error(`refuse: scratch name outside task prefixes: ${desired}`);
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
-  try {
-    if (desired) {
-      const ex = await mp.query<{ d: string }>('select datname as d from pg_database where datname = $1', [desired]);
-      if (ex.rows.length > 0 && !createdByThisRun.includes(desired)) {
-        // exists WITHOUT this run's marker → refuse to use and refuse to drop (§3.3/§3.6)
-        throw new Error(`refuse: DB ${desired} exists without this run's marker — neither used nor dropped (§3.3)`);
-      }
-      if (ex.rows.length === 0) { await mp.query(`create database ${desired}`); createdByThisRun.push(desired); }
-      return desired;
-    }
-    let attempts = 0;
-    let name = scratchName();
-    while (attempts < 8) {
-      const ex = await mp.query<{ d: string }>('select datname as d from pg_database where datname = $1', [name]);
-      if (ex.rows.length === 0) {
-        try { await mp.query(`create database ${name}`); createdByThisRun.push(name); return name; }
-        catch (e) {
-          const msg = (e as Error).message ?? '';
-          if (msg.includes('already exists')) { name = scratchName(); attempts++; continue; }
-          attempts++;
-          if (attempts >= 8) throw e;
-        }
-      } else { name = scratchName(); attempts++; }
-      await new Promise((r) => setTimeout(r, 200));
-    }
-    throw new Error('claimScratchDb: failed to create a free scratch DB in 8 attempts');
-  } finally { try { await mp.end(); } catch { /* best-effort */ } }
-}
-
-/** Create a DB WITHOUT this run's marker (scenario 26: same-named DB without a marker). */
-async function createUnmarkedDb(name: string): Promise<void> {
-  if (isProtectedDb(name)) throw new Error(`refuse: protected DB name ${name}`);
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
-  try {
-    const ex = await mp.query<{ d: string }>('select datname as d from pg_database where datname = $1', [name]);
-    if (ex.rows.length === 0) await mp.query(`create database ${name}`);
-  } finally { try { await mp.end(); } catch { /* best-effort */ } }
-}
-
-/** Does the DB exist? (provenance / preservation check, §3.3/§3.6). */
-async function dbExists(name: string): Promise<boolean> {
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
-  try {
-    const ex = await mp.query<{ d: string }>('select datname as d from pg_database where datname = $1', [name]);
-    return ex.rows.length > 0;
-  } finally { try { await mp.end(); } catch { /* best-effort */ } }
-}
-
-/** Clean target DB: drop + recreate schemas via single-statement ops (like db:reset, no seed). */
-async function cleanTarget(pool: Pool): Promise<void> {
-  await pool.query('drop schema if exists public cascade');
-  await pool.query('create schema public');
-  await pool.query('drop schema if exists drizzle cascade');
-}
-
-function copyDir(src: string, dst: string): void {
-  mkdirSync(dst, { recursive: true });
-  cpSync(src, dst, { recursive: true });
-}
-
-function copyCase(n: number): string {
-  const dir = join(NEG_DIR, String(n));
-  copyDir(REAL_DIR, dir);
-  return dir;
-}
-
-function tamperJournal(dir: string, fn: (entries: unknown[]) => unknown[]): void {
-  const p = join(dir, 'meta', '_journal.json');
-  const j = JSON.parse(readFileSync(p, 'utf8')) as { entries: unknown[] };
-  j.entries = fn(j.entries);
-  writeFileSync(p, JSON.stringify(j, null, 2) + '\n');
-}
-
-function tamperFile(dir: string, file: string, extraSql: string): void {
-  const p = join(dir, file);
-  writeFileSync(p, readFileSync(p, 'utf8') + extraSql);
-}
-
-function hashOf(dir: string, file: string): string {
-  return sha256Migration(readFileSync(join(dir, file), 'utf8'));
-}
-
-async function sql(pool: Pool, text: string, params: unknown[] = []): Promise<void> {
-  await pool.query(text, params);
-}
-
-interface NegCase { dir: string; pool: Pool; dbName: string }
-const REAL_DIR = join(import.meta.dir, '..', '..', 'db', 'migrations');
-const NEG_DIR = join(import.meta.dir, '..', '..', '.tmp', 'neg-migrations');
-
-async function setupCase(n: number, desiredDb?: string): Promise<NegCase> {
-  if (SKIP_NO_DB) throw new Error('SKIP: no connection config');
-  const dir = copyCase(n);
-  const dbName = desiredDb ?? await claimScratchDb();
-  const url = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${dbName}`;
-  const pool = new Pool({ connectionString: url, max: 2, connectionTimeoutMillis: 5_000 });
-  await cleanTarget(pool);
-  process.env.DATABASE_URL = url;
-  return { dir, pool, dbName };
-}
-
-async function lineStillPresent(pool: Pool): Promise<boolean> {
-  const r = await pool.query<{ r: string }>("select to_regclass('public.line') as r").catch(() => ({ rows: [{ r: null }] }));
-  return String(r.rows[0]?.r ?? '') === 'line';
-}
-
 describe('migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6', () => {
   beforeAll(async () => {
-    if (SKIP_NO_DB) console.warn('SKIP (ENVIRONMENT-BLOCKED): MAINTENANCE_DATABASE_URL/DATABASE_URL unset — scratch tests skipped');
+    if (SKIP_NO_DB) console.warn('SKIP (BLOCKED_ENV): MAINTENANCE_DATABASE_URL/DATABASE_URL unset — scratch tests skipped');
   });
   afterAll(async () => {
     for (const name of [...createdByThisRun]) await registeredDrop(name);
@@ -335,7 +202,7 @@ describe('migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6
 
   test('14. mandatory column line.author_id absent → verify exit 1 and repeated migrate does not mask (exit 1)', async () => {
     const { dir, pool } = await setupCase(14);
-    const ok = await runMigrations(pool, dir);
+    const ok = await runMigrations(pool, REAL_DIR);
     expect(ok.exitCode).toBe(0);
     await sql(pool, `alter table line drop column author_id`);
     const v = await runDbVerify(pool, dir);
@@ -435,8 +302,7 @@ describe('migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6
     await createUnmarkedDb(refusedName);
     manualCleanup.push(refusedName);
     const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
-    try { await mp.query('drop schema if exists public cascade'); await mp.query('create schema public'); }
-    finally { await endPool(mp); }
+    try { await mp.query('drop schema if exists public cascade'); await mp.query('create schema public'); } finally { await endPool(mp); }
     const runUrl = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${refusedName}`;
     const urlPool = new Pool({ connectionString: runUrl, max: 1, connectionTimeoutMillis: 5_000 });
     try {

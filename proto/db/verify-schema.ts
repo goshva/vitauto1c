@@ -13,6 +13,22 @@ import { Pool } from 'pg';
 // Drizzle-таблицы `line` — тот же файл, что генерирует схему), ожидаемые FK — из FK-строк
 // самих миграций (тот же источник, что применял ограничения). Расхождение источника
 // с фактическим состоянием = нарушение, а не «расхождение двух списков».
+//
+// §2.6 ОГРАНИЧЕНИЯ ПАРСЕРА (не универсальный SQL-парсер; только поддерживаемый формат миграций):
+//  • поддерживается форма одного оператора «ADD CONSTRAINT "имя" FOREIGN KEY (колонки) REFERENCES "таблица"(колонки)»
+//    (+ необязательное «ON DELETE <правило>» и «ON UPDATE …») в ПРЕДЕЛАХ ПЕРВОГО «;» после ADD CONSTRAINT —
+//    правило удаления читается из СРЕЗА ОПЕРАТОРА своего ограничения, а не из окна ±N символов (не захватывает
+//    ON DELETE соседнего ограничения — регрессия закрыта тестами 40/49-51);
+//  • из среза оператора вычищаются комментарии «-- …» (до конца строки) и «/* … */» (в т.ч. внутри среза),
+//    поэтому ложное «on delete …» внутри комментария не наследуется ограничению (сценарий 49);
+//  • поддерживаются правила NO ACTION | SET NULL | CASCADE | RESTRICT | SET DEFAULT (§2.6, сценарий 50);
+//    отсутствие ON DELETE → NO ACTION (не каскад/не значение соседа);
+//  • составной FK — единый кортеж: порядок колонок локального и ссылочного конца сохранён как в DDL,
+//    не разбивается на «независимые связи» и не сортируется (сценарий 51);
+//  • переносы строк внутри оператора не ломают срез (тесто 41);
+//  • НЕ поддерживается: произвольный SQL вне «ADD CONSTRAINT … ;», динамический DDL (EXECUTE/format()),
+//    FK на выражениях/функциональных индексах, несколько правил внутри одного комментария, SQL-диалекты не из
+//    миграций контура. Для чего-то вне этого формата — информация_schema (фактическая БД), а не парсер каталога.
 
 export interface SchemaExpectation {
   authorIdType: string | null; // из DDL 0036 («author_id uuid») — источник: миграция проекта
@@ -45,12 +61,14 @@ export function loadExpectedFromProject(migrationsDir: string): SchemaExpectatio
     while ((fkMatch = fkRe.exec(sql)) !== null) {
       const cols = fkMatch[2]!.split(',').map((c) => c.trim().replaceAll('"', ''));
       const refCols = fkMatch[4]!.split(',').map((c) => c.trim().replaceAll('"', ''));
-      // Правило удаления извлекается ИЗ СРЕЗА ОПЕРАТОРА этого ограничения (от позиции ADD CONSTRAINT до ";"),
-      // а не из окна ±400 символов: при нескольких FK в одном файле окно захватывало ON DELETE соседнего
-      // оператора (TASK 10.17-E §4/§5; регрессия закрыта тестом 40). Комментарии/переносы вне оператора не подмешиваются.
+      // Правило удаления извлекается ИЗ СРЕЗА ОПЕРАТОРА этого ограничения (от позиции ADD CONSTRAINT
+      // до ";"), а не из окна ±400 символов: при нескольких FK в одном файле окно захватывало ON DELETE
+      // соседнего оператора (TASK 10.17-E §4/§5; регрессия закрыта тестом 40). Перед поиском правила
+      // из среза вычищаются комментарии ("-- ..." до конца строки и "/* ... */"), иначе ложное
+      // «on delete cascade» внутри комментария наследуется ограничению (§2.6, сценарий 49).
       const stmtEnd = sql.indexOf(';', fkMatch.index!);
-      const stmt = sql.slice(fkMatch.index!, stmtEnd < 0 ? sql.length : stmtEnd);
-      const onDeleteRe = /ON DELETE\s+(SET NULL|CASCADE|RESTRICT|NO ACTION)/i.exec(stmt);
+      const stmt = sql.slice(fkMatch.index!, stmtEnd < 0 ? sql.length : stmtEnd).replace(/(--[^\n]*|(?:\s|^)\/\*[\s\S]*?\*\/)/g, ' ');
+      const onDeleteRe = /ON DELETE\s+(SET NULL|CASCADE|RESTRICT|NO ACTION|SET DEFAULT)/i.exec(stmt);
       expectedFks.push({
         constraint: fkMatch[1]!, columns: cols, refTable: fkMatch[3]!, refColumns: refCols,
         onDelete: onDeleteRe?.[1]?.toUpperCase() ?? 'NO ACTION',

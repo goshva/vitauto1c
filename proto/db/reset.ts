@@ -4,19 +4,28 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 
+import { assertSchemasEmpty, classifyJournalError } from './reset-preflight.ts';
 import { readInventory } from './migrate-lib.ts';
 import { queryJournal, verifyJournalAgainstFiles } from './migrate-journal.ts';
 import { verifySchema } from './verify-schema.ts';
 
-// Сброс базы прототипа: снести схему → накатить миграции → справочники. Fail-fast, ничего разрушительного до конца проверок:
-// 0) DATABASE_URL; 1) ТОЧНАЯ идентичность цели — current_database() в allowlist (vitauto_proto | scratch-префиксы задачи; НЕ подстрока URL;
-//    near-miss/vitauto_app → exit 1 ДО DROP) + current_user == пользователь URL; 2) инвентарь файлов↔журнал (расхождение → exit 1 БЕЗ сноса);
-// 3) журнал БД ДО сноса: 42P01/«does not exist» = чистая БД (сброс разрешён §1.5, журнал создаст накатка); существующий журнал → ПОЛНАЯ СВЕРКА
-//    С ФАЙЛАМИ ДО DROP (P0 10.17-E §1: verifyJournalAgainstFiles — количество/хэши/порядок/дубли/лишние/sha256-паритет + инвентарь idx/when/уникальность/
-//    tag↔файл/idx↔префикс/порядок без сортировки журнала) → любое расхождение exit 1 ДО сноса/схемы/накатки/сида (fail-closed); недоступная (3D000/ECONNREFUSED/таймаут/права)
-//    или неизвестная ошибка → exit 1 ДО сноса; 4) снос схем (отдельный пул, finally); 5) накатка штатным Drizzle migrate (единственный SQL) — ошибка exit 1 БЕЗ сида;
-// 6) ПОЛНАЯ пост-сверка журнала ДО сида (инвентарь+журнал+хэши/порядок/дубли/лишние+схема) → exit 1 БЕЗ сида; 7) справочники только после полностью успешной проверки;
-// 8) все пулы finally; без process.exit в раннере (только CLI-обёртка после pool.end).
+// Сброс базы прототипа: снести схему → накатить миграции → справочники. Fail-fast, ничего
+// разрушительного до конца проверок:
+// 0) DATABASE_URL; 1) ТОЧНАЯ идентичность цели — current_database() в allowlist (vitauto_proto |
+//    scratch-префиксы задачи; НЕ подстрока URL; near-miss/vitauto_app → exit 1 ДО DROP) +
+//    current_user == пользователь URL; 2) инвентарь файлов↔журнал (расхождение → exit 1 БЕЗ сноса);
+// 3) журнал БД ДО сноса: ТОЛЬКО точный SQLSTATE 42P01 = журнал отсутствует; но «нет журнала» НЕ
+//    доказательство чистой БД (§2.1): assertSchemasEmpty — объекты в public/drizzle найдены → exit 1
+//    ДО DROP (данные сохранены); существующий журнал → ПОЛНАЯ СВЕРКА С ФАЙЛАМИ ДО DROP
+//    (verifyJournalAgainstFiles: количество/хэши/порядок/дубли/лишние + инвентарь idx/when/уникальность/
+//    tag↔файл/idx↔префикс/порядок без сортировки журнала) → любое расхождение exit 1 ДО сноса/схемы/
+//    накатки/сида (fail-closed); недоступная (3D000/ECONNREFUSED/таймаут/права) или неизвестная ошибка
+//    → exit 1 ДО сноса (fail-closed, текст «does not exist» НЕ классифицирует fresh); 4) снос схем
+//    (отдельный пул, наконец); 5) накатка штатным Drizzle migrate (единственный SQL) — ошибка exit 1
+//    БЕЗ сида; 6) ПОЛНАЯ пост-сверка журнала ДО сида (инвентарь+журнал+хэши/порядок/дубли/лишние+схема)
+//    → exit 1 БЕЗ сида; 7) справочники только после полностью успешной проверки; 8) каждый созданный
+//    пул (probe/main/dropper) закрывается ровно один раз (makePool из тестов считает create/end),
+//    в finally, без process.exit в раннере (только CLI-обёртка после pool.end).
 
 const ALLOWED_SCRATCH_PREFIXES = ['vitauto_proto_round', 'vitauto_mig25c_', 'vitauto_proto_round25c_mig_'];
 
@@ -27,6 +36,8 @@ export interface ResetOpts {
   journalVerifyDir?: string;
   /** SQL сида (для тестов ошибки сида; по умолчанию db/seed/templates/refs.sql). */
   seedSql?: string;
+  /** Внутренний хук тестов: фабрика пулов (label: probe|main|dropper). CLI не использует — контракт неизменён. */
+  makePool?: (url: string, label: string) => Pool;
 }
 
 function parseUrlUser(dbUrl: string): string {
@@ -43,6 +54,11 @@ function rejectUnknownDb(name: string, user: string, expectedUser: string, detai
   return why;
 }
 
+/** Пул по умолчанию; тестовая фабрика (makePool) считает каждое создание/закрытие для §2.3. */
+function newPool(opts: ResetOpts, url: string, label: string, max: number): Pool {
+  return opts.makePool ? opts.makePool(url, label) : new Pool({ connectionString: url, max, connectionTimeoutMillis: 5_000 });
+}
+
 /** Сброс с полным preflight (включая сверку существующего журнала БД с файлами ДО DROP) + пост-сверкой до сида. */
 export async function runReset(opts: ResetOpts): Promise<number> {
   const { dbUrl, migrationsDir, journalVerifyDir = migrationsDir, seedSql } = opts;
@@ -51,10 +67,9 @@ export async function runReset(opts: ResetOpts): Promise<number> {
     return 1;
   }
   const expectedUser = parseUrlUser(dbUrl);
-  const dir = migrationsDir;
 
-  // 0-1. ТОЧНАЯ идентичность целевой БД.
-  const probe = new Pool({ connectionString: dbUrl, max: 1, connectionTimeoutMillis: 5_000 });
+  // 0-1. ТОЧНАЯ идентичность целевой БД (probe-пул закрыт в finally).
+  const probe = newPool(opts, dbUrl, 'probe', 1);
   let targetName = '';
   let targetUser = '';
   try {
@@ -77,41 +92,35 @@ export async function runReset(opts: ResetOpts): Promise<number> {
     }
     console.log(`db:reset: цель подтверждена — current_database=${targetName} current_user=${targetUser}`);
   } finally {
-    try { await probe.end(); } catch { /* best-effort */ }
+    try { await probe.end(); } catch { /* best-effort: ровно один end */ }
   }
 
-  // 2. Инвентарь ДО сноса (расхождение → exit 1, dropper не вызывается).
-  const inv = readInventory(dir);
+  // 2. Инвентарь ДО сноса (расхождение → exit 1, dropper не создаётся).
+  const inv = readInventory(migrationsDir);
   for (const p of inv.problems) console.error(`миграционный инвентарь: ${p}`);
   if (inv.problems.length > 0) return 1;
 
-  // 3. Журнал БД ДО сноса и классификация состояний (§1.5-1.7 + P0 §1 TASK 10.17-E).
-  const pool = new Pool({ connectionString: dbUrl, max: 4, connectionTimeoutMillis: 5_000 });
+  // 3. Журнал БД ДО сноса (основной пул; закрытие в finally в конце).
+  const pool = newPool(opts, dbUrl, 'main', 4);
   try {
     const before = await queryJournal(pool);
     if (before.error) {
-      const message = before.error;
-      const code = before.code ?? '';
-      const freshDb = code === '42P01' || (message.includes('__drizzle_migrations') && message.includes('does not exist'));
-      const isUnavailable =
-        (code === '3D000' && !freshDb) || message.includes('ECONNREFUSED') || message.includes('ETIMEDOUT') ||
-        message.includes('authentication failed') || message.includes('no pg_hba.conf') || message.includes('permission denied');
-      if (!freshDb && isUnavailable) {
-        console.error(`db:reset: отказ до сноса — журнал БД нечитаем (не «чистая БД»): ${message}${code ? ` [${code}]` : ''}`);
-        return 1; // fail-closed: недоступная — stop до разрушительных операций
+      const state = classifyJournalError(before.code, before.error);
+      if (state === 'fresh-db') {
+        // §2.1: отсутствие журнала — НЕ доказательство чистой БД. Схемы сноса обязаны быть пустыми.
+        const emptiness = await assertSchemasEmpty(pool);
+        if (!emptiness.empty) {
+          console.error(`db:reset: отказ до сноса — ${emptiness.detail}`);
+          return 1; // БД с объектами без журнала: данные сохраняются, DROP не выполняется
+        }
+        console.log(`db:reset: чистая БД без журнала (${targetName}; схем public/drizzle пусто) — reset разрешён, таблицу журнала создаст накатка`);
+      } else {
+        console.error(`db:reset: отказ до сноса — журнал БД нечитаем/ошибка неизвестного класса (fail-closed): ${before.error}${before.code ? ` [${before.code}]` : ''}`);
+        return 1; // недоступная/неизвестная — stop до разрушительных операций
       }
-      if (!freshDb) {
-        console.error(`db:reset: отказ до сноса — неизвестная ошибка чтения журнала: ${message}${code ? ` [${code}]` : ''}`);
-        return 1; // fail-closed: неизвестное — тоже отказ (§1.7)
-      }
-      console.log(`db:reset: чистая БД без журнала (${targetName}) — reset разрешён, таблицу журнала создаст накатка`);
     } else {
       console.log(`db:reset: журнал БД до сноса: ${before.rows.length} строк`);
       // 3б. P0 TASK 10.17-E §1: существующий журнал БД сверяется с файловым инвентарём ДО DROP.
-      //    Успешное чтение журнала — НЕ основание продолжать: содержимое журнала обязано совпасть с файлами
-      //    (количество, хэши/порядок, дубли/лишние — verifyJournalAgainstFiles; инвентарь — idx/when-последовательность,
-      //    уникальность tag/idx, tag↔файл, idx↔префикс, порядок журнала=порядок файлов — без сортировки журнала).
-      //    Любое расхождение → exit 1 ДО сноса/схемы/накатки/сида (пул закрывает finally — никаких DROP нет).
       const journalInv = readInventory(journalVerifyDir);
       for (const p of journalInv.problems) console.error(`db:reset: журнал-файлы до сноса (инвентарь каталога): ${p}`);
       if (journalInv.problems.length > 0) return 1; // инвентарь расходит → до DROP (P0)
@@ -125,21 +134,21 @@ export async function runReset(opts: ResetOpts): Promise<number> {
       console.log(`db:reset: журнал БД до сноса совпадает с файлами: ${before.rows.length} строк, хэши/порядок/дубли/лишние — ok (${preDropCount} записей в каталоге)`);
     }
 
-    // 4. Снос: отдельный пул, который сразу закрывается (OID-схема у общего пула устаревает).
-    const dropper = new Pool({ connectionString: dbUrl, max: 1, connectionTimeoutMillis: 5_000 });
+    // 4. Снос: отдельный пул (закрыт в своём finally), создаётся ТОЛЬКО после полного preflight.
+    const dropper = newPool(opts, dbUrl, 'dropper', 1);
     try {
       await dropper.query('drop schema if exists public cascade');
       await dropper.query('create schema public');
       await dropper.query('drop schema if exists drizzle cascade');
       console.log('db:reset: схемы public и drizzle пересозданы');
     } finally {
-      try { await dropper.end(); } catch { /* best-effort */ }
+      try { await dropper.end(); } catch { /* best-effort: ровно один end */ }
     }
 
     // 5. Накатка — единственный механизм SQL (штатный Drizzle). Ошибка → exit 1 БЕЗ сида.
     const db = drizzle(pool);
     try {
-      await migrate(db, { migrationsFolder: dir });
+      await migrate(db, { migrationsFolder: migrationsDir });
     } catch (e) {
       console.error(`db:reset: миграция не применена: ${(e as Error).message}`);
       return 1; // сид не льётся (§2 «не запускать seed при ошибке миграций»)
@@ -159,7 +168,7 @@ export async function runReset(opts: ResetOpts): Promise<number> {
     console.log(`db:reset: пост-сверка журнала: ${after.rows.length} строк, хэши/порядок/дубли/лишние — ${problems.length === 0 ? 'ok' : 'РАСХОЖДЕНИЕ'}`);
     if (problems.length > 0) return 1; // расхождение после миграции → сид не льётся (§2)
     const schemaProblems: string[] = [];
-    const { lineColumns } = await verifySchema(pool, schemaProblems, dir);
+    const { lineColumns } = await verifySchema(pool, schemaProblems, journalVerifyDir);
     for (const p of schemaProblems) console.error(`схема: ${p}`);
     console.log(`db:reset: line: ${lineColumns.length} столбцов, author_id=${lineColumns.includes('author_id')}`);
     if (schemaProblems.length > 0) return 1; // схема не сошлась → сид не льётся (§2)
@@ -173,7 +182,7 @@ export async function runReset(opts: ResetOpts): Promise<number> {
     console.error(`db:reset: сбой до завершения проверок — сид не выполнялся: ${(e as Error).message}`);
     return 1;
   } finally {
-    try { await pool.end(); } catch { /* best-effort: пул закрыт во ВСЕХ сценариях (§1 жизненный цикл) */ }
+    try { await pool.end(); } catch { /* best-effort: пул main закрыт во ВСЕХ сценариях, ровно один раз (§2.3) */ }
   }
 }
 

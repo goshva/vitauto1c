@@ -38,13 +38,19 @@ export interface MigrationRunResult {
   problems: string[];
 }
 
-/** Классификация ошибки чтения журнала (§2.1): чистая БД (таблицы нет — Drizzle создаст накаткой)
- *  vs авария (подключение/права/повреждение/неизвестная) — дальше не идти. Fail closed: неизвестное = unavailable. */
+/** Классификация ошибки чтения журнала (§2.1, TASK 10.17-E §2.1): чистая БД (таблицы нет) —
+ *  ТОЛЬКО точный SQLSTATE 42P01 (undefined_table). Текст «does not exist» НЕ классифицирует fresh —
+ *  неизвестный код/недоступность/права/повреждение → unavailable (fail-closed: накатка не продолжается). */
 function classifyJournalError(code?: string, message?: string): 'fresh-db' | 'unavailable' {
   const msg = message ?? '';
-  if (code === '42P01' || msg.includes('__drizzle_migrations') && msg.includes('does not exist')) return 'fresh-db';
-  if (code === '3D000' || msg.includes('does not exist') && !msg.includes('__drizzle_migrations')) return 'unavailable';
-  if (msg.includes('ECONNREFUSED') || msg.includes('ETIMEDOUT') || msg.includes('authentication failed') || msg.includes('no pg_hba.conf') || msg.includes('permission denied') || msg.includes('password authentication')) return 'unavailable';
+  if (code === '42P01') return 'fresh-db';
+  if (
+    code === '3D000' || msg.includes('ECONNREFUSED') || msg.includes('ETIMEDOUT') ||
+    msg.includes('authentication failed') || msg.includes('no pg_hba.conf') || msg.includes('permission denied') ||
+    msg.includes('password authentication') || msg.includes('does not exist')
+  ) {
+    return 'unavailable';
+  }
   return 'unavailable';
 }
 
