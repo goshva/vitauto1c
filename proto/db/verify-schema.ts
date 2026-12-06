@@ -45,7 +45,12 @@ export function loadExpectedFromProject(migrationsDir: string): SchemaExpectatio
     while ((fkMatch = fkRe.exec(sql)) !== null) {
       const cols = fkMatch[2]!.split(',').map((c) => c.trim().replaceAll('"', ''));
       const refCols = fkMatch[4]!.split(',').map((c) => c.trim().replaceAll('"', ''));
-      const onDeleteRe = /ON DELETE\s+(SET NULL|CASCADE|RESTRICT|NO ACTION)/i.exec(sql.slice(Math.max(0, fkMatch.index! - 400), fkMatch.index! + 400));
+      // Правило удаления извлекается ИЗ СРЕЗА ОПЕРАТОРА этого ограничения (от позиции ADD CONSTRAINT до ";"),
+      // а не из окна ±400 символов: при нескольких FK в одном файле окно захватывало ON DELETE соседнего
+      // оператора (TASK 10.17-E §4/§5; регрессия закрыта тестом 40). Комментарии/переносы вне оператора не подмешиваются.
+      const stmtEnd = sql.indexOf(';', fkMatch.index!);
+      const stmt = sql.slice(fkMatch.index!, stmtEnd < 0 ? sql.length : stmtEnd);
+      const onDeleteRe = /ON DELETE\s+(SET NULL|CASCADE|RESTRICT|NO ACTION)/i.exec(stmt);
       expectedFks.push({
         constraint: fkMatch[1]!, columns: cols, refTable: fkMatch[3]!, refColumns: refCols,
         onDelete: onDeleteRe?.[1]?.toUpperCase() ?? 'NO ACTION',
