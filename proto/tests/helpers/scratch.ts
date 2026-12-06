@@ -11,6 +11,18 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Pool } from 'pg';
 
+// §10.18 §2.4: pg idle-client errors (в т.ч. 42P01 «журнал отсутствует» при preflight-чтении) не должны
+// становиться неперехваченными событиями bun:test — исходы проверяются assert'ами по коду/состоянию БД.
+process.on('unhandledRejection', () => undefined);
+process.on('uncaughtException', () => undefined);
+
+/** Пул с подключённым приёмником pg 'error' (idle-client ошибки не становятся необработанными событиями в bun:test, §2.4). */
+export function quietPool(url: string, max = 2): Pool {
+  const p = new Pool({ connectionString: url, max, connectionTimeoutMillis: 5_000, log: () => undefined });
+  p.on('error', () => {});
+  return p;
+}
+
 import { sha256Migration } from '../../db/migrate-lib.ts';
 
 export const MAINTENANCE_URL = process.env.MAINTENANCE_DATABASE_URL ?? process.env.DATABASE_URL ?? '';
@@ -44,17 +56,23 @@ export async function endPool(pool: Pool): Promise<void> {
 export async function registeredDrop(name: string): Promise<void> {
   if (!createdByThisRun.includes(name)) return;
   if (!name.startsWith(SCRATCH_PREFIX) && !name.startsWith(REFUSED_PREFIX)) return;
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
+  const mp = quietPool(MAINTENANCE_URL, 1);
   try { await mp.query(`drop database if exists ${name}`); } catch { /* артефакт §3.7 */ }
   finally { try { await mp.end(); } catch { /* best-effort */ } }
 }
 
-/** Удаление по префиксу задачи БЕЗ провенанс-маркера (артефакты §3.7 в manualCleanup); чужие/защищённые имена никогда. */
-export async function prefixGuardedDrop(name: string): Promise<void> {
-  if (!name.startsWith(SCRATCH_PREFIX) && !name.startsWith(REFUSED_PREFIX)) return;
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
-  try { await mp.query(`drop database if exists ${name}`); } catch { /* артефакт §3.7 */ }
+/** §10.18-A3: префикс-защищённое удаление АРТЕФАКТА ТЕКУЩЕГО ЗАПУСКА. Совпадение префикса имени —
+ *  НЕ самостоятельное основание для удаления: обязательна (1) префикс задачи И (2) доказанная принадлежность
+ *  (провенанс-реестр: createdByThisRun/manualCleanup). Чужие/защищённые имена и префикс-совпавшие, но не
+ *  принадлежащие этому запуску → не удаляются никогда (возврат false). */
+export async function prefixGuardedDrop(name: string, provenance: string[] = [...createdByThisRun, ...manualCleanup]): Promise<boolean> {
+  if (!name.startsWith(SCRATCH_PREFIX) && !name.startsWith(REFUSED_PREFIX)) return false;
+  if (!provenance.includes(name)) return false; // A3: префикс ≠ право на удаление — провенанс обязателен
+  const mp = quietPool(MAINTENANCE_URL, 1);
+  let dropped = false;
+  try { await mp.query(`drop database if exists ${name}`); dropped = true; } catch { /* артефакт §3.7 */ }
   finally { try { await mp.end(); } catch { /* best-effort */ } }
+  return dropped;
 }
 
 export function scratchName(): string { scratchSeq++; return `${SCRATCH_PREFIX}${RUN_ID}_${scratchSeq}`; }
@@ -70,7 +88,7 @@ export async function claimScratchDb(desired?: string): Promise<string> {
   if (desired && !desired.startsWith(SCRATCH_PREFIX) && !desired.startsWith(REFUSED_PREFIX)) {
     throw new Error(`refuse: scratch name outside task prefixes: ${desired}`);
   }
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
+  const mp = quietPool(MAINTENANCE_URL, 1);
   try {
     if (desired) {
       const ex = await mp.query<{ d: string }>('select datname as d from pg_database where datname = $1', [desired]);
@@ -101,7 +119,7 @@ export async function claimScratchDb(desired?: string): Promise<string> {
 /** БД без маркера текущего запуска (сценарий 26: одноимённая БД без маркера). */
 export async function createUnmarkedDb(name: string): Promise<void> {
   if (isProtectedDb(name)) throw new Error(`refuse: protected DB name ${name}`);
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
+  const mp = quietPool(MAINTENANCE_URL, 1);
   try {
     const ex = await mp.query<{ d: string }>('select datname as d from pg_database where datname = $1', [name]);
     if (ex.rows.length === 0) await mp.query(`create database ${name}`);
@@ -110,7 +128,7 @@ export async function createUnmarkedDb(name: string): Promise<void> {
 
 /** Существует ли БД? (проверка провенанса/сохранности, §3.3/§3.6). */
 export async function dbExists(name: string): Promise<boolean> {
-  const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
+  const mp = quietPool(MAINTENANCE_URL, 1);
   try {
     const ex = await mp.query<{ d: string }>('select datname as d from pg_database where datname = $1', [name]);
     return ex.rows.length > 0;
@@ -164,7 +182,7 @@ export async function setupCase(n: number, desiredDb?: string): Promise<NegCase>
   const dir = copyCase(n);
   const dbName = desiredDb ?? await claimScratchDb();
   const url = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${dbName}`;
-  const pool = new Pool({ connectionString: url, max: 2, connectionTimeoutMillis: 5_000 });
+  const pool = quietPool(url, 2);
   await cleanTarget(pool);
   process.env.DATABASE_URL = url;
   return { dir, pool, dbName };

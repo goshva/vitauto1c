@@ -9,23 +9,18 @@ import { readInventory } from './migrate-lib.ts';
 import { queryJournal, verifyJournalAgainstFiles } from './migrate-journal.ts';
 import { verifySchema } from './verify-schema.ts';
 
-// Сброс базы прототипа: снести схему → накатить миграции → справочники. Fail-fast, ничего
-// разрушительного до конца проверок:
-// 0) DATABASE_URL; 1) ТОЧНАЯ идентичность цели — current_database() в allowlist (vitauto_proto |
-//    scratch-префиксы задачи; НЕ подстрока URL; near-miss/vitauto_app → exit 1 ДО DROP) +
-//    current_user == пользователь URL; 2) инвентарь файлов↔журнал (расхождение → exit 1 БЕЗ сноса);
-// 3) журнал БД ДО сноса: ТОЛЬКО точный SQLSTATE 42P01 = журнал отсутствует; но «нет журнала» НЕ
-//    доказательство чистой БД (§2.1): assertSchemasEmpty — объекты в public/drizzle найдены → exit 1
-//    ДО DROP (данные сохранены); существующий журнал → ПОЛНАЯ СВЕРКА С ФАЙЛАМИ ДО DROP
-//    (verifyJournalAgainstFiles: количество/хэши/порядок/дубли/лишние + инвентарь idx/when/уникальность/
-//    tag↔файл/idx↔префикс/порядок без сортировки журнала) → любое расхождение exit 1 ДО сноса/схемы/
-//    накатки/сида (fail-closed); недоступная (3D000/ECONNREFUSED/таймаут/права) или неизвестная ошибка
-//    → exit 1 ДО сноса (fail-closed, текст «does not exist» НЕ классифицирует fresh); 4) снос схем
-//    (отдельный пул, наконец); 5) накатка штатным Drizzle migrate (единственный SQL) — ошибка exit 1
-//    БЕЗ сида; 6) ПОЛНАЯ пост-сверка журнала ДО сида (инвентарь+журнал+хэши/порядок/дубли/лишние+схема)
-//    → exit 1 БЕЗ сида; 7) справочники только после полностью успешной проверки; 8) каждый созданный
-//    пул (probe/main/dropper) закрывается ровно один раз (makePool из тестов считает create/end),
-//    в finally, без process.exit в раннере (только CLI-обёртка после pool.end).
+// db:reset: fail-fast до конца проверок. 0) DATABASE_URL; 1) точная цель current_database() в allowlist
+// (vitauto_proto|scratch-префиксы; НЕ подстрока URL; near-miss/vitauto_app → exit 1 ДО DROP) + current_user==URL;
+// 2) инвентарь файлов↔журнал (расхождение → exit 1 БЕЗ сноса); 3) журнал ДО сноса: ТОЛЬКО точный 42P01 свежей
+// БД — но «без журнала» НЕ доказательство пустоты (§2.1/§10.18-A1: assertSchemasEmpty по pg_class/pg_proc/pg_type/
+// pg_depend+перекрёстные зависимости → непусто → exit 1 ДО DROP, данные сохранены); существующий журнал → полная
+// сверка с файлами ДО DROP (verifyJournalAgainstFiles: количество/хэши/порядок/дубли/лишние + инвентарь idx/when/
+// уникальность/tag↔файл/idx↔префикс/без сортировки журнала) → расхождение exit 1 до сноса/схемы/наката/сида
+// (fail-closed); недоступно/неизвестно → exit 1 ДО сноса (текст «does not exist» НЕ классифицирует fresh);
+// 4) снос схем отдельным пулом (после preflight, finally); 5) накатка штатным Drizzle migrate — ошибка exit 1
+// БЕЗ сида; 6) полная пост-сверка журнала ДО сида (инвентарь+журнал+хэши/порядок/дубли/лишние+схема) → exit 1
+// БЕЗ сида; 7) справочники только после успешной проверки; 8) каждый созданный пул (probe/main/dropper) закрыт
+// ровно один раз (makePool из тестов считает create/end), finally, без process.exit в раннере (CLI-обёртка).
 
 const ALLOWED_SCRATCH_PREFIXES = ['vitauto_proto_round', 'vitauto_mig25c_', 'vitauto_proto_round25c_mig_'];
 
@@ -56,7 +51,9 @@ function rejectUnknownDb(name: string, user: string, expectedUser: string, detai
 
 /** Пул по умолчанию; тестовая фабрика (makePool) считает каждое создание/закрытие для §2.3. */
 function newPool(opts: ResetOpts, url: string, label: string, max: number): Pool {
-  return opts.makePool ? opts.makePool(url, label) : new Pool({ connectionString: url, max, connectionTimeoutMillis: 5_000 });
+  const p = opts.makePool ? opts.makePool(url, label) : new Pool({ connectionString: url, max, connectionTimeoutMillis: 5_000, log: () => undefined });
+  p.on('error', () => {}); // idle-client ошибки pg не роняют прогон и не печатаются (§2.3/§2.4)
+  return p;
 }
 
 /** Сброс с полным preflight (включая сверку существующего журнала БД с файлами ДО DROP) + пост-сверкой до сида. */

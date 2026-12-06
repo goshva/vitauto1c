@@ -1,10 +1,11 @@
-// Снимки фактического состояния БД для негативных сценариев reset-preflight (TASK 10.17-E §2.2/§3).
+﻿// Снимки фактического состояния БД для негативных сценариев reset-preflight (TASK 10.17-E §2.2/§3).
 // ВАЖНО: чтение состояния НЕ маскирует ошибки (§2.2): при невозможности прочитать состояние
 // helper БРОСАЕТ исключение → тест FAIL, а не «ожидаемое значение 0/null». Никаких
 // `.catch(() => ({rows:[{c:'0'}]}))` в проверках сохранности. Контроль: контрольная таблица
 // + контрольная запись + снимок журнала до + снимок журнала после + сохранность схемы (public.line).
 
 import { Pool } from 'pg';
+import { quietPool } from './scratch.ts';
 
 /** Контрольная таблица (своя для сценария, префикс задачи) + контрольная запись: сохранность данных. id — text (значение `ctrl-<n>`, не uuid: сценарий 42/43/44 проверяет сохранность ЗАПИСИ, а не формат ключа). */
 export const CONTROL_TABLE_SQL = `create table if not exists _ctrl_reset (id text primary key, label text not null, touched_at timestamptz not null default now())`;
@@ -65,7 +66,7 @@ export function poolTraceFactory(traces: TraceLine[]): (url: string, label: stri
   return (url: string, label: string) => {
     const t: TraceLine = { label, endCalls: 0 };
     traces.push(t);
-    const inner = new Pool({ connectionString: url, max: label === 'main' ? 4 : 1, connectionTimeoutMillis: 5_000 });
+    const inner = quietPool(url, label === 'main' ? 4 : 1);
     return new Proxy(inner, {
       get(_target, prop) {
         if (prop === 'end') {
@@ -83,7 +84,7 @@ export function poolTraceFactory(traces: TraceLine[]): (url: string, label: stri
 
 /** Незавершённые подключения к scratch-БД после runReset: 0 незавершённых подключений (§2.3). */
 export async function activeBackends(maintenanceUrl: string, dbName: string): Promise<number> {
-  const mp = new Pool({ connectionString: maintenanceUrl, max: 1, connectionTimeoutMillis: 5_000 });
+  const mp = quietPool(maintenanceUrl, 1);
   try {
     const r = await mp.query<{ c: string }>(
       `select count(*)::text as c from pg_stat_activity where datname = $1 and pid <> pg_backend_pid() and backend_type = 'client backend'`,

@@ -12,7 +12,7 @@ import { runReset } from '../../db/reset.ts';
 import {
   MAINTENANCE_URL, SKIP_NO_DB, RUN_ID, SCRATCH_PREFIX, REFUSED_PREFIX,
   REAL_DIR, createdByThisRun, manualCleanup,
-  endPool, registeredDrop, claimScratchDb, createUnmarkedDb, dbExists,
+  endPool, registeredDrop, quietPool, claimScratchDb, createUnmarkedDb, dbExists,
   copyCase, tamperJournal, tamperFile, hashOf, sql, lineStillPresent, setupCase,
 } from '../helpers/scratch.ts';
 
@@ -301,10 +301,10 @@ describe('migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6
     const refusedName = `${REFUSED_PREFIX}${RUN_ID}_t21`;
     await createUnmarkedDb(refusedName);
     manualCleanup.push(refusedName);
-    const mp = new Pool({ connectionString: MAINTENANCE_URL, max: 1, connectionTimeoutMillis: 5_000 });
+    const mp = quietPool(MAINTENANCE_URL, 1);
     try { await mp.query('drop schema if exists public cascade'); await mp.query('create schema public'); } finally { await endPool(mp); }
     const runUrl = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${refusedName}`;
-    const urlPool = new Pool({ connectionString: runUrl, max: 1, connectionTimeoutMillis: 5_000 });
+    const urlPool = quietPool(runUrl, 1);
     try {
       await sql(urlPool, `create table if not exists public.line (id uuid primary key)`);
       const code = await runReset({ dbUrl: runUrl, migrationsDir: REAL_DIR });

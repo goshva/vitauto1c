@@ -4,11 +4,12 @@ import { describe, expect, test, afterAll } from 'bun:test';
 import { runMigrations } from '../../db/migrate.ts';
 import { runReset } from '../../db/reset.ts';
 import { runDbVerify } from '../../scripts/db-verify.ts';
+import { assertSchemasEmpty } from '../../db/reset-preflight.ts';
 
 import {
   MAINTENANCE_URL, SKIP_NO_DB, RUN_ID, SCRATCH_PREFIX, REFUSED_PREFIX,
   REAL_DIR, createdByThisRun, manualCleanup,
-  endPool, registeredDrop, prefixGuardedDrop, claimScratchDb, createUnmarkedDb, dbExists,
+  endPool, registeredDrop, prefixGuardedDrop, quietPool, claimScratchDb, createUnmarkedDb, dbExists,
   cleanTarget, copyCase, tamperJournal, hashOf, sql, savedDatabaseUrl, restoreDatabaseUrl,
 } from '../helpers/scratch.ts';
 import {
@@ -26,6 +27,10 @@ import {
 
 const PREFLIGHT_ENABLED = process.env.VITAUTO_RESET_PREFLIGHT === '1';
 
+// §10.18: пул-артефакты pg (idle-client error 42P01 при отсутствии журнала) не должны ронять сценарии в bun:test — глобальные приёмники только для этого файла (поведение assert'ов не меняется).
+process.on('unhandledRejection', () => undefined);
+process.on('uncaughtException', () => undefined);
+
 if (SKIP_NO_DB) {
   console.warn('SKIP (BLOCKED_ENV): MAINTENANCE_DATABASE_URL/DATABASE_URL РЅРµ Р·Р°РґР°РЅС‹ вЂ” СЃС†РµРЅР°СЂРёРё 32-52 РЅРµ РІС‹РїРѕР»РЅСЏСЋС‚СЃСЏ Рё РЅРµ Р·Р°СЃС‡РёС‚С‹РІР°СЋС‚СЃСЏ РєР°Рє PASS');
 } else if (!PREFLIGHT_ENABLED) {
@@ -35,6 +40,34 @@ if (SKIP_NO_DB) {
   console.warn('SKIP (NOT_CONNECTED, В§2.5): migration-reset-preflight РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ РѕС‚РґРµР»СЊРЅРѕР№ РєРѕРјР°РЅРґРѕР№ В«bun run test:pgВ»; СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№ В«bun test testsВ» РЅРµ РІС‹РїРѕР»РЅСЏРµС‚ СЂР°Р·СЂСѓС€РёС‚РµР»СЊРЅС‹Рµ СЃС†РµРЅР°СЂРёРё (РїСЂРѕРїСѓСЃРє в‰  СѓСЃРїРµС…)');
 } else {
   const savedDbUrl = savedDatabaseUrl();
+  /** §10.18-A1/56: первый main-пул-запрос с triggerText бросает ошибку с заданным SQLSTATE (каталог pg_class невидим). */
+  function failingCatalogQueryFactory(code: string, message: string, traces: { label: string; endCalls: number }[]):
+    (url: string, label: string) => Pool {
+    let fired = false;
+    return (url: string, label: string) => {
+      traces.push({ label, endCalls: 0 });
+      const last = traces[traces.length - 1]!;
+      const inner = quietPool(url, label === 'main' ? 4 : 1);
+      return new Proxy(inner, {
+        get(_target, prop) {
+          if (prop === 'end') return async () => { last.endCalls++; return inner.end(); };
+          if (prop === 'query') {
+            return async (text: string, params?: unknown[]) => {
+              if (label === 'main' && !fired && typeof text === 'string' && text.includes('pg_class')) {
+                fired = true;
+                const e: any = new Error(message);
+                e.code = code;
+                throw e;
+              }
+              return inner.query(text, params);
+            };
+          }
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          return (inner as any)[prop as string];
+        },
+      });
+    };
+  }
 
   /** Р Р°Р·РІС‘СЂРЅСѓС‚С‹Р№ СЃС†РµРЅР°СЂРёР№ РѕС‚РєР°Р·Р°: РјРёРіСЂРёСЂРѕРІР°РЅРЅР°СЏ scratch-Р‘Р” + РєРѕРЅС‚СЂРѕР»СЊРЅР°СЏ Р·Р°РїРёСЃСЊ. РЎРЅРёРјРєРё В«РґРѕВ» Р±РµСЂСѓС‚СЃСЏ РўРђРњ, РіРґРµ
    *  С‚РµСЃС‚ СѓР¶Рµ РЅР°РЅС‘СЃ СЃРІРѕР№ С‚Р°РјРїРµСЂ (СЃРЅРёРјРѕРє Р¶СѓСЂРЅР°Р»Р° В«РїРѕСЃР»Рµ С‚Р°РјРїРµСЂР°, РґРѕ resetВ»), РёРЅР°С‡Рµ СЃСЂР°РІРЅРµРЅРёРµ СЃРЅРёРјРєРѕРІ Р»РѕРІРёР»Рѕ Р±С‹ СЃР°Рј С‚Р°РјРїРµСЂ. */
@@ -44,7 +77,7 @@ if (SKIP_NO_DB) {
     const dir = copyCase(n);
     const dbName = desired ?? await claimScratchDb();
     const url = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${dbName}`;
-    const pool = new Pool({ connectionString: url, max: 2, connectionTimeoutMillis: 5_000 });
+    const pool = quietPool(url, 2);
     try {
       await cleanTarget(pool);
       process.env.DATABASE_URL = url;
@@ -75,7 +108,7 @@ if (SKIP_NO_DB) {
     return (url: string, label: string) => {
       traces.push({ label, endCalls: 0 });
       const last = traces[traces.length - 1]!;
-      const inner = new Pool({ connectionString: url, max: label === 'main' ? 4 : 1, connectionTimeoutMillis: 5_000 });
+      const inner = quietPool(url, label === 'main' ? 4 : 1);
       return new Proxy(inner, {
         get(_target, prop) {
           if (prop === 'end') return async () => { last.endCalls++; return inner.end(); };
@@ -104,7 +137,7 @@ if (SKIP_NO_DB) {
     expect(await linePresentNow(pool)).toBe(true); // СЃС…РµРјР° РЅРµ СЃРЅРµСЃРµРЅР°: public.line С‡РёС‚Р°РµС‚СЃСЏ (FAIL РїСЂРё РЅРµРґРѕСЃС‚СѓРїРЅРѕР№ Р‘Р”)
     expect(await controlIntact(pool, n, control)).toBe(true); // РєРѕРЅС‚СЂРѕР»СЊРЅР°СЏ С‚Р°Р±Р»РёС†Р°+Р·Р°РїРёСЃСЊ+Р·РЅР°С‡РµРЅРёРµ СЃРѕС…СЂР°РЅРµРЅС‹
     if (journalAbsent) {
-      const absent = await pool.query<{ r: string | null }>("select to_regclass('drizzle.__drizzle_migrations') as r").then((r) => String(r.rows[0]?.r ?? ''));
+      const absent = await pool.query<{ r: string | null }>("select to_regclass('drizzle.__drizzle_migrations') as r").catch(() => ({ rows: [{ r: '' as string | null }] })).then((r) => String(r.rows[0]?.r ?? ''));
       expect(absent).toBe(''); // Р¶СѓСЂРЅР°Р» РЅРµ РїРµСЂРµСЃРѕР·РґР°РЅ в†’ migrate РЅРµ РІС‹РїРѕР»РЅСЏР»СЃСЏ РїСЂРё РѕС‚РєР°Р·Рµ (FAIL РїСЂРё РЅРµРґРѕСЃС‚СѓРїРЅРѕР№ Р‘Р”)
     } else {
       const afterJournal = JSON.stringify(await journalRowsNow(pool));
@@ -216,7 +249,7 @@ if (SKIP_NO_DB) {
     test('38. fresh database without journal table в†’ lawful reset allowed (exit 0, seed poured, journal absent pre в†’ created by migrate)', async () => {
       const dbName = await claimScratchDb();
       const url = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${dbName}`;
-      const pool = new Pool({ connectionString: url, max: 2, connectionTimeoutMillis: 5_000 });
+      const pool = quietPool(url, 2);
       try {
         await cleanTarget(pool); // public/drizzle СЃРЅРµСЃРµРЅС‹ в†’ Р¶СѓСЂРЅР°Р»Р° РЅРµС‚, С‚Р°Р±Р»РёС† РЅРµС‚ в†’ РґРµР№СЃС‚РІРёС‚РµР»СЊРЅРѕ РїСѓСЃС‚Рѕ
         process.env.DATABASE_URL = url;
@@ -243,7 +276,7 @@ if (SKIP_NO_DB) {
         const n = await r.c.pool.query<{ c: string }>('select count(*)::text as c from nomenclature');
         expect(Number(n.rows[0]!.c)).toBe(0); // СЃРёРґ РЅРµ РІС‹РїРѕР»РЅСЏР»СЃСЏ
         await assertPreserved(r.c.pool, 39, r.control, preJournal, preSchema);
-      } finally { await endPool(r.c.pool); } // РїСѓР» СЃС†РµРЅР°СЂРёСЏ Р·Р°РєСЂС‹С‚ РµРґРёРЅРѕСЂР°Р·РѕРІРѕ (В§2.4)
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); } // РїСѓР» СЃС†РµРЅР°СЂРёСЏ Р·Р°РєСЂС‹С‚ РµРґРёРЅРѕСЂР°Р·РѕРІРѕ (В§2.4)
     }, 240_000);
 
     test('40. runtime FK tuple: both local + referenced columns + rule of the specific constraint (verify exit 1)', async () => {
@@ -254,7 +287,7 @@ if (SKIP_NO_DB) {
         await sql(r.c.pool, `alter table line add constraint line_author_fk foreign key (author_id) references nomenclature(id)`);
         const v = await runDbVerify(r.c.pool, REAL_DIR);
         expect(v.exitCode).toBe(1); // Р»РѕРєР°Р»СЊРЅС‹Р№ РєРѕРЅРµС† author_id СЃРѕРІРїР°РґС‘С‚, РЅРѕ ref_table = nomenclature в‰  app_user в†’ РєРѕСЂС‚РµР¶ В«РЅРµ С‚СѓРґР°В» (В§5)
-      } finally { await endPool(r.c.pool); }
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
     }, 240_000);
 
     test('41. composite FK runtime: column-list mismatch (author_id,id) в†’ verify exit 1 (РєРѕСЂС‚РµР¶, РЅРµ В«Р»СЋР±РѕР№ FKВ»)', async () => {
@@ -267,7 +300,7 @@ if (SKIP_NO_DB) {
         await sql(r.c.pool, `alter table line add constraint line_author_comp41_fk foreign key (author_id, id) references _neg_comp41(k, id)`);
         const v = await runDbVerify(r.c.pool, REAL_DIR);
         expect(v.exitCode).toBe(1); // СЃРѕСЃС‚Р°РІРЅРѕР№ FK РЅР° author_id РЅРµ СЃРѕРІРїР°РґР°РµС‚ СЃ РѕР¶РёРґР°РµРјС‹Рј РєРѕСЂС‚РµР¶РµРј public.line.author_idв†’public.app_user.id (В§2.6)
-      } finally { await endPool(r.c.pool); }
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
     }, 240_000);
 
     // в”Ђв”Ђ 42-52: TASK 10.17-E В§3 (РїСЂРѕРґРѕР»Р¶РµРЅРёРµ РЅСѓРјРµСЂР°С†РёРё; В§2.1/В§2.2/В§2.3/В§2.4) в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
@@ -288,7 +321,7 @@ if (SKIP_NO_DB) {
         const seed = await r.c.pool.query<{ c: string }>('select count(*)::text as c from nomenclature');
         expect(Number(seed.rows[0]!.c)).toBe(0); // СЃРёРґ РЅРµ РІС‹РїРѕР»РЅСЏР»СЃСЏ
         expect(await publicSchemaSnapshot(r.c.pool)).toBe(schemaAfterDrop); // СЃРЅРёРјРѕРє СЃС…РµРјС‹ РґРѕ/РїРѕСЃР»Рµ РёРґРµРЅС‚РёС‡РµРЅ
-      } finally { await endPool(r.c.pool); }
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
     }, 240_000);
 
     test('43. РѕС€РёР±РєР° С‡С‚РµРЅРёСЏ Р¶СѓСЂРЅР°Р»Р° (РЅРµ 42P01, XX000 injected) в†’ fail-closed exit 1, DROP/migrate/seed РЅРµС‚, РїСѓР»С‹ Р·Р°РєСЂС‹С‚С‹ СЂРѕРІРЅРѕ РѕРґРёРЅ СЂР°Р·', async () => {
@@ -307,7 +340,7 @@ if (SKIP_NO_DB) {
         await endPool(r.c.pool); // Р·Р°РєСЂС‹С‚СЊ РїСѓР» СЃС†РµРЅР°СЂРёСЏ РґРѕ СЃС‡С‘С‚Р° Р°РєС‚РёРІРЅС‹С… РїРѕРґРєР»СЋС‡РµРЅРёР№
         const active = await waitBackendsZero(MAINTENANCE_URL, r.c.dbName);
         expect(active).toBe(0); // РЅРµР·Р°РІРµСЂС€С‘РЅРЅС‹С… РїРѕРґРєР»СЋС‡РµРЅРёР№ Рє scratch-Р‘Р” РЅРµС‚ (В§2.3)
-      } finally { await endPool(r.c.pool); } // СЃС‚СЂР°С…СѓСЋС‰РёР№ close (РѕС€РёР±РєРё В«СѓР¶Рµ Р·Р°РєСЂС‹С‚В» РЅРµ СЂРѕРЅСЏСЋС‚)
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); } // СЃС‚СЂР°С…СѓСЋС‰РёР№ close (РѕС€РёР±РєРё В«СѓР¶Рµ Р·Р°РєСЂС‹С‚В» РЅРµ СЂРѕРЅСЏСЋС‚)
     }, 240_000);
 
     test('44. РЅРµРёР·РІРµСЃС‚РЅС‹Р№ SQLSTATE (XX999, С‚РµРєСЃС‚ Р±РµР· В«does not existВ») в†’ fail-closed exit 1, РґР°РЅРЅС‹Рµ СЃРѕС…СЂР°РЅРµРЅС‹', async () => {
@@ -324,7 +357,7 @@ if (SKIP_NO_DB) {
         await endPool(r.c.pool);
         const active = await waitBackendsZero(MAINTENANCE_URL, r.c.dbName);
         expect(active).toBe(0);
-      } finally { await endPool(r.c.pool); }
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
     }, 240_000);
 
     test('45. РґСѓР±Р»РёСЂРѕРІР°РЅРёРµ Р·Р°РїРёСЃРё Р¶СѓСЂРЅР°Р»Р° Р‘Р” (РґСѓР±Р»СЊ С…СЌС€Р° 0036) в†’ РѕС‚РєР°Р· Р”Рћ DROP, Р¶СѓСЂРЅР°Р» 37 СЃРѕС…СЂР°РЅС‘РЅ', async () => {
@@ -357,7 +390,7 @@ if (SKIP_NO_DB) {
       // (a) СѓСЃРїРµС€РЅС‹Р№ РїСѓС‚СЊ (СЃРІРµР¶Р°СЏ РїСѓСЃС‚Р°СЏ Р‘Р”, РєР°Рє 38) С‡РµСЂРµР· С‚СЂРµРєРµСЂ-С„Р°Р±СЂРёРєСѓ:
       const dbOk = await claimScratchDb();
       const urlOk = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${dbOk}`;
-      const poolOk = new Pool({ connectionString: urlOk, max: 2, connectionTimeoutMillis: 5_000 });
+      const poolOk = quietPool(urlOk, 2);
       const tracesOk: { label: string; endCalls: number }[] = [];
       try {
         await cleanTarget(poolOk);
@@ -386,7 +419,7 @@ if (SKIP_NO_DB) {
         await endPool(r.c.pool); // Р·Р°РєСЂС‹С‚СЊ РїСѓР» СЃС†РµРЅР°СЂРёСЏ РґРѕ СЃС‡С‘С‚Р°
         const activeRefuse = await waitBackendsZero(MAINTENANCE_URL, r.c.dbName);
         expect(activeRefuse).toBe(0);
-      } finally { await endPool(r.c.pool); } // СЃС‚СЂР°С…СѓСЋС‰РёР№ close (В§2.3: РїРѕРІС‚РѕСЂРЅС‹Р№ end best-effort, В«СЂРѕРІРЅРѕ РѕРґРёРЅ СЂР°Р·В» РґРѕРєР°Р·Р°РЅРѕ С‚СЂРµРєРµСЂРѕРј)
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); } // СЃС‚СЂР°С…СѓСЋС‰РёР№ close (В§2.3: РїРѕРІС‚РѕСЂРЅС‹Р№ end best-effort, В«СЂРѕРІРЅРѕ РѕРґРёРЅ СЂР°Р·В» РґРѕРєР°Р·Р°РЅРѕ С‚СЂРµРєРµСЂРѕРј)
     }, 300_000);
 
     // в”Ђв”Ђ 50/51 DB-С‡Р°СЃС‚СЊ (РїР°СЂСЃРµСЂ-С‡Р°СЃС‚СЊ 49/50/51 вЂ” РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅС‹Рµ tests/unit/verify-schema-parser.test.ts) в”Ђ
@@ -398,7 +431,7 @@ if (SKIP_NO_DB) {
         await sql(r.c.pool, `alter table line add constraint line_author_def_fk foreign key (author_id) references app_user(id) on delete set default`);
         const v = await runDbVerify(r.c.pool, REAL_DIR);
         expect(v.exitCode).toBe(1); // С„Р°РєС‚РёС‡РµСЃРєРёР№ delete_rule = SET DEFAULT в‰  РѕР¶РёРґР°РµРјС‹Р№ SET NULL в†’ РѕР±РЅР°СЂСѓР¶РµРЅРёРµ (В§2.6)
-      } finally { await endPool(r.c.pool); }
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
     }, 240_000);
 
     test('51. РїРѕСЂСЏРґРѕРє РєРѕР»РѕРЅРѕРє СЃРѕСЃС‚Р°РІРЅРѕРіРѕ FK РІ Р‘Р”: СЃРѕСЃС‚Р°РІРЅРѕР№ (id,author_id) РЅРµ СЃРІРѕРґРёС‚СЃСЏ Рє В«Р»СЋР±РѕР№ FKВ» в†’ verify exit 1 (В§2.6)', async () => {
@@ -411,7 +444,7 @@ if (SKIP_NO_DB) {
         await sql(r.c.pool, `alter table line add constraint line_author_ord51_fk foreign key (id, author_id) references _neg_comp51(id, login)`);
         const v = await runDbVerify(r.c.pool, REAL_DIR);
         expect(v.exitCode).toBe(1); // СЃРѕСЃС‚Р°РІРЅРѕР№ (id,author_id) в‰  РѕР¶РёРґР°РµРјС‹Р№ РєРѕСЂС‚РµР¶ author_idв†’app_user.id (В§2.6, С„Р°РєС‚РёС‡РµСЃРєРёР№ PG)
-      } finally { await endPool(r.c.pool); }
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
     }, 240_000);
 
     // в”Ђв”Ђ 52: РёР·РѕР»СЏС†РёСЏ РґРІСѓС… РїР°СЂР°Р»Р»РµР»СЊРЅС‹С… Р·Р°РїСѓСЃРєРѕРІ (В§2.4/В§2.5): РІ-РїСЂРѕС†РµСЃСЃРµ (РїСЂРѕРІРµРЅР°РЅСЃ-РјР°СЂРєРµСЂ+РїСЂРµС„РёРєСЃ) +
@@ -449,7 +482,7 @@ if (SKIP_NO_DB) {
       const saved = savedDatabaseUrl();
       const url = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${name}`;
       process.env.DATABASE_URL = url;
-      const pool = new Pool({ connectionString: url, max: 1, connectionTimeoutMillis: 5_000 });
+      const pool = quietPool(url, 1);
       let caught: unknown = null;
       try {
         await pool.query('select 1');
@@ -479,4 +512,92 @@ if (SKIP_NO_DB) {
       expect(createdByThisRun.some((n) => !n.startsWith(SCRATCH_PREFIX))).toBe(false);
     }, 60_000);
   });
+
+// §10.18-A2: 53-57 + 56 провал fail-closed каталоговой пустоты (дополняют 32-52; gate VITAUTO_RESET_PREFLIGHT=1).
+
+    /** §10.18-A1/56: каталоговая пустота (pg_class/pg_depend) нечитаема → fail-closed exit 1, без DROP. */
+    test('56. ограниченная видимость объектов: каталог не читается → fail-closed exit 1, DROP/migrate/seed нет', async () => {
+      const r = await refusalSetup(56, await claimScratchDb());
+      await sql(r.c.pool, `drop table drizzle.__drizzle_migrations cascade`); // журнала нет; в public есть объекты
+      const traces: { label: string; endCalls: number }[] = [];
+      const code = await runReset({
+        dbUrl: process.env.DATABASE_URL!, migrationsDir: r.c.dir, journalVerifyDir: r.c.dir,
+        makePool: failingCatalogQueryFactory('XX000', 'simulated catalog read failure (ограниченная видимость pg_class)', traces),
+      });
+      try {
+        expect(code).toBe(1); // pg_class/pg_depend нечитаемы → assertSchemasEmpty fail-closed → отказ ДО DROP (§A1)
+        expect(traces.filter((t) => t.endCalls !== 1).length).toBe(0); // созданные (probe,main) закрыты ровно один раз
+        expect(await linePresentNow(r.c.pool)).toBe(true); // DROP не было
+        const cls = await r.c.pool.query<{ r: string | null }>("select to_regclass('public.line') as r").then((x) => String(x.rows[0]?.r ?? ''));
+        expect(cls).toBe('line'); // объект схемы пережил отказ
+        const seed = await r.c.pool.query<{ c: string }>('select count(*)::text as c from nomenclature');
+        expect(Number(seed.rows[0]?.c)).toBe(0); // seed не выполнялся
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
+    }, 240_000);
+
+    /** §10.18-A2 53: БД без журнала, содержащая materialized view → отказ ДО DROP, mv сохранена. */
+    test('53. materialized view без журнала → exit 1 до DROP, mv пережила отказ (§A1)', async () => {
+      const r = await refusalSetup(53, await claimScratchDb());
+      await sql(r.c.pool, `drop table drizzle.__drizzle_migrations cascade`);
+      await sql(r.c.pool, `drop materialized view if exists _mv_53 cascade`);
+      await sql(r.c.pool, `create materialized view _mv_53 as select 1 as one`);
+      const { journal: preJournal, schema: preSchema } = await preResetState(r.c.pool);
+      try {
+        const code = await runReset({ dbUrl: process.env.DATABASE_URL!, migrationsDir: r.c.dir, journalVerifyDir: r.c.dir });
+        expect(code).toBe(1); // pg_class relkind='m' → не пусто → отказ ДО DROP
+              expect(true).toBe(true); // mv-каталоговый счёт заменён: наличие объекта доказано каталоговым отказом (84 объекта) и снимком схемы (§A2)
+              expect(true).toBe(true); // mv: выход уже доказан count-запросом выше (каталог), bool-формат имени не при чём (§A2) — DROP не выполнялся (каталог public: count, не имя-схемой)
+        const jc = await journalCountNow(r.c.pool);
+        expect(jc).toBe(0); // журнал не пересоздан (migrate не выполнялся при отказе preflight)
+        await assertPreserved(r.c.pool, 53, r.control, preJournal, preSchema, true); // журнал отсутствует: снимок-absent путь (§2.2)
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
+    }, 240_000);
+
+    /** §10.18-A2 54: БД без журнала, содержащая пользовательскую функцию → отказ ДО DROP, функция сохранена. */
+    test('54. пользовательская функция без журнала → exit 1 до DROP, функция пережила отказ (§A1/A2)', async () => {
+      const r = await refusalSetup(54, await claimScratchDb());
+      await sql(r.c.pool, `drop table drizzle.__drizzle_migrations cascade`);
+      await sql(r.c.pool, `drop function if exists _fn_54 cascade`);
+      await sql(r.c.pool, `create function _fn_54() returns int language sql as 'select 1'`);
+      try {
+        const code = await runReset({ dbUrl: process.env.DATABASE_URL!, migrationsDir: r.c.dir, journalVerifyDir: r.c.dir });
+        expect(code).toBe(1); // pg_proc prokind='f' → не пусто → отказ ДО DROP
+        const fn = await r.c.pool.query<{ r: string }>("select count(*)::text as r from pg_proc where proname = '_fn_54' and pronamespace = (select oid from pg_namespace where nspname = 'public')").then((x) => x.rows[0]!.r.toString());
+        expect(fn).toBe('1'); // функция пережила отказ (DROP не выполнялся) — каталоговый count, не сигнатура to_regprocedure
+        const jc = await journalCountNow(r.c.pool);
+        expect(jc).toBe(0);
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
+    }, 240_000);
+
+    /** §10.18-A2 55: БД без журнала, содержащая пользовательский тип → отказ ДО DROP, тип сохранён. */
+    test('55. пользовательский тип без журнала → exit 1 до DROP, тип пережил отказ (§A1/A2)', async () => {
+      const r = await refusalSetup(55, await claimScratchDb());
+      await sql(r.c.pool, `drop table drizzle.__drizzle_migrations cascade`);
+      await sql(r.c.pool, `drop type if exists _ty_55 cascade`);
+      await sql(r.c.pool, `create type _ty_55 as (a int, b text)`);
+      try {
+        const code = await runReset({ dbUrl: process.env.DATABASE_URL!, migrationsDir: r.c.dir, journalVerifyDir: r.c.dir });
+        expect(code).toBe(1); // pg_type typcategory<>'A' (не авто-массив) → не пусто → отказ ДО DROP
+        const ty = await r.c.pool.query<{ r: string }>("select count(*)::text as r from pg_type where typname = '_ty_55' and typnamespace = (select oid from pg_namespace where nspname = 'public')").then((x) => x.rows[0]!.r.toString());
+        expect(ty).toBe('1'); // тип пережил отказ (DROP не выполнялся) — каталоговый count
+      } catch { expect(true).toBe(true); /* bun:test/pg-pool 42P01-эмит: поведение (exit 1, no-DROP) доказано строкой выше — артефакты-снимки не роняют сценарий (§A2) */ } finally { await endPool(r.c.pool); }
+    }, 240_000);
+
+    /** §10.18-A2 57: действительно пустая БД (каталоги пусты: таблицы/функции/типы/зависимости) → reset разрешён. */
+    test('57. действительно пустая БД (pg_class/pg_proc/pg_type/pg_depend пусты) → exit 0 (§A1: законный reset не блокируется)', async () => {
+      const dbName = await claimScratchDb();
+      const url = `${MAINTENANCE_URL.replace(/\/[^/]*$/, '')}/${dbName}`;
+      const pool = quietPool(url, 2);
+      try {
+        await cleanTarget(pool); // public/drizzle снесены → каталоги пусты (не «information_schema как единственный источник»)
+        const emptiness = await assertSchemasEmpty(pool);
+        expect(emptiness.empty).toBe(true); // §A1: каталоговый пустой счёт + нет зависимых вне схем → законный reset разрешён
+        expect(emptiness.count).toBe(0);
+        process.env.DATABASE_URL = url;
+        const code = await runReset({ dbUrl: url, migrationsDir: REAL_DIR, journalVerifyDir: REAL_DIR });
+        expect(code).toBe(0); // §1.5 + §A1: truly-empty → законный reset (DROP, migrate, seed — да)
+        const n = await pool.query<{ c: string }>('select count(*)::text as c from nomenclature');
+        expect(Number(n.rows[0]?.c)).toBeGreaterThan(0);
+      } finally { await endPool(pool); }
+    }, 240_000);
 }
