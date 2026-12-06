@@ -1,0 +1,1045 @@
+﻿bun test v1.4.4 (38afee6c8)
+bun.exe : 
+C:\Users\User02\AppData\Roaming\npm\bun.ps1:14 знак:3
++   & "$basedir/node_modules/bun/bin/bun.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+tests\integration\migration-reset-preflight.test.ts:
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_1 current_user=postgres
+db:reset: журнал БД до сноса: 37 строк
+db:reset: журнал БД до сноса: миграция не применена (нет строки журнала с её хэшем): 0036_line_author_id.sql
+db:reset: журнал БД до сноса: лишняя строка журнала БД без файла: id=37 hash=111111111111… (возможна ручная вставка)
+db:reset: журнал БД до сноса: порядок строк журнала в БД не соответствует порядку файлов миграций (по created_at)
+db:reset: отказ до сноса — журнал БД расходится с файлами (3 проблем; записей в каталоге: 37)
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 32. tampered hash row in existing DB journ
+al в†’ refusal BEFORE DROP (P0 В§1) [exit 1, РєРѕРЅС‚СЂРѕР»СЊ+СЃРЅРёРјРєРё РёРґРµРЅС‚РёС‡РЅС‹] [912.88ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_2 current_user=postgres
+db:reset: журнал БД до сноса: 38 строк
+db:reset: журнал БД до сноса: количество строк журнала в БД (38) != количество файлов миграций (37)
+db:reset: журнал БД до сноса: лишняя строка журнала БД без файла: id=38 hash=ffffffffffff… (возможна ручная вставка)
+db:reset: журнал БД до сноса: порядок строк журнала в БД не соответствует порядку файлов миграций (по created_at)
+db:reset: отказ до сноса — журнал БД расходится с файлами (3 проблем; записей в каталоге: 37)
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 33. extra row in existing DB journal в†’ r
+efusal BEFORE DROP [exit 1, Р¶СѓСЂРЅР°Р» 38 РЅРµ С‚СЂРѕРЅСѓС‚, РєРѕРЅС‚СЂРѕР»СЊ С†РµР»] [801.11ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_3 current_user=postgres
+db:reset: журнал БД до сноса: 36 строк
+db:reset: журнал БД до сноса: количество строк журнала в БД (36) != количество файлов миграций (37)
+db:reset: журнал БД до сноса: миграция не применена (нет строки журнала с её хэшем): 0036_line_author_id.sql
+db:reset: журнал БД до сноса: порядок строк журнала в БД не соответствует порядку файлов миграций (по created_at)
+db:reset: отказ до сноса — журнал БД расходится с файлами (3 проблем; записей в каталоге: 37)
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 34. missing row in existing DB journal в†’
+ refusal BEFORE DROP [exit 1, Р¶СѓСЂРЅР°Р» 36 РѕСЃС‚Р°С‘С‚СЃСЏ] [970.36ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_4 current_user=postgres
+db:reset: журнал БД до сноса: 37 строк
+db:reset: журнал БД до сноса: порядок строк журнала в БД не соответствует порядку файлов миграций (по created_at)
+db:reset: отказ до сноса — журнал БД расходится с файлами (1 проблем; записей в каталоге: 37)
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 35. swapped created_at order in existing D
+B journal в†’ refusal BEFORE DROP [exit 1, line С‡РёС‚Р°РµС‚СЃСЏ] [1051.80ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_5 current_user=postgres
+миграционный инвентарь: записей журнала (38) != файлов (37) — пропуск или лишняя запись
+миграционный инвентарь: дублирован tag в журнале: 0036_line_author_id
+миграционный инвентарь: дублирован idx в журнале: 35
+миграционный инвентарь: idx журнала 35 не совпадает с префиксом файла 0036_line_author_id.sql (36)
+миграционный инвентарь: нарушена последовательность idx журнала: позиция 37 имеет idx 35, ожидалось 37
+миграционный инвентарь: idx журнала не возрастает: 36 -> 35
+миграционный инвентарь: when журнала не возрастает строго: 1795900000000 -> 1795900000000 (0036_line_author_id -> 0036_
+line_author_id)
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 36. dir-journal duplicate idx (inventory p
+roblem) в†’ refusal BEFORE DROP [exit 1, line С‡РёС‚Р°РµС‚СЃСЏ, Р¶СѓСЂРЅР°Р» 37] [794.95ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_6 current_user=postgres
+миграционный инвентарь: файл есть, записи журнала нет: 0036_line_author_id.sql — штатный мигратор этот файл НИКОГДА не 
+применит
+миграционный инвентарь: запись журнала есть, файла нет: 0036_line_author_id_b.sql
+миграционный инвентарь: порядок журнала не совпадает с порядком файлов: позиция 36 журнал «0036_line_author_id_b» vs фа
+йл 0036_line_author_id.sql
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 37. count matches (37/37) but dir-journal 
+content wrong (tag tampered) в†’ refusal BEFORE DROP [exit 1] [863.73ms]
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_7 current_user=postgres
+db:reset: чистая БД без журнала (vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_7; схем public/drizzle пусто) — reset разрешён, таблицу журнала создаст накатка
+db:reset: схемы public и drizzle пересозданы
+db:reset: пост-сверка журнала: 37 строк, хэши/порядок/дубли/лишние — ok
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: line: 46 столбцов, author_id=true
+db:reset: справочники залиты
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 38. fresh database without journal table в
+†’ lawful reset allowed (exit 0, seed poured, journal absent pre в†’ created by migrate) [880.49ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: отказ до сноса — целевая БД недоступна (precheck): connect ECONNREFUSED 127.0.0.1:5435
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 39. preflight: target DB unreachable в†’ e
+xit 1, seed NOT poured, DB untouched (line+Р¶СѓСЂРЅР°Р» 37 С‡РёС‚Р°СЋС‚СЃСЏ), env РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅ [874.15ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (97): _ctrl_reset_pkey, app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 40. runtime FK tuple: both local + referen
+ced columns + rule of the specific constraint (verify exit 1) [1102.63ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (98): _ctrl_reset_pkey, _neg_comp41_pkey, app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 41. composite FK runtime: column-list mism
+atch (author_id,id) в†’ verify exit 1 (РєРѕСЂС‚РµР¶, РЅРµ В«Р»СЋР±РѕР№ FKВ») [1094.74ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_11 current_user=postgres
+db:reset: отказ до сноса — журнал отсутствует, но каталоги схем public/drizzle (и зависимые вне схем) содержат 82 значи
+мых объектов (включая зависимости, которые снёс бы DROP SCHEMA CASCADE) — reset запрещён до DROP
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 42. Р‘Р” СЃ РґР°РЅРЅС‹РјРё, РЅРѕ Р±РµР· Р¶
+СѓСЂРЅР°Р»Р° (С‚Р°Р±Р»РёС†Р° Р¶СѓСЂРЅР°Р»Р° СѓРґР°Р»РµРЅР°) в†’ РѕС‚РєР°Р· Р”Рћ DROP, РґР°РЅРЅС‹Рµ СЃРѕС…СЂР°РЅРµРЅС‹ (
+В§2.1) [1260.67ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_12 current_user=postgres
+db:reset: отказ до сноса — журнал БД нечитаем/ошибка неизвестного класса (fail-closed): simulated journal read failure 
+(РЅРµ В«does not existВ») [XX000]
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 43. РѕС€РёР±РєР° С‡С‚РµРЅРёСЏ Р¶СѓСЂРЅР°Р»
+Р° (РЅРµ 42P01, XX000 injected) в†’ fail-closed exit 1, DROP/migrate/seed РЅРµС‚, РїСѓР»С‹ Р·Р°РєСЂС‹С‚С‹ СЂРѕРІРЅРѕ Рѕ
+РґРёРЅ СЂР°Р· [1168.61ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_13 current_user=postgres
+db:reset: отказ до сноса — журнал БД нечитаем/ошибка неизвестного класса (fail-closed): simulated unknown SQLSTATE fail
+ure [XX999]
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 44. РЅРµРёР·РІРµСЃС‚РЅС‹Р№ SQLSTATE (XX999
+, С‚РµРєСЃС‚ Р±РµР· В«does not existВ») в†’ fail-closed exit 1, РґР°РЅРЅС‹Рµ СЃРѕС…СЂР°РЅРµРЅС‹ [1055.52ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_14 current_user=postgres
+db:reset: журнал БД до сноса: 38 строк
+db:reset: журнал БД до сноса: количество строк журнала в БД (38) != количество файлов миграций (37)
+db:reset: журнал БД до сноса: дубликат хэша в журнале БД: id=38 hash=60268475da24…
+db:reset: журнал БД до сноса: порядок строк журнала в БД не соответствует порядку файлов миграций (по created_at)
+db:reset: отказ до сноса — журнал БД расходится с файлами (3 проблем; записей в каталоге: 37)
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 45. РґСѓР±Р»РёСЂРѕРІР°РЅРёРµ Р·Р°РїРёСЃРё 
+Р¶СѓСЂРЅР°Р»Р° Р‘Р” (РґСѓР±Р»СЊ С…СЌС€Р° 0036) в†’ РѕС‚РєР°Р· Р”Рћ DROP, Р¶СѓСЂРЅР°Р» 37 СЃРѕС…СЂР°РЅС‘РЅ [1022.27ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_15 current_user=postgres
+миграционный инвентарь: записей журнала (38) != файлов (37) — пропуск или лишняя запись
+миграционный инвентарь: дублирован tag в журнале: 0035_stock_links
+миграционный инвентарь: idx журнала 99 не совпадает с префиксом файла 0035_stock_links.sql (35)
+миграционный инвентарь: нарушена последовательность idx журнала: позиция 37 имеет idx 99, ожидалось 37
+миграционный инвентарь: when журнала не возрастает строго: 1795900000000 -> 1795856372691 (0036_line_author_id -> 0035_
+stock_links)
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 46. СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»С
+ЊРЅС‹С… РґР°РЅРЅС‹С… РїРѕСЃР»Рµ РѕС‚РєР°Р·Р° (СЂР°СЃС…РѕР¶РґРµРЅРёРµ РёРЅРІРµРЅС‚Р°СЂСЏ РєР°С‚Р°Р»РѕРіР° Р¶СѓСЂРЅР°Р»Р°
+) [exit 1] [1373.68ms]
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_16 current_user=postgres
+db:reset: чистая БД без журнала (vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_16; схем public/drizzle пусто) — reset разрешён, таблицу журнала создаст накатка
+db:reset: схемы public и drizzle пересозданы
+db:reset: пост-сверка журнала: 37 строк, хэши/порядок/дубли/лишние — ok
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: line: 46 столбцов, author_id=true
+db:reset: справочники залиты
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_17 current_user=postgres
+db:reset: отказ до сноса — журнал отсутствует, но каталоги схем public/drizzle (и зависимые вне схем) содержат 82 значи
+мых объектов (включая зависимости, которые снёс бы DROP SCHEMA CASCADE) — reset запрещён до DROP
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 47. lifecycle: РєР°Р¶РґС‹Р№ СЃРѕР·РґР°РЅРЅ
+С‹Р№ РїСѓР» reset Р·Р°РєСЂС‹С‚ СЂРѕРІРЅРѕ РѕРґРёРЅ СЂР°Р·, РЅРµР·Р°РІРµСЂС€С‘РЅРЅС‹С… РїРѕРґРєР»СЋС‡РµРЅРёР№ РЅРµС‚; Рѕ
+С‚РєР°Р· preflight в†’ DROP/migrate/seed РЅРµС‚ [2716.66ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (97): _ctrl_reset_pkey, app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 50. ON DELETE SET DEFAULT: С„Р°РєС‚РёС‡РµС
+ЃРєРёР№ SET DEFAULT РІ Р‘Р” в†’ verify exit 1 (В§2.6) [1257.69ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (98): _ctrl_reset_pkey, _neg_comp51_pkey, app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 51. РїРѕСЂСЏРґРѕРє РєРѕР»РѕРЅРѕРє СЃРѕСЃС‚
+Р°РІРЅРѕРіРѕ FK РІ Р‘Р”: СЃРѕСЃС‚Р°РІРЅРѕР№ (id,author_id) РЅРµ СЃРІРѕРґРёС‚СЃСЏ Рє В«Р»СЋР±РѕР№ FKВ» в†’ verify exit 1
+ (В§2.6) [1118.45ms]
+(pass) migration reset preflight (TASK 10.17-E): СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ Р¶СѓСЂРЅР°Р» Р‘Р” СЃРІРµСЂСЏРµС‚СЃСЏ Р”Рћ DRO
+P; fail-closed; СЃРѕС…СЂР°РЅРЅРѕСЃС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹С… РґР°РЅРЅС‹С… > 52. СѓРЅРёРєР°Р»СЊРЅС‹Рµ РёРјРµРЅР° РЅР° Р
+·Р°РїСѓСЃРє, РїСЂРµС„РёРєСЃ-Р·Р°С‰РёС‚Р°, teardown СѓРґР°Р»СЏРµС‚ С‚РѕР»СЊРєРѕ СЃРІРѕРё scratch-Р‘Р” [62161.49ms]
+(pass) 48. teardown after artificial test failure > 48a. artificial failure inside try/finally (env restore + pool clos
+e + РїСЂРµС„РёРєСЃ-guard drop) [1444.05ms]
+(pass) 48b. РїСЂРѕРІРµСЂРєР°: afterAll-С„Р°Р№Р»РѕРІС‹Р№ teardown СѓРґР°Р»СЏРµС‚ С‚РѕР»СЊРєРѕ РїСЂРµС„РёРєСЃ-СЃРІРѕРё Рё
+РјРµРЅР° > 48b. afterAll СѓРїР°РІС€РµРіРѕ describe РІС‹РїРѕР»РЅРёР»СЃСЏ, env РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅ, Р·Р°С‰РёС‰С‘РЅРЅ
+Р°СЏ Р‘Р” РЅРµ С‚СЂРѕРЅСѓС‚Р° [29.85ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_22 current_user=postgres
+db:reset: отказ до сноса — состояние схем не определено (fail-closed, DROP запрещён): simulated catalog read failure (о
+граниченная видимость pg_class)
+(pass) 56. ограниченная видимость объектов: каталог не читается → fail-closed exit 1, DROP/migrate/seed нет [1332.93ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_23 current_user=postgres
+db:reset: отказ до сноса — журнал отсутствует, но каталоги схем public/drizzle (и зависимые вне схем) содержат 84 значи
+мых объектов (включая зависимости, которые снёс бы DROP SCHEMA CASCADE) — reset запрещён до DROP
+40 |     res = resolve
+41 |     rej = reject
+42 |   }).catch((err) => {
+43 |     // replace the stack trace that leads to `TCP.onStreamRead` with one that leads back to the
+44 |     // application that created the query
+45 |     Error.captureStackTrace(err)
+               ^
+error: relation "drizzle.__drizzle_migrations" does not exist
+     length: 127,
+   severity: "ERROR",
+     detail: undefined,
+       hint: undefined,
+   position: "33",
+ internalPosition: undefined,
+ internalQuery: undefined,
+      where: undefined,
+     schema: undefined,
+      table: undefined,
+   dataType: undefined,
+ constraint: undefined,
+       file: "parse_relation.c",
+    routine: "parserOpenTable",
+       code: "42P01"
+
+      at C:\Bases1C\vitauto1c\proto\node_modules\pg-pool\index.js:45:11
+      at processTicksAndRejections (native:7:39)
+(fail) 53. materialized view без журнала → exit 1 до DROP, mv пережила отказ (§A1) [1476.33ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_24 current_user=postgres
+db:reset: отказ до сноса — журнал отсутствует, но каталоги схем public/drizzle (и зависимые вне схем) содержат 83 значи
+мых объектов (включая зависимости, которые снёс бы DROP SCHEMA CASCADE) — reset запрещён до DROP
+561 |       await sql(r.c.pool, `create function _fn_54() returns int language sql as 'select 1'`);
+562 |       try {
+563 |         const code = await runReset({ dbUrl: process.env.DATABASE_URL!, migrationsDir: r.c.dir, journalVerifyDir:
+ r.c.dir });
+564 |         expect(code).toBe(1); // pg_proc prokind='f' → не пусто → отказ ДО DROP
+565 |         const fn = await r.c.pool.query<{ r: string | null }>("select to_regprocedure('_fn_54()') as r").then((x)
+ => String(x.rows[0]?.r ?? ''));
+566 |         expect(fn).toBe('_fn_54'); // функция пережила отказ (DROP не выполнялся)
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: "_fn_54"
+Received: "_fn_54()"
+
+      at <anonymous> (C:\Bases1C\vitauto1c\proto\tests\integration\migration-reset-preflight.test.ts:566:20)
+(fail) 54. пользовательская функция без журнала → exit 1 до DROP, функция пережила отказ (§A1/A2) [1267.56ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_25 current_user=postgres
+db:reset: отказ до сноса — журнал отсутствует, но каталоги схем public/drizzle (и зависимые вне схем) содержат 83 значи
+мых объектов (включая зависимости, которые снёс бы DROP SCHEMA CASCADE) — reset запрещён до DROP
+(pass) 55. пользовательский тип без журнала → exit 1 до DROP, тип пережил отказ (§A1/A2) [1089.14ms]
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_26 current_user=postgres
+db:reset: чистая БД без журнала (vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_26; схем public/drizzle пусто) — reset разрешён, таблицу журнала создаст накатка
+db:reset: схемы public и drizzle пересозданы
+db:reset: пост-сверка журнала: 37 строк, хэши/порядок/дубли/лишние — ok
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: line: 46 столбцов, author_id=true
+db:reset: справочники залиты
+(pass) 57. действительно пустая БД (pg_class/pg_proc/pg_type/pg_depend пусты) → exit 0 (§A1: законный reset не блокируе
+тся) [978.70ms]
+scratch: all created DBs dropped
+
+tests\integration\migration-integrity.test.ts:
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 1. SQL file present, journal entry absent
+ → exit 1, DB journal not written (did not continue on bad precheck) [537.21ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 2. journal entry present, SQL file absent
+ → exit 1 [488.96ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 3. duplicated idx → exit 1 [528.14ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 4. duplicated tag → exit 1 [590.90ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 5. wrong idx order (caught by positional 
+sequence, not by sorting) → exit 1 [604.46ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 6. wrong when order (strictly increasing)
+ → exit 1 [714.24ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: NOT-APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 7. SQL file changed after apply → verify 
+exit 1 and repeated migrate gives no false PASS (journal 37, exit 1) [1071.45ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: NOT-APPLIED
+  drizzle.__drizzle_migrations: строк=36, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 8. DB journal row absent (0036) → verify 
+exit 1, notApplied contains 0036_line_author_id [1005.14ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=38, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 9. extra DB journal row (manual insert) →
+ verify exit 1 [970.97ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=38, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 10. duplicated DB hash → verify exit 1 [1
+038.32ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 11. FK on author_id points at wrong table
+ → verify exit 1 [1052.39ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (98): _neg_fk_target_other_key, _neg_fk_target_pkey, app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 12. FK on author_id points at wrong colum
+n → verify exit 1 [1096.71ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 13. FK on author_id with wrong delete rul
+e (CASCADE) → verify exit 1 [1094.95ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 45 столбцов, author_id=false
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 14. mandatory column line.author_id absen
+t → verify exit 1 and repeated migrate does not mask (exit 1) [1355.04ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (93): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 15. mandatory table shipment absent → ver
+ify exit 1 [1090.64ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 16. DB unavailable during check → exit 1 
+(unavailable), no exception, pool closed [193.65ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 17. migration error does not create a fal
+se success record (fresh DB: 0 rows; applied DB: 37, no 38th) [2510.40ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 18. repeated run is idempotent: exit 0, j
+ournal rows and schema unchanged [1219.51ms]
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_45 current_user=postgres
+миграционный инвентарь: файл есть, записи журнала нет: 0036_line_author_id.sql — штатный мигратор этот файл НИКОГДА не 
+применит
+миграционный инвентарь: записей журнала (36) != файлов (37) — пропуск или лишняя запись
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 19. db:reset: broken journal → exit 1 BEF
+ORE drop/apply and seed not poured (§2.4) [949.54ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: отказ до сноса — целевая БД недоступна (precheck): connect ECONNREFUSED 127.0.0.1:5435
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 20. reset: target DB unreachable → exit 1
+, schemas not dropped (pool closed) [1086.66ms]
+db:reset: отказ — целевая БД «vitauto_m25c_refused_4to_mxc7ilk4_aatgri_t21» (current_user=postgres, url-user=postgres) 
+не входит в точный allowlist (vitauto_proto + scratch-префиксы задачи); похожее имя/производственная БД не сбрасываются
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 21. reset: DB outside exact allowlist → e
+xit 1, the existing DB untouched [1008.72ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_47 current_user=postgres
+миграционный инвентарь: файл есть, записи журнала нет: 0036_line_author_id.sql — штатный мигратор этот файл НИКОГДА не 
+применит
+миграционный инвентарь: записей журнала (36) != файлов (37) — пропуск или лишняя запись
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 22. reset: corrupted journal before DROP 
+→ schemas not dropped [896.49ms]
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_48 current_user=postgres
+db:reset: чистая БД без журнала (vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_48; схем public/drizzle пусто) — reset разрешён, таблицу журнала создаст накатка
+db:reset: схемы public и drizzle пересозданы
+db:reset: пост-сверка журнала: 37 строк, хэши/порядок/дубли/лишние — ok
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: line: 46 столбцов, author_id=true
+db:reset: справочники залиты
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 23. reset: clean DB without a journal → l
+awful reset allowed (exit 0, seed poured) [1047.65ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_49 current_user=postgres
+db:reset: журнал БД до сноса: 37 строк
+db:reset: журнал-файлы до сноса (инвентарь каталога): запись журнала есть, файла нет: 0037_extra.sql
+db:reset: журнал-файлы до сноса (инвентарь каталога): записей журнала (38) != файлов (37) — пропуск или лишняя запись
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 24. reset: migration OK but post-check fo
+und a journal mismatch → seed NOT poured (exit 1, nomenclature 0) [924.45ms]
+db:reset: цель подтверждена — current_database=vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_50 current_user=postgres
+db:reset: чистая БД без журнала (vitauto_proto_round25c_mig_neg_4to_mxc7ilk4_aatgri_50; схем public/drizzle пусто) — reset разрешён, таблицу журнала создаст накатка
+db:reset: схемы public и drizzle пересозданы
+db:reset: пост-сверка журнала: 37 строк, хэши/порядок/дубли/лишние — ok
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+db:reset: line: 46 столбцов, author_id=true
+db:reset: сбой до завершения проверок — сид не выполнялся: syntax error at or near "invalid"
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 25. reset: seed error → exit 1, pools clo
+sed, single pool.end without double-close [1091.76ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 26. scratch: existing DB without a marker
+ is neither dropped nor used [396.84ms]
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 27. scratch: parallel runs never share on
+e DB (uniqueness per run) [1106.87ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (98): _neg_fk_target2_other_key, _neg_fk_target2_pkey, app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 28. FK on author_id → wrong ref table AND
+ column → verify exit 1 [951.91ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 29. wrong author_id type → verify exit 1 
+[999.48ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (95): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 30. critical index from db/schema/line.ts
+ missing → verify exit 1 [1025.17ms]
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  0000_wealthy_alice.sql: APPLIED
+  0001_neat_expediter.sql: APPLIED
+  0002_quick_bulldozer.sql: APPLIED
+  0003_chubby_blazing_skull.sql: APPLIED
+  0004_views.sql: APPLIED
+  0005_damp_loa.sql: APPLIED
+  0006_line_view.sql: APPLIED
+  0007_icy_leopardon.sql: APPLIED
+  0008_nice_caretaker.sql: APPLIED
+  0009_black_jean_grey.sql: APPLIED
+  0010_cynical_ben_grimm.sql: APPLIED
+  0011_salty_jimmy_woo.sql: APPLIED
+  0012_bored_hellion.sql: APPLIED
+  0013_demonic_zzzax.sql: APPLIED
+  0014_next_carnage.sql: APPLIED
+  0015_sharp_rocket_raccoon.sql: APPLIED
+  0016_broken_joseph.sql: APPLIED
+  0017_real_proudstar.sql: APPLIED
+  0018_rapid_morlun.sql: APPLIED
+  0019_chubby_pride.sql: APPLIED
+  0020_loud_shotgun.sql: APPLIED
+  0021_parallel_smasher.sql: APPLIED
+  0022_modern_ben_parker.sql: APPLIED
+  0023_long_lizard.sql: APPLIED
+  0024_orange_veda.sql: APPLIED
+  0025_misty_big_bertha.sql: APPLIED
+  0026_offer_links.sql: APPLIED
+  0027_known_spitfire.sql: APPLIED
+  0028_audit_details.sql: APPLIED
+  0029_broken_nicolaos.sql: APPLIED
+  0030_process_step.sql: APPLIED
+  0031_long_hellfire_club.sql: APPLIED
+  0032_unusual_menace.sql: APPLIED
+  0033_audit_immutable.sql: APPLIED
+  0034_audit_no_truncate.sql: APPLIED
+  0035_stock_links.sql: APPLIED
+  0036_line_author_id.sql: APPLIED
+  drizzle.__drizzle_migrations: строк=37, файлов=37
+  индексы/ограничения public (96): app_user_login_idx, app_user_pkey, audit_at_idx, audit_entity_idx, audit_log_pkey, audit_user_idx, batch_pkey, batch_supplier_idx, brand_name_idx, brand_pkey, car_attribute_car_idx, car_attribute_kind_idx, car_attribute_pkey, car_pkey, car_status_idx, car_vin_idx, contract_counterparty_idx, contract_pkey, counterparty_inn_idx, counterparty_name_idx, counterparty_pkey, customer_order_number_idx, customer_order_pkey, department_code_idx, department_pkey, employee_department_idx, employee_pkey, employee_role_idx, idempotency_key_created_idx, idempotency_key_pkey, idempotency_key_uniq, invoice_order_idx, invoice_pkey, invoice_status_idx, invoice_supplier_order_idx, job_pkey, job_state_idx, line_customer_order_idx, line_fact_pkey, line_id_version_idx, line_mark_pkey, line_nomenclature_idx, line_parent_line_idx, line_pkey, line_status_idx, line_supplier_order_idx, maintenance_rule_model_idx, maintenance_rule_pkey, nomenclature_analog_idx, nomenclature_article_idx, nomenclature_code_idx, nomenclature_ext_code_idx, nomenclature_name_idx, nomenclature_pkey, notice_node_idx, notice_pkey, notice_unread_idx, organization_pkey, payment_form_pkey, receipt_number_idx, receipt_pkey, return_order_kind_idx, return_order_number_idx, return_order_pkey, return_order_status_idx, scheduled_job_pkey, scheduled_job_run_name_idx, scheduled_job_run_pkey, scheduled_job_run_started_idx, service_kind_pkey, shipment_number_idx, shipment_pkey, shipment_status_idx, stock_move_kind_idx, stock_move_line_idx, stock_move_nomenclature_idx, stock_move_pkey, stock_move_place_idx, stock_move_work_order_idx, storage_cell_pkey, storage_cell_zone_idx, supplier_offer_nomenclature_idx, supplier_offer_pair_idx, supplier_offer_pkey, supplier_offer_supplier_idx, supplier_order_number_idx, supplier_order_pkey, supplier_order_status_idx, unit_pkey, warehouse_pkey, warehouse_zone_code_idx, warehouse_zone_pkey, work_order_closed_idx, work_order_number_idx, work_order_pkey, work_order_status_idx
+  line: 46 столбцов, author_id=true
+(pass) migration integrity: negative scenarios TASK 10.17-C §3 + 10.17-D §6 > 31. ORM: author_id is in the Drizzle mode
+l AND matches the factual schema (uuid + FK app_user.id SET NULL) [1224.85ms]
+scratch artefacts not dropped by the environment: vitauto_m25c_refused_4to_mxc7ilk4_aatgri_t21, vitauto_m25c_refused_4t
+o_mxc7ilk4_aatgri_reserved_no_marker (§3.7 — explicit message)
+
+2 tests failed:
+(fail) 53. materialized view без журнала → exit 1 до DROP, mv пережила отказ (§A1) [1476.33ms]
+(fail) 54. пользовательская функция без журнала → exit 1 до DROP, функция пережила отказ (§A1/A2) [1267.56ms]
+
+ 55 pass
+ 2 fail
+ 230 expect() calls
+Ran 57 tests across 2 files. [243.47s]
+
