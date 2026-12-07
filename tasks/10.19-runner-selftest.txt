@@ -1,0 +1,18 @@
+﻿
+S1 PASS path checks source+target
+S2 PASS target_precreated_before_move=True logs_outside_target=True
+S3 PASS refuses existing target without own .git
+S4 PASS no foreign PG reuse; own cluster; free-port fail-closed
+S5 PASS own server only on free port; no foreign reuse
+S6 PASS atomic lock+PID; refuse foreign live
+S7 PASS .pgdata marker adopt-own-only / refuse unmarked
+S8 PASS history preserved; no git init; own-root check
+S9 PASS no destructive user-DB ops
+S10 PASS no push/merge/rebase/force-push
+S11 PASS per-phase distinct exit codes
+S12 PASS logs saved + report
+S13 PASS continue-from-checkpoint; idempotent
+S14 PASS no false PASS; fail-closed
+S15 PASS clean install isolated + e2e attempt flag
+RUNNER_SELFTEST=PASS
+SELFTEST_15_N=15/15
