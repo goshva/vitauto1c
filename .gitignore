@@ -28,6 +28,12 @@ srvinfo/
 # сведения о машине от preflight-1c.ps1
 1c-env.json
 
+# pipeline: сгенерированные артефакты результатов этапов не отслеживаются (пишутся только в run-каталоги владельца/песочницы)
+-ExtractSha/
+tasks/pipeline/run/stage-*/
+tasks/pipeline/run/pipeline-result.json
+tasks/pipeline/run/pipeline.lock.dir/
+
 # Python
 __pycache__/
 
