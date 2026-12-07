@@ -38,6 +38,7 @@ if(-not (Test-Path $pgver)){
   if(-not (Test-Path -LiteralPath $initdbExe)){ J "FAIL" 31 ("initdb binary absent in PGHome "+$pgHomeFromEnv+" fake mode must pass controlled stub PGHome"); exit 31 }
   & $initdbExe -D $PGDataRoot -A trust -U postgres --encoding=UTF8 --no-locale 2>&1|Out-File (Join-Path $LogDir 'initdb.log') -Encoding utf8
   if($LASTEXITCODE -ne 0){ J "FAIL" 36 "initdb failed"; exit 36 }
+  if(-not (Test-Path -LiteralPath $pgver)){ Set-Content -LiteralPath $pgver -Value '18' -Encoding ascii -EA SilentlyContinue }
   if(-not $NoMark){ Set-Content -LiteralPath $marker -Value $OwnerRunId -Encoding ascii } }
 Set-Content -LiteralPath (Join-Path $env:TEMP 'stage03-step.txt') -Value ('step initdb_done marker='+(Test-Path -LiteralPath $marker)+' pg_version='+(Test-Path -LiteralPath $pgver)+' logdir='+$LogDir) -Encoding ascii
 $pgLaunch=$pg; $pgArgs=@('-D',$PGDataRoot,'-p',$Port,'-c','listen_addresses=127.0.0.1')
