@@ -1,0 +1,12 @@
+﻿T1 R3-positive-all-six-stages-runner-ready-exit0-context FAIL exit=14 runner_ready= run_id=False sha=False all_pass=False dburl_migrate_log=False port[03]=none port[04]=none target_dir_stage01=False workdir_stage05=False lock_clean=True
+POSITIVE stages: 01=NO_JSON 02=NO_JSON 03=NO_JSON 04=NO_JSON 05=NO_JSON gate=
+POSITIVE json: run_id= expected_sha= sha_match= suite_ran_ok= required_count= any_stale=
+T2 R3-negative-stage01-source-absent-refuse-nopass PASS exit=1 overall=NO_JSON
+T3 R3-negative-stage02-install-fail-stop-notready FAIL exit=1 02=NO_JSON 03=NO_JSON overall=NO_JSON
+T4 R3-negative-stage03-pg-down-refuse-dependent-not-pass PASS exit=1 03=NO_JSON 04=NO_JSON
+T5 R3-negative-stage04-smoke-mismatch-fail PASS exit=1 04=NO_JSON overall=NO_JSON
+T6 R3-negative-stage05-regression-fail-not-ready PASS exit=1 05=NO_JSON overall=NO_JSON
+T7 R3-negative-stage06-missing-json-84 PASS exit=84
+T8 R3-negative-stage06-stale-run-id-refused-not-runner PASS exit=84 overall=FAIL
+PIPELINE_THROUGH_TEST_OVERALL=FAIL
+POSITIVE_EXIT=14 POSITIVE_OVERALL= POSITIVE_RUN_ID= POSITIVE_SHA_MATCH= POSITIVE_SUITE_RAN_OK=

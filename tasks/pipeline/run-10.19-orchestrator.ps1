@@ -1,4 +1,4 @@
-param([string]$SourceDir='C:\Bases1C\vitauto1c\vitauto-standalone',[string]$TargetDir='C:\Bases1C\vitauto-standalone',[string]$LogRoot='C:\Bases1C\vitauto1c\tasks\pipeline\run',[string]$OwnerRunId='10.19-owner',[string]$ExtractSha='',[string]$PGDataRoot='C:\Bases1C\vitauto-standalone\.pgdata',[int]$PGPort=0,[string]$DBName='',[string]$BunExe='bun',[string]$WorkDir='C:\Bases1C\vitauto-standalone',[switch]$SandboxMode,[switch]$SkipRegression,[switch]$SkipE2E,[switch]$NoLock)
+﻿param([string]$SourceDir='C:\Bases1C\vitauto1c\vitauto-standalone',[string]$TargetDir='C:\Bases1C\vitauto-standalone',[string]$LogRoot='C:\Bases1C\vitauto1c\tasks\pipeline\run',[string]$OwnerRunId='10.19-owner',[string]$ExtractSha='',[string]$PGDataRoot='C:\Bases1C\vitauto-standalone\.pgdata',[int]$PGPort=0,[string]$DBName='',[string]$BunExe='bun',[string]$WorkDir='C:\Bases1C\vitauto-standalone',[switch]$SandboxMode,[switch]$SkipRegression,[switch]$SkipE2E,[switch]$SkipServerStart,[switch]$NoLock
 $ErrorActionPreference='Continue'
 function NormP([string]$p){ try{return [System.IO.Path]::GetFullPath($p)}catch{return $p} }
 $srcFull=NormP $SourceDir; $tgtFull=NormP $TargetDir
