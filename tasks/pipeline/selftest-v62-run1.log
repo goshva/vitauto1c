@@ -1,0 +1,13 @@
+﻿powershell : At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v62.ps1:49 char:183
+строка:1 знак:129
++ ... ew($false); powershell -NoProfile -ExecutionPolicy Bypass -File "C:\B ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (At C:\Bases1C\v...ps1:49 char:183:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
++ ... t06'),'-OwnerRunId',$ownId6,'-WorkDir',$live '-NoMark:$false') (Join- ...
++                                                  ~~~~~~~~~~~~~~~~
+Unexpected token ''-NoMark:$false'' in expression or statement.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedToken
+ 

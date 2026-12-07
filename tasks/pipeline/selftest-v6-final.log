@@ -1,0 +1,185 @@
+﻿powershell : Start-Process : Access is denied
+строка:1 знак:129
++ ... ew($false); powershell -NoProfile -ExecutionPolicy Bypass -File "C:\B ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Start-Process : Access is denied:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:14 char:3
++   Start-Process powershell -ArgumentList (@('-NoProfile','-ExecutionP ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:15 char:9
++   $proc=Start-Process powershell -ArgumentList (@('-NoProfile','-Exec ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S1 R2-01-no-path-substitution-nonzero PASS exit= status=NO_JSON
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:58
++ ... { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ|denied| ...
++                                                      ~~~~~~~~~~~~
+Unexpected token 'РєР°Р·Р°РЅРѕ' in expression or statement.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:58
++ ... { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ|denied| ...
++                                                      ~~~~~~~~~~~~
+Missing closing ')' after expression in 'if' statement.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:95
++ ... |cannot find'){ J "BLOCKED_ENV" 31 ("sandbox target write blocked (pa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The string is missing the terminator: '.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:9
++   catch { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ ...
++         ~
+Missing closing '}' in statement block or type definition.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:17 char:66
++ if(-not (Test-Path -LiteralPath 'C:\Bases1C\vitauto-standalone')){
++                                                                  ~
+Missing closing '}' in statement block or type definition.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedToken
+ 
+S2 R2-01-sandbox-blocked-nonzero-source-git-preserved PASS exit=1 status=NO_JSON source_git_still=True
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:14 char:3
++   Start-Process powershell -ArgumentList (@('-NoProfile','-ExecutionP ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:15 char:9
++   $proc=Start-Process powershell -ArgumentList (@('-NoProfile','-Exec ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S3 R2-08-lock-held-live-pid-refuses-nonzero PASS exit=
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:58
++ ... { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ|denied| ...
++                                                      ~~~~~~~~~~~~
+Unexpected token 'РєР°Р·Р°РЅРѕ' in expression or statement.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:58
++ ... { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ|denied| ...
++                                                      ~~~~~~~~~~~~
+Missing closing ')' after expression in 'if' statement.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:95
++ ... |cannot find'){ J "BLOCKED_ENV" 31 ("sandbox target write blocked (pa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The string is missing the terminator: '.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:9
++   catch { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ ...
++         ~
+Missing closing '}' in statement block or type definition.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:17 char:66
++ if(-not (Test-Path -LiteralPath 'C:\Bases1C\vitauto-standalone')){
++                                                                  ~
+Missing closing '}' in statement block or type definition.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedToken
+ 
+S4 R2-06-unmarked-pgdata-refuse-no-retroactive-marker PASS exit=33 retro_marker=
+S5 R2-05-protected-db-name-refused-nonzero PASS exit=39
+S6 live-preflight-proven-migrate-verify-seed-unit-after-seed FAIL exit=41 status=FAIL preflight_chars=266 unit_after_seed_present=False
+S7 R2-install-isolated-exit0-deps-resolve-lockfile-unchanged FAIL exit=21 status=FAIL lockfile_dirty= drizzle_resolves=False
+S8 empty-test-set-not-pass FAIL exit=62
+S9 regression-not-run-not-accepted PASS status=NOT_ACCEPTED
+S10 e2e-not-run-not-accepted PASS gate-e2e=not_run_sandbox_status=NOT_ACCEPTED playwright_version_only_refused_as_e2e_evidence
+
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:14 char:3
++   Start-Process powershell -ArgumentList (@('-NoProfile','-ExecutionP ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:15 char:9
++   $proc=Start-Process powershell -ArgumentList (@('-NoProfile','-Exec ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S11 R2-07-smoke-assertion-mismatch-exits-nonzero PASS exit= status=FAIL
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:14 char:3
++   Start-Process powershell -ArgumentList (@('-NoProfile','-ExecutionP ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:15 char:9
++   $proc=Start-Process powershell -ArgumentList (@('-NoProfile','-Exec ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S12 R2-07-anon-401-vs-200-mismatch-fails PASS exit= status=FAIL
+S13 missing-mandatory-json-fail-84 PASS exit=84 json={
+    "overall_status":  "FAIL",
+    "timestamp":  "2026-12-07T09:36:51.2807298+03:00",
+    "detail":  "missing mandatory stage json: stage-01-result.json,stage-02-result.json,stage-03-result.json",
+    "pipeline":  "10.19-R3",
+    "exit_code":  84
+}
+
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:14 char:3
++   Start-Process powershell -ArgumentList (@('-NoProfile','-ExecutionP ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:15 char:9
++   $proc=Start-Process powershell -ArgumentList (@('-NoProfile','-Exec ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S14 R2-11-path-normalization-equality-refused PASS exit=
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:14 char:3
++   Start-Process powershell -ArgumentList (@('-NoProfile','-ExecutionP ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:15 char:9
++   $proc=Start-Process powershell -ArgumentList (@('-NoProfile','-Exec ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S15 R2-12-rerun-checkpoint-idempotent-exit13 FAIL exit= stage01_json_present_after_rerun=False
+SELFTEST_V6_OVERALL=FAIL
+SELFTEST_V6_15_N=11/15
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:58
++ ... { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ|denied| ...
++                                                      ~~~~~~~~~~~~
+Unexpected token 'РєР°Р·Р°РЅРѕ' in expression or statement.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:58
++ ... { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ|denied| ...
++                                                      ~~~~~~~~~~~~
+Missing closing ')' after expression in 'if' statement.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:95
++ ... |cannot find'){ J "BLOCKED_ENV" 31 ("sandbox target write blocked (pa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The string is missing the terminator: '.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:19 char:9
++   catch { $msg=$_.Exception.Message; if($msg -match 'РћС‚РєР°Р·Р°РЅРѕ ...
++         ~
+Missing closing '}' in statement block or type definition.
+At C:\Bases1C\vitauto1c\tasks\pipeline\stage-01-extract.ps1:17 char:66
++ if(-not (Test-Path -LiteralPath 'C:\Bases1C\vitauto-standalone')){
++                                                                  ~
+Missing closing '}' in statement block or type definition.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedToken
+ 
+LOCK_HELD_LIVE_PID 9528

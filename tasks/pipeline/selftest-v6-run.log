@@ -1,0 +1,52 @@
+﻿powershell : Start-Process : Access is denied
+строка:1 знак:129
++ ... ew($false); powershell -NoProfile -ExecutionPolicy Bypass -File "C:\B ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Start-Process : Access is denied:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:18 char:4
++ $s=Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPol ...
++    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S1 R2-01-path-substitution-refused FAIL exit= status=
+S2 R2-01-sandbox-blocked-exit31-source-not-moved FAIL exit=1 status= source_git_still=True
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:30 char:5
++ $s3=Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPo ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S3 R2-08-lock-held-live-pid-refuse-20 FAIL exit=
+S4 R2-06-unmarked-pgdata-refuse-no-retro-mark PASS exit=33 retro_marker=
+S5 R2-05-protected-db-name-stop-39 FAIL exit=34
+S6 live-preflight-proven-db-unit-after-seed FAIL exit=34 status=FAIL preflight_written=False unit_after_seed_present=False
+S7 R2-install-isolated-exit0-deps-resolve-lockfile-unchanged FAIL exit=21 status=FAIL lockfile_dirty= drizzle=False
+S8 empty-test-set-not-pass FAIL exit=62 gate=
+S9 regression-not-run-not-accepted PASS status=NOT_ACCEPTED
+S10 e2e-not-run-not-accepted PASS gate-e2e=not_run_sandbox_status=NOT_ACCEPTED playwright_version_only_refused_as_e2e_evidence
+
+S11 R2-07-smoke-assertions-executed PASS exit=51 health_actual_in_log=False
+S12 R2-07-anon-401-vs-200-mismatch-fails FAIL exit=51 assertions_logged=
+S13 missing-mandatory-json-fail PASS exit=84 json={
+    "overall_status":  "FAIL",
+    "timestamp":  "2026-12-07T09:32:06.7886193+03:00",
+    "detail":  "missing mandatory stage json: stage-01-result.json,stage-02-result.json,stage-03-result.json",
+    "pipeline":  "10.19-R3",
+    "exit_code":  84
+}
+
+S14 R2-11-path-normalization-equality FAIL exit=1
+Start-Process : Access is denied
+At C:\Bases1C\vitauto1c\tasks\pipeline\run-10.19-selftest-v6.ps1:97 char:6
++ $s15=Start-Process powershell -ArgumentList '-NoProfile','-ExecutionP ...
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Start-Process], Win32Exception
+    + FullyQualifiedErrorId : System.ComponentModel.Win32Exception,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+S15 R2-12-rerun-checkpoint-idempotent-13 FAIL exit=
+SELFTEST_V6_OVERALL=PASS
+SELFTEST_V6_CASES_DONE=0
