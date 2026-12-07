@@ -1,0 +1,27 @@
+﻿
+PARITY_GATE location_actual=C:\Bases1C\vitauto1c\vitauto-standalone
+standalone_main_sha=65967d0bc09a1c306336b858756d0ebdbb62e0df
+source_head_sha=dbe9c4e52017da607d0be56605d9768c8096165c
+SRC_TRACKED_PROTO=761
+STANDALONE_MAIN=760
+REQUIRED_MINUS_EXCL=758
+MISSING_REQUIRED=0
+UNEXPECTED_NONPROV=0
+CONTENT_MISMATCH_REQUIRED=0
+EXCLUDED_TRACKED_COUNT=2
+EXCLUDED_TRACKED: "proto/.tmp \321\204\320\270\320\275\320\260\320\273-pg.out"
+EXCLUDED_TRACKED: dist/server.js
+EXCL_DIR: node_modules standalone_present=True src_tracked=0
+EXCL_DIR: .tmp standalone_present=True src_tracked=0
+EXCL_DIR: backups standalone_present=False src_tracked=0
+EXCL_DIR: dist standalone_present=False src_tracked=1
+EXCL_DIR: e2e-report standalone_present=False src_tracked=0
+EXCL_DIR: e2e-shots standalone_present=False src_tracked=0
+EXCL_DIR: test-results standalone_present=False src_tracked=0
+EXCL_DIR: e2e/.auth standalone_present=False src_tracked=0
+EXCL_DIR: .env standalone_present=False src_tracked=0
+EXCL_DIR: logs standalone_present=True src_tracked=34
+SELFREF_MANIFEST_EXCLUDED_FROM_CONTENT_IDENTITY=reports/project-design/82-task-10-18-manifest.json
+PROVENANCE_OWN_FILE=STANDALONE_PROVENANCE.md
+PARITY_GATE MISSING_REQUIRED=0 UNEXPECTED_NONPROV=0 CONTENT_MISMATCH_REQUIRED=0
+PARITY_GATE EXIT=0
