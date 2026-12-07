@@ -1,6 +1,8 @@
 param([string]$WorkDir='C:\Bases1C\vitauto-standalone',[string]$LogDir='C:\Bases1C\vitauto1c\tasks\pipeline\run\stage-02',[string]$BunExe='bun',[string]$LockFile='C:\Bases1C\vitauto1c\bun.lock',[string]$TargetDirActual='',[string]$RunId='',[string]$ExtractSha='',[hashtable]$RunContext=@{})
 $ErrorActionPreference='Continue'
 if(-not $script:UseBun){ $script:UseBun=$BunExe }
+function EnsureBunToken($prefer){ $t=$prefer; if([string]::IsNullOrWhiteSpace($t) -or -not (Test-Path -LiteralPath $t)){ $g=Get-Command 'bun.cmd' -EA SilentlyContinue; if($g){$t=$g.Source} }; if([string]::IsNullOrWhiteSpace($t) -or -not (Test-Path -LiteralPath $t)){ $g=Get-Command 'bun' -EA SilentlyContinue; if($g){$t=$g.Source} }; if([string]::IsNullOrWhiteSpace($t)){ $t='bun.cmd' }; return $t }
+$script:UseBun=EnsureBunToken $script:UseBun
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $r=Join-Path $LogDir 'stage-02-result.json'
 $nm=Join-Path $WorkDir 'node_modules'

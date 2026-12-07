@@ -1,6 +1,7 @@
 param([string]$WorkDir='C:\Bases1C\vitauto-standalone',[string]$LogDir='C:\Bases1C\vitauto1c\tasks\pipeline\run\stage-05',[string]$BunExe='bun',[int]$TimeoutMs=300000,[string]$TestDir='tests',[switch]$SkipRegression,[switch]$SkipE2E,[string]$BusinessTest='tests/integration/orders.test.ts',[string]$RunId='',[string]$ExtractSha='',[switch]$EmptySetProbe,[switch]$SandboxMode,[switch]$SkipServerStart,[hashtable]$RunContext=@{})
 $ErrorActionPreference='Continue'
 if(-not $script:UseBun){ $script:UseBun=$BunExe }
+function EnsureBunToken($prefer){ $t=$prefer; if([string]::IsNullOrWhiteSpace($t) -or -not (Test-Path -LiteralPath $t)){ $g=Get-Command 'bun.cmd' -EA SilentlyContinue; if($g){$t=$g.Source} }; if([string]::IsNullOrWhiteSpace($t) -or -not (Test-Path -LiteralPath $t)){ $g=Get-Command 'bun' -EA SilentlyContinue; if($g){$t=$g.Source} }; if([string]::IsNullOrWhiteSpace($t)){ $t='bun.cmd' }; return $t }
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $r=Join-Path $LogDir 'stage-05-result.json'
 $emptySetFail=$false; $suiteRan=0
@@ -27,6 +28,7 @@ function StubEvidencePath($name){
   if($alt -and (Test-Path -LiteralPath $alt)){ $altContent=Get-Content -LiteralPath $alt -Raw -EA SilentlyContinue; if(-not [string]::IsNullOrWhiteSpace($altContent)){ return $alt } }
   return $nested }
 function BunTestFile($rel,$logName){
+  $script:UseBun=EnsureBunToken $script:UseBun
   $logf=StubEvidencePath $logName; $writeLog=Join-Path $LogDir $logName; Push-Location $WorkDir
   if(-not [string]::IsNullOrWhiteSpace($BunExe) -and (Test-Path -LiteralPath $BunExe)){ & $script:UseBun test $rel --parallel=1 --timeout=$TimeoutMs 2>&1 | Out-File $writeLog -Encoding utf8 } else { if(-not $script:UseBun){$script:UseBun=(Get-Command bun.cmd -EA SilentlyContinue).Source}; & $script:UseBun test $rel --parallel=1 --timeout=$TimeoutMs 2>&1 | Out-File $writeLog -Encoding utf8 }
   $ex=$LASTEXITCODE; Pop-Location

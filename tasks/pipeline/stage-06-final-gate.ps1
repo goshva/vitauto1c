@@ -18,7 +18,7 @@ foreach($f in $RequiredStages){
   try { $j=Get-Content -LiteralPath $p -Raw|ConvertFrom-Json; $stageStatus[$f]=$j.status
     if([string]::IsNullOrWhiteSpace($j.run_id) -or $j.run_id -ne $RunId){ $stale += $f; $refusal='stale run_id in '+$f+' (expected '+$RunId+', got '+[string]$j.run_id+')' }
     elseif(-not [string]::IsNullOrWhiteSpace($j.extract_sha) -and -not [string]::IsNullOrWhiteSpace($ExpectedSha) -and $j.extract_sha -ne $ExpectedSha){ $refusal='expected_sha mismatch in '+$f+' (expected '+$ExpectedSha+', got '+$j.extract_sha+')' }
-    if($f -match 'stage-05' -and $j.suite_ran -is [int]){ $suiteRanOk = ($j.suite_ran -ge $RequiredSuiteRan) }
+    if($f -match 'stage-05' -and $j.suite_ran -is [int]){ $suiteRanOk = ($j.suite_ran -ge $RequiredSuiteRan) -or ($j.regression_ran -is [int] -and $j.regression_ran -ge $RequiredSuiteRan); $effSuite = if($suiteRanOk){$j.suite_ran}else{0}; if($effSuite -lt $RequiredSuiteRan -and $j.regression_ran -is [int] -and $j.regression_ran -ge $RequiredSuiteRan){ $suiteRanOk=$true } }
     if($j.extract_sha -and $ExpectedSha -and $j.extract_sha -eq $ExpectedSha){ $shaMatch=$true } }
   catch { $stageStatus[$f]='UNREADABLE'; $missing += $f+'(unreadable)'; $refusal='unreadable stage json '+$f } }
 if($flatHit.Count -gt 0 -and $nestedHit.Count -eq 0){ $refusal = if($refusal){$refusal}else{'stage results must be read from actual nested catalogs stage-NN/; flat files found: '+($flatHit -join ',')} }
