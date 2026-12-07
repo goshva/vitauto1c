@@ -1,0 +1,23 @@
+﻿
+SRC_TRACKED_PROTO=761 STANDALONE_MAIN=760
+REQUIRED_MINUS_EXCL=759 MISSING_REQUIRED=1
+MISS: "proto/.tmp \321\204\320\270\320\275\320\260\320\273-pg.out"
+UNEXPECTED_NONPROV=0
+SRC_BLOBS=761 SA_BLOBS=760
+COUNT_ONLY_IN_SRC_NOT_IN_SA=1
+CONTENT_MISMATCH_REQUIRED=0
+---EXCLUSION_MANIFEST_TRACKED_NOT_COPIED---
+EXCLUDED_TRACKED: "proto/.tmp \321\204\320\270\320\275\320\260\320\273-pg.out"
+EXCLUDED_TRACKED: dist/server.js
+---EXCLUSION_MANIFEST_GENERATED_DIRS---
+EXCL_DIR: node_modules standalone_present=False src_tracked=0
+EXCL_DIR: .tmp standalone_present=False src_tracked=0
+EXCL_DIR: backups standalone_present=False src_tracked=0
+EXCL_DIR: dist standalone_present=False src_tracked=1
+EXCL_DIR: e2e-report standalone_present=False src_tracked=0
+EXCL_DIR: e2e-shots standalone_present=False src_tracked=0
+EXCL_DIR: test-results standalone_present=False src_tracked=0
+EXCL_DIR: e2e/.auth standalone_present=False src_tracked=0
+EXCL_DIR: .env standalone_present=False src_tracked=0
+EXCL_DIR: logs standalone_present=True src_tracked=34
+DONE
