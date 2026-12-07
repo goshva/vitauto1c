@@ -1,4 +1,4 @@
-$ErrorActionPreference='Continue'
+﻿$ErrorActionPreference='Continue'
 $root='C:\Bases1C\vitauto1c'; $pipe=Join-Path $root 'tasks\pipeline'
 $live=Join-Path $root 'vitauto-standalone'
 $bun='C:\Users\User02\AppData\Roaming\npm\node_modules\bun\bin\bun.exe'; if(-not (Test-Path $bun)){ $bun='bun' }
@@ -46,7 +46,7 @@ Copy-Item -LiteralPath "$env:SystemRoot\System32\cmd.exe" -Destination (Join-Pat
 
 @'
 @echo off
-echo 18 > "%~1\PG_VERSION" 2>nul
+echo 18 > "%~2\PG_VERSION" 2>nul & echo 18 > "%~1\PG_VERSION" 2>nul & if exist "%~2\PG_VERSION" exit /b 0
 echo STUB initdb ARGS=%* >> "%FAKE_LOG_DIR%\stub-evidence.txt" 2>nul
 exit /b 0
 '@ | Set-Content -LiteralPath (Join-Path $stub 'initdb.cmd') -Encoding ascii
@@ -198,5 +198,6 @@ Write-Output ("SELFTEST_V62_OVERALL="+$selftestWord)
 Write-Output ("SELFTEST_V62_DONE_N="+$pc+"/"+$cases.Count)
 if($fc -ne 0){ exit 1 }
 exit 0
+
 
 

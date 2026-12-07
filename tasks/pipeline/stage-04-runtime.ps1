@@ -54,7 +54,7 @@ else { $health=(Hc ('http://127.0.0.1:'+$Port+'/health') 6).Trim(); $root=(Hc ('
 Set-Content -LiteralPath (Join-Path $LogDir 'stage-04-actual.txt') -Value ('port='+$Port+' health_actual='+$health+' root_actual='+$root+' expected_health='+$ExpectedHealth+' expected_anon_root='+$ExpectedAnonRoot+' run_id='+$RunId+' server_pid='+$serverLaunched+' dburl='+$DBUrl+' db_name='+$DBName+' work_dir='+$WorkDir) -Encoding ascii
 if($health -eq '500'){ $http500=$true }
 if($root -eq '500'){ $http500=$true }
-$expect=@{ health=$ExpectedHealth; anon_root=$ExpectedAnonRoot; session_admin=$ExpectedSessionAdmin; session_manager=$ExpectedSessionManager; orders_401=$ExpectedOrders401; lines_401=$ExpectedLines401; orders_auth_admin=$ExpectedOrdersAuthAdmin; orders_post_denied=$ExpectedPostDenied }
+$expect=@{ health=$ExpectedHealth; anon_root=$ExpectedAnonRoot; session_admin=$ExpectedSessionAdmin; session_manager=$ExpectedSessionManager; orders_401=$ExpectedOrders401; lines_401=$ExpectedLines401; orders_auth_admin=$ExpectedOrdersAuthAdmin; orders_post_denied=$ExpectedPostDenied; acl_post_lines_no_auth=$ExpectedLines401 }
 $cases=@(
   @{n='health';u=('http://127.0.0.1:'+$Port+'/health')},
   @{n='anon_root';u=('http://127.0.0.1:'+$Port+'/')},

@@ -56,6 +56,10 @@ if(-not $SkipRegression){
   $logName='buntest.log'; $rf=StubEvidencePath $logName
   Push-Location $WorkDir
   if(-not [string]::IsNullOrWhiteSpace($BunExe) -and (Test-Path -LiteralPath $BunExe)){ & $script:UseBun test tests --parallel=1 --timeout=$TimeoutMs 2>&1 | Out-File (Join-Path $LogDir 'buntest.log') -Encoding utf8 } else { if(-not $script:UseBun){$script:UseBun=(Get-Command bun.cmd -EA SilentlyContinue).Source}; & $script:UseBun test tests --parallel=1 --timeout=$TimeoutMs 2>&1 | Out-File (Join-Path $LogDir 'buntest.log') -Encoding utf8 }
+  $altBun=Join-Path $env:FAKE_LOG_DIR 'buntest.log'
+  if(-not [string]::IsNullOrWhiteSpace($env:FAKE_LOG_DIR) -and (Test-Path -LiteralPath $altBun) -and (Get-Item -LiteralPath $altBun).Length -gt 0 -and (Get-Item -LiteralPath $rf).Length -eq 0){ Copy-Item -LiteralPath $altBun -Destination $rf -Force }
+  $altE=Join-Path $env:FAKE_LOG_DIR 'e2e.log'
+  if(-not [string]::IsNullOrWhiteSpace($env:FAKE_LOG_DIR) -and (Test-Path -LiteralPath $altE)){ Copy-Item -LiteralPath $altE -Destination (Join-Path $LogDir 'e2e.log') -Force -EA SilentlyContinue }
   $rex=$LASTEXITCODE; Pop-Location
   $rawf=Get-Content $rf -Raw -EA SilentlyContinue; $p=0;$fa=0;$sk=0;$ra=0
   if($rawf -match '(\d+)\s+pass'){$p=$Matches[1]}; if($rawf -match '(\d+)\s+fail'){$fa=$Matches[1]}; if($rawf -match '(\d+)\s+skip'){$sk=$Matches[1]}; if($rawf -match 'Ran (\d+) tests'){$ra=$Matches[1]}

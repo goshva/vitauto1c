@@ -1,4 +1,4 @@
-$ErrorActionPreference='Continue'
+﻿$ErrorActionPreference='Continue'
 $root='C:\Bases1C\vitauto1c'; $pipe=Join-Path $root 'tasks\pipeline'
 $Td=Join-Path $env:TEMP '10.19-through-test'
 if(Test-Path -LiteralPath $Td){ Remove-Item -Recurse -Force $Td -EA SilentlyContinue }
@@ -52,7 +52,7 @@ Copy-Item -LiteralPath "$env:SystemRoot\System32\cmd.exe" -Destination (Join-Pat
 
 @'
 @echo off
-echo 18 > "%~1\PG_VERSION" 2>nul
+echo 18 > "%~2\PG_VERSION" 2>nul & echo 18 > "%~1\PG_VERSION" 2>nul & if exist "%~2\PG_VERSION" exit /b 0
 echo STUB initdb ARGS=%* >> "%FAKE_LOG_DIR%\stub-evidence.txt" 2>nul
 exit /b 0
 '@ | Set-Content -LiteralPath (Join-Path $stub 'initdb.cmd') -Encoding ascii
@@ -244,4 +244,5 @@ $nowSha=git -C $root rev-parse HEAD 2>&1|Select-Object -First 1
 Write-Output ("NEW_SHA="+$nowSha)
 if($fc -ne 0){ exit 1 }
 exit 0
+
 
