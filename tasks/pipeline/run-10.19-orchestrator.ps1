@@ -1,4 +1,4 @@
-param([string]$SourceDir='C:\Bases1C\vitauto1c\vitauto-standalone',[string]$TargetDir='C:\Bases1C\vitauto-standalone',[string]$LogRoot='C:\Bases1C\vitauto1c\tasks\pipeline\run',[string]$OwnerRunId='10.19-owner',[string]$ExtractSha='',[string]$PGDataRoot='C:\Bases1C\vitauto-standalone\.pgdata',[int]$PGPort=0,[string]$DBName='',[string]$BunExe='bun',[string]$PGHome='C:\Program Files\PostgreSQL 1C\18\bin',[string]$WorkDir='C:\Bases1C\vitauto-standalone',[switch]$SandboxMode,[switch]$SkipRegression,[switch]$SkipE2E,[switch]$SkipServerStart,[switch]$NoLock)
+﻿param([string]$SourceDir='C:\Bases1C\vitauto1c\vitauto-standalone',[string]$TargetDir='C:\Bases1C\vitauto-standalone',[string]$LogRoot='C:\Bases1C\vitauto1c\tasks\pipeline\run',[string]$OwnerRunId='10.19-owner',[string]$ExtractSha='',[string]$PGDataRoot='C:\Bases1C\vitauto-standalone\.pgdata',[int]$PGPort=0,[string]$DBName='',[string]$BunExe='bun',[string]$PGHome='C:\Program Files\PostgreSQL 1C\18\bin',[string]$WorkDir='C:\Bases1C\vitauto-standalone',[switch]$SandboxMode,[switch]$SkipRegression,[switch]$SkipE2E,[switch]$SkipServerStart,[switch]$NoLock)
 $ErrorActionPreference='Continue'
 function NormP([string]$p){ try{return [System.IO.Path]::GetFullPath($p)}catch{return $p} }
 $srcFull=NormP $SourceDir; $tgtFull=NormP $TargetDir
@@ -27,6 +27,7 @@ function RunStage($num,$script,[hashtable]$paramHash){
 if(-not $ExtractSha){ $ExtractSha=git -C $srcFull rev-parse HEAD 2>&1|Select-Object -First 1 }
 $runId=$OwnerRunId
 $RunContext=@{ run_id=$runId; extraction_sha=$ExtractSha; work_dir=$tgtFull; pgdata=$PGDataRoot; db_host='127.0.0.1'; db_port=$PGPort; db_name=$DBName; http_endpoint='' }
+$env:RUN_CONTEXT_JSON = ($RunContext|ConvertTo-Json -Depth 4 -Compress)
 $s1=RunStage 1 (Join-Path $PSScriptRoot 'stage-01-extract.ps1') @{SourceDir=$srcFull;TargetDir=$tgtFull;LogDir=(Join-Path $LogRoot 'stage-01');ExtractSha=$ExtractSha;RunId=$runId;RunContext=$RunContext}
 if($s1.status -notin @('PASS','SKIP_MOVED_ALREADY_CORRECT')){ if($SandboxMode){ Write-Output ("stage01 BLOCKED recorded "+$s1.status+" exit="+$s1.code+" run_id="+$runId) } else { Write-Output ("stage01 FAIL stop (no path substitution was attempted) "+$s1.status+" exit="+$s1.code); CleanupLock; exit 14 } }
 $workDirAfterMove=$tgtFull
@@ -59,7 +60,8 @@ $overall=if($s6status -eq 'RUNNER_READY'){'RUNNER_READY'}else{$s6status}
 if($SandboxMode -and ($s1.status -match 'BLOCKED|NOT_ACCEPTED' -or $s3.status -ne 'PASS' -or $s4.status -ne 'PASS' -or $s5.status -ne 'PASS')){ $overall='NOT_ACCEPTED' }
 Write-Output ("PIPELINE_FINAL_STATUS="+$overall+" run_id="+$runId+" sha="+$ExtractSha+" port_actual="+$actualPort+" work_dir_actual="+$workDirAfterMove+" db_url="+$actualDbUrl+" old_json_rejected=yes expected_sha_immutable=yes run_context_parity="+(($j1 -and $j1.run_id -eq $runId -and $j3 -and $j3.run_id -eq $runId -and $j1.extract_sha -eq $ExtractSha -and $j3.extract_sha -eq $ExtractSha)))
 if($overall -eq 'RUNNER_READY'){ CleanupLock; exit 0 }
-if($SandboxMode -and $overall -eq 'NOT_ACCEPTED'){ CleanupLock; exit 0 }
+if($overall -eq 'NOT_ACCEPTED'){ CleanupLock; exit 81 }
 CleanupLock
 exit 85
+
 

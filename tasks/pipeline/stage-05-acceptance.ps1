@@ -1,4 +1,4 @@
-param([string]$WorkDir='C:\Bases1C\vitauto-standalone',[string]$LogDir='C:\Bases1C\vitauto1c\tasks\pipeline\run\stage-05',[string]$BunExe='bun',[int]$TimeoutMs=300000,[string]$TestDir='tests',[switch]$SkipRegression,[switch]$SkipE2E,[string]$BusinessTest='tests/integration/orders.test.ts',[string]$RunId='',[string]$ExtractSha='',[switch]$EmptySetProbe,[switch]$SandboxMode,[switch]$SkipServerStart,[hashtable]$RunContext=@{})
+﻿param([string]$DatabaseUrl='',[string]$WorkDir='C:\Bases1C\vitauto-standalone',[string]$LogDir='C:\Bases1C\vitauto1c\tasks\pipeline\run\stage-05',[string]$BunExe='bun',[int]$TimeoutMs=300000,[string]$TestDir='tests',[switch]$SkipRegression,[switch]$SkipE2E,[string]$BusinessTest='tests/integration/orders.test.ts',[string]$RunId='',[string]$ExtractSha='',[switch]$EmptySetProbe,[switch]$SandboxMode,[switch]$SkipServerStart,[hashtable]$RunContext=@{})
 $ErrorActionPreference='Continue'
 if(-not $script:UseBun){ $script:UseBun=$BunExe }
 function EnsureBunToken($prefer){ $t=$prefer; if([string]::IsNullOrWhiteSpace($t) -or -not (Test-Path -LiteralPath $t)){ $g=Get-Command 'bun.cmd' -EA SilentlyContinue; if($g){$t=$g.Source} }; if([string]::IsNullOrWhiteSpace($t) -or -not (Test-Path -LiteralPath $t)){ $g=Get-Command 'bun' -EA SilentlyContinue; if($g){$t=$g.Source} }; if([string]::IsNullOrWhiteSpace($t)){ $t='bun.cmd' }; return $t }
@@ -10,7 +10,7 @@ function J($s,$c,$d){
   if($RunContext.work_dir){ $ctxWorkDir=[string]$RunContext.work_dir }
   if($RunContext.run_id){ $ctxRunId=[string]$RunContext.run_id }
   if($RunContext.extraction_sha){ $ctxExtractSha=[string]$RunContext.extraction_sha }
-  $body=@{"stage"="05-acceptance";"run_id"=$RunId;"extract_sha"=$ExtractSha;"work_dir_actual"=$WorkDir;"status"=$s;"exit_code"=$c;"detail"=$d;"timestamp"=(Get-Date -Format o);"empty_set_fail"=$emptySetFail;"suite_ran"=$suiteRan;"gates"=@{};"received_params"=("WorkDir="+$WorkDir+" LogDir="+$LogDir+" BunExe="+$BunExe+" TestDir="+$TestDir+" RunId="+$RunId+" ExtractSha="+$ExtractSha+" SandboxMode="+$SandboxMode+" SkipRegression="+$SkipRegression+" SkipE2E="+$SkipE2E+" SkipServerStart="+$SkipServerStart);"context_work_dir"=$ctxWorkDir;"context_run_id"=$ctxRunId;"context_extraction_sha"=$ctxExtractSha}
+  $body=@{"stage"="05-acceptance";"run_id"=$RunId;"extract_sha"=$ExtractSha;"work_dir_actual"=$WorkDir;"status"=$s;"exit_code"=$c;"detail"=$d;"timestamp"=(Get-Date -Format o);"empty_set_fail"=$emptySetFail;"suite_ran"=$suiteRan;"gates"=@{};"received_params"=("WorkDir="+$WorkDir+" DatabaseUrl="+$DatabaseUrl+" LogDir="+$LogDir+" BunExe="+$BunExe+" TestDir="+$TestDir+" RunId="+$RunId+" ExtractSha="+$ExtractSha+" SandboxMode="+$SandboxMode+" SkipRegression="+$SkipRegression+" SkipE2E="+$SkipE2E+" SkipServerStart="+$SkipServerStart);"context_work_dir"=$ctxWorkDir;"context_run_id"=$ctxRunId;"context_extraction_sha"=$ctxExtractSha}
   $body|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $r -Encoding utf8 }
 function GateFile($name,$content){ Set-Content -LiteralPath (Join-Path $LogDir ('gate-'+$name+'.txt')) -Value $content -Encoding ascii }
 if([string]::IsNullOrWhiteSpace($RunId) -and $RunContext.run_id){ $RunId=[string]$RunContext.run_id }
@@ -88,4 +88,5 @@ if(-not $stagePass){
   J 'FAIL' 64 ("acceptance gates unsatisfied (stage-05 reached): "+$detail); exit 64 }
 J 'PASS' 0 $detail
 exit 0
+
 
