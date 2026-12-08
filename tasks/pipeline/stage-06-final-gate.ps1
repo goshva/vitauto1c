@@ -1,13 +1,13 @@
-param([string]$RunDir='C:\Bases1C\vitauto1c\tasks\pipeline\run',[string[]]$RequiredStages=@('stage-01-result.json','stage-02-result.json','stage-03-result.json','stage-04-result.json','stage-05-result.json'),[string]$RunId='',[string]$ExpectedSha='',[int]$RequiredSuiteRan=100,[switch]$AllowNotAccepted,[hashtable]$RunContext=@{})
+﻿param([string]$RunDir='C:\Bases1C\vitauto1c\tasks\pipeline\run',[string[]]$RequiredStages=@('stage-01-result.json','stage-02-result.json','stage-03-result.json','stage-04-result.json','stage-05-result.json'),[string]$RunId='',[string]$ExpectedSha='',[int]$RequiredSuiteRan=100,[switch]$AllowNotAccepted,[hashtable]$RunContext=@{})
 $ErrorActionPreference='Continue'
 New-Item -ItemType Directory -Force -Path $RunDir | Out-Null
 $r=Join-Path $RunDir 'pipeline-result.json'
-function J($s,$c,$d,$reason){ $o=[pscustomobject]@{pipeline="10.19-R3";overall_status=$s;exit_code=$c;run_id=$RunId;expected_sha=$ExpectedSha;actual_sha='';stages=@{};suite_ran_ok=$false;sha_match=$false;required_count=$RequiredStages.Count;any_missing=0;any_stale=0;refusal_reason=$reason;timestamp=(Get-Date -Format o);context_run_id=$RunContext.run_id;context_extraction_sha=$RunContext.extraction_sha}; $o|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $r -Encoding utf8 }
+function J($s,$c,$d,$reason){ $o=[pscustomobject]@{pipeline="10.19-R3";overall_status=$s;exit_code=$c;run_id=$RunId;expected_sha=$ExpectedSha;actual_sha='';stages=@{};suite_ran_ok=$false;sha_match=$false;required_count=$RequiredStages.Count;any_missing=0;any_stale=0;refusal_reason=if($reason){$reason}else{''};timestamp=(Get-Date -Format o);context_run_id=$RunContext.run_id;context_extraction_sha=$RunContext.extraction_sha}; $o|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $r -Encoding utf8 }
 if([string]::IsNullOrWhiteSpace($RunId) -or [string]::IsNullOrWhiteSpace($ExpectedSha)){ J "FAIL" 86 "run_id and expected_sha mandatory (foreign/stale json rejected)" "mandatory run_id/expected_sha missing"; exit 86 }
-if($RequiredStages -is [string]){ $RequiredStages = @($RequiredStages -split ',' | Where-Object{ $_ }) }
+$flatten=@(); foreach($it in @($RequiredStages)){ if($it -is [string] -and $it -match ','){ $flatten += ($it -split ',' | Where-Object{ $_ }) } else { $flatten += $it } }
+$RequiredStages=@($flatten | Where-Object{ $_ })
 if($RequiredStages -contains 'pipeline-result.json'){ J "FAIL" 82 "pipeline-result.json is gate OUTPUT only, never an input requirement" "pipeline-result.json must not be required input"; exit 82 }
-$stageStatus=@{}; $missing=@(); $stale=@(); $suiteRanOk=$false; $shaMatch=$false; $allPass=$true; $refusal=''
-$nestedHit=@(); $flatHit=@()
+$stageStatus=@{}; $missing=@(); $stale=@(); $suiteRanOk=$false; $shaMatch=$false; $allPass=$true; $refusal=''; $nestedHit=@(); $flatHit=@()
 foreach($f in $RequiredStages){
   $nested=$false; $p=$null
   if($f -match '^stage-(\d{2})-result\.json$'){ $p=Join-Path $RunDir ('stage-'+$Matches[1]+'\'+$f); $nested=$true }
@@ -18,7 +18,7 @@ foreach($f in $RequiredStages){
   try { $j=Get-Content -LiteralPath $p -Raw|ConvertFrom-Json; $stageStatus[$f]=$j.status
     if([string]::IsNullOrWhiteSpace($j.run_id) -or $j.run_id -ne $RunId){ $stale += $f; $refusal='stale run_id in '+$f+' (expected '+$RunId+', got '+[string]$j.run_id+')' }
     elseif(-not [string]::IsNullOrWhiteSpace($j.extract_sha) -and -not [string]::IsNullOrWhiteSpace($ExpectedSha) -and $j.extract_sha -ne $ExpectedSha){ $refusal='expected_sha mismatch in '+$f+' (expected '+$ExpectedSha+', got '+$j.extract_sha+')' }
-    if($f -match 'stage-05' -and $j.suite_ran -is [int]){ $suiteRanOk = ($j.suite_ran -ge $RequiredSuiteRan) -or ($j.regression_ran -is [int] -and $j.regression_ran -ge $RequiredSuiteRan); $effSuite = if($suiteRanOk){$j.suite_ran}else{0}; if($effSuite -lt $RequiredSuiteRan -and $j.regression_ran -is [int] -and $j.regression_ran -ge $RequiredSuiteRan){ $suiteRanOk=$true } }
+    if($f -match 'stage-05' -and $j.suite_ran -is [int]){ $suiteOk = ($j.suite_ran -ge $RequiredSuiteRan) -or ($j.regression_ran -is [int] -and $j.regression_ran -ge $RequiredSuiteRan); $eff = if($suiteOk){[int]$j.suite_ran}else{0}; if($eff -lt $RequiredSuiteRan -and $j.regression_ran -is [int] -and $j.regression_ran -ge $RequiredSuiteRan){ $suiteOk=$true }; if($suiteOk){ $suiteRanOk=$true } }
     if($j.extract_sha -and $ExpectedSha -and $j.extract_sha -eq $ExpectedSha){ $shaMatch=$true } }
   catch { $stageStatus[$f]='UNREADABLE'; $missing += $f+'(unreadable)'; $refusal='unreadable stage json '+$f } }
 if($flatHit.Count -gt 0 -and $nestedHit.Count -eq 0){ $refusal = if($refusal){$refusal}else{'stage results must be read from actual nested catalogs stage-NN/; flat files found: '+($flatHit -join ',')} }

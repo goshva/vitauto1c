@@ -15,7 +15,15 @@ New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
 function StageJson($num,$name){ $dir=Join-Path $LogRoot ('stage-'+('{0:D2}' -f $num)); $p=Join-Path $dir ('stage-'+('{0:D2}' -f $num)+'-result.json'); if(Test-Path -LiteralPath $p){ try{ return (Get-Content -LiteralPath $p -Raw|ConvertFrom-Json) }catch{} }; return $null }
 function RunStage($num,$script,[hashtable]$paramHash){
   $dir=Join-Path $LogRoot ('stage-'+('{0:D2}' -f $num)); New-Item -ItemType Directory -Force -Path $dir|Out-Null
-  & $script @paramHash 2>&1|Out-Null
+  $argA=@()
+  foreach($k in $paramHash.Keys){
+    $v=$paramHash[$k]
+    if($v -is [switch]){ if($v){ $argA+='-'+$k } }
+    elseif($v -is [hashtable]){ }
+    elseif($null -eq $v){ }
+    else { $argA+='-'+$k; $argA+=[string]$v }
+  }
+  & powershell -NoProfile -ExecutionPolicy Bypass -File $script @argA 2>&1|Out-Null
   $code=$LASTEXITCODE
   $st='NO_JSON'; try{ $j=StageJson $num 'x'; if($j){$st=$j.status} }catch{ $st='UNREADABLE' }
   return @{code=$code;status=$st} }
